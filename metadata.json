@@ -1,0 +1,6 @@
+{
+  "name": "Ruang Fokus — Pixel Art Live Wallpaper",
+  "description": "Live wallpaper desktop interaktif bergaya pixel art cozy dalam satu file index.html lengkap dengan kalender Weton Jawa, cuaca Open-Meteo, Pomodoro, agenda, sticky notes, dan teman suara Gemini Live.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

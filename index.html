@@ -1,0 +1,5093 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruang Fokus — Pixel Art Live Wallpaper</title>
+  <meta name="description" content="Live wallpaper desktop interaktif bergaya pixel art cozy dalam satu file index.html lengkap dengan kalender Weton Jawa, cuaca Open-Meteo, Pomodoro, agenda, sticky notes, dan teman suara Gemini Live." />
+  <meta property="og:title" content="Ruang Fokus — Pixel Art Live Wallpaper" />
+  <meta property="og:description" content="Live wallpaper desktop interaktif bergaya pixel art cozy dalam satu file index.html lengkap dengan kalender Weton Jawa, cuaca Open-Meteo, Pomodoro, agenda, sticky notes, dan teman suara Gemini Live." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg-void: #0B0F1F;
+      --bg-panel: #111528;
+      --bg-card: #171C34;
+      --bg-elevated: #1E2444;
+      --border-subtle: #262C4F;
+      --border-strong: #3B4475;
+      --taskbar: #262B4A;
+      --gold: #F2C94C;
+      --gold-dim: #C9A033;
+      --gold-soft: rgba(242, 201, 76, 0.14);
+      --teal: #5FD3C6;
+      --sage: #8BD494;
+      --coral: #F28B82;
+      --text-main: #EDF1FC;
+      --text-muted: #9AA6CC;
+      --text-dim: #6F7BA3;
+      --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, ui-monospace, monospace;
+      --radius: 6px;
+      --radius-sm: 4px;
+      --taskbar-height: 50px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    input, textarea, button {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* Main 100vh shell reserving bottom 50px for Windows/macOS taskbar */
+    .wallpaper-shell {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) var(--taskbar-height);
+      background: radial-gradient(circle at 50% 35%, #161C38 0%, var(--bg-void) 75%);
+      overflow: hidden;
+    }
+
+    .workspace-grid {
+      min-height: 0;
+      height: 100%;
+      display: grid;
+      grid-template-columns: clamp(276px, 21.5vw, 348px) minmax(0, 1fr) clamp(276px, 21.5vw, 348px);
+      gap: 12px;
+      padding: 12px 14px 10px;
+      overflow: hidden;
+    }
+
+    /* Taskbar safe strip at bottom */
+    .taskbar-safe-strip {
+      height: var(--taskbar-height);
+      background: var(--taskbar);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      font-size: 11px;
+      color: rgba(237, 241, 252, 0.42);
+      letter-spacing: 0.01em;
+    }
+
+    /* Side Panels (Single-elevation flat surface with clean hairline dividers) */
+    .side-panel {
+      min-height: 0;
+      height: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-section {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .panel-section:last-child {
+      border-bottom: none;
+    }
+
+    .panel-section.grow {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .meta-inline {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .btn-ghost {
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    .btn-accent {
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #111528;
+      background: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-sm);
+      transition: filter 140ms ease, transform 120ms ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-accent:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-accent:active {
+      transform: translateY(1px);
+    }
+
+    /* Left Panel: Greeting & Clock */
+    .greeting-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .greeting-prefix {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .name-button {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+      border-bottom: 1px dashed rgba(242, 201, 76, 0.45);
+      padding: 0 2px 1px;
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+
+    .name-button:hover {
+      color: #FFE07D;
+      border-color: #FFE07D;
+    }
+
+    .name-input {
+      background: var(--bg-card);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-sm);
+      padding: 2px 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      width: 130px;
+    }
+
+    .clock-display {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .date-line {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Calendar + Weton Jawa */
+    .cal-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cal-icon-btn {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 13px;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .cal-icon-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      margin-bottom: 3px;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+
+    .cal-cell {
+      height: 24px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      color: var(--text-main);
+      border: 1px solid transparent;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    .cal-cell:hover:not(.empty) {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .cal-cell.empty {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .cal-cell.sunday {
+      color: var(--coral);
+    }
+
+    .cal-cell.today {
+      background: var(--gold);
+      color: #111528;
+      font-weight: 700;
+    }
+
+    .cal-cell.selected:not(.today) {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .weton-strip {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+
+    .weton-main {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .weton-detail {
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Agenda / To-Do */
+    .inline-form {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .text-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 30px;
+      padding: 0 9px;
+      font-size: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      transition: border-color 140ms ease;
+    }
+
+    .text-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .text-input:focus {
+      border-color: var(--gold);
+      outline: none;
+    }
+
+    .scroll-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 2px;
+    }
+
+    .scroll-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .scroll-list::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 2px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+    }
+
+    .todo-item input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--gold);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .todo-label {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .todo-item.done .todo-label {
+      text-decoration: line-through;
+      color: var(--text-dim);
+    }
+
+    .item-del-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      font-size: 14px;
+      flex-shrink: 0;
+      transition: color 120ms ease, background 120ms ease;
+    }
+
+    .item-del-btn:hover {
+      color: var(--coral);
+      background: rgba(242, 139, 130, 0.12);
+    }
+
+    .empty-hint {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      padding: 8px 2px;
+    }
+
+    /* Bottom Left Widget: Rumus & Kutipan Harian */
+    .insight-topic {
+      font-size: 11px;
+      color: var(--teal);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .insight-text {
+      font-size: 12px;
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+
+    .insight-formula {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--gold);
+    }
+
+    /* Center Panel: Pixel Art Canvas + Bottom Control Bar */
+    .center-panel {
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .canvas-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      background: radial-gradient(circle at 50% 45%, #131830 0%, #0A0D1C 85%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #sceneCanvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+
+    .wall-frame-photo {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0;
+      transition: opacity 160ms ease, filter 220ms ease;
+    }
+
+    .wall-frame-photo.active {
+      opacity: 1;
+    }
+
+    .wall-frame-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      image-rendering: auto;
+    }
+
+    .wall-frame-photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 26%, rgba(0, 0, 0, 0) 48%, rgba(8, 12, 28, 0.1) 100%);
+      pointer-events: none;
+    }
+
+    .wall-frame-photo.style-warm img {
+      filter: sepia(0.14) saturate(1.06) brightness(0.96);
+    }
+
+    .wall-frame-photo.dimmed {
+      filter: brightness(0.76);
+    }
+
+    .wall-note-board {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      padding: 3px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 3px;
+      z-index: 7;
+      cursor: pointer;
+      overflow: hidden;
+      transition: filter 220ms ease;
+    }
+
+    .wall-note-board.dimmed {
+      filter: brightness(0.76);
+    }
+
+    .wall-mini-note {
+      position: relative;
+      border-radius: 2px;
+      padding: 7px 4px 3px;
+      font-size: clamp(7.5px, 0.58vw, 9.5px);
+      line-height: 1.18;
+      font-weight: 600;
+      color: #211B10;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-start;
+      text-align: left;
+      border: none;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.32);
+      transition: transform 120ms ease;
+    }
+
+    .wall-mini-note-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      max-height: 100%;
+      word-break: break-word;
+    }
+
+    .wall-mini-note:hover {
+      transform: scale(1.04);
+      z-index: 2;
+    }
+
+    .wall-mini-note::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      background: #D94B4B;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+    }
+
+    .wall-mini-note[data-color="gold"] { background: #F5D77A; color: #261E0A; }
+    .wall-mini-note[data-color="sage"] { background: #A4E2BC; color: #102B1D; }
+    .wall-mini-note[data-color="sky"]  { background: #9FD9F2; color: #0F2736; }
+    .wall-mini-note[data-color="rose"] { background: #F4B5C2; color: #36121C; }
+
+    .wall-mini-more {
+      position: absolute;
+      right: 2px;
+      bottom: 1px;
+      font-size: 7.5px;
+      font-weight: 700;
+      padding: 0 3px;
+      border-radius: 2px;
+      background: rgba(17, 21, 40, 0.85);
+      color: var(--gold);
+    }
+
+    .wall-note-empty {
+      grid-column: 1 / -1;
+      grid-row: 1 / -1;
+      border: 1px dashed rgba(242, 201, 76, 0.55);
+      border-radius: 3px;
+      background: rgba(20, 14, 10, 0.28);
+      color: #F6E6C2;
+      font-size: 9px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+    }
+
+    .mascot-bubble {
+      position: absolute;
+      left: 0;
+      top: 0;
+      --tail-offset: 0px;
+      max-width: 240px;
+      padding: 8px 11px;
+      background: #141932;
+      border: 2px solid var(--gold);
+      border-radius: var(--radius);
+      color: var(--text-main);
+      font-size: 12px;
+      line-height: 1.4;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -100%) translateY(6px);
+      transition: opacity 160ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 25;
+    }
+
+    .mascot-bubble.visible {
+      opacity: 1;
+      transform: translate(-50%, -100%) translateY(0);
+    }
+
+    .mascot-bubble::after {
+      content: "";
+      position: absolute;
+      left: calc(50% + var(--tail-offset));
+      bottom: -7px;
+      width: 10px;
+      height: 10px;
+      background: #141932;
+      border-right: 2px solid var(--gold);
+      border-bottom: 2px solid var(--gold);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .bubble-speaker {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+
+    .canvas-bar {
+      flex-shrink: 0;
+      min-height: 40px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    /* Dashboard Tambahan: Area Kosong Shortcut Desktop Laptop */
+    .shortcut-dock {
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .shortcut-dock-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .shortcut-dock-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shortcut-empty-area {
+      height: 82px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed rgba(145, 162, 212, 0.24);
+      background: rgba(11, 15, 31, 0.56);
+    }
+
+    /* Modal Bingkai Note Dinding */
+    .note-board-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding: 2px 2px 6px;
+      margin-bottom: 10px;
+    }
+
+    .board-note-card {
+      border-radius: var(--radius-sm);
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.16);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .board-note-card[data-color="gold"] { background: #F5D77A; color: #261E0A; }
+    .board-note-card[data-color="sage"] { background: #A4E2BC; color: #102B1D; }
+    .board-note-card[data-color="sky"]  { background: #9FD9F2; color: #0F2736; }
+    .board-note-card[data-color="rose"] { background: #F4B5C2; color: #36121C; }
+
+    .board-note-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .board-note-ta {
+      width: 100%;
+      min-height: 76px;
+      resize: none;
+      border: none;
+      outline: none;
+      background: rgba(255, 255, 255, 0.24);
+      border-radius: 4px;
+      padding: 6px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: inherit;
+    }
+
+    .board-note-ta::placeholder {
+      color: rgba(20, 20, 20, 0.45);
+    }
+
+    .mascot-status-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .mascot-status-text strong {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      background: var(--bg-void);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-radius: 3px;
+      white-space: nowrap;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-main);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--gold);
+      color: #111528;
+      font-weight: 700;
+    }
+
+    .bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-voice {
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--teal);
+      white-space: nowrap;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .btn-voice:hover {
+      background: var(--bg-elevated);
+    }
+
+    .btn-voice.active {
+      background: var(--teal);
+      color: #0B0F1F;
+      border-color: var(--teal);
+    }
+
+    /* Right Panel: Weather */
+    .weather-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .weather-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .weather-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .weather-temp {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .weather-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .weather-meta {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Pomodoro */
+    .pomo-modes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .pomo-mode-btn {
+      padding: 4px 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .pomo-mode-btn[aria-pressed="true"] {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .pomo-time-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .pomo-clock {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      line-height: 1.05;
+    }
+
+    .pomo-progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--bg-void);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 9px;
+    }
+
+    .pomo-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gold);
+      transition: width 250ms linear;
+    }
+
+    .pomo-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+    }
+
+    /* Countdown */
+    .countdown-body {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .countdown-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .countdown-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .countdown-sub {
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-editor {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .countdown-editor-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Journal */
+    .journal-item {
+      padding: 6px 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .journal-text {
+      font-size: 12px;
+      color: var(--text-main);
+      line-height: 1.38;
+      word-break: break-word;
+    }
+
+    .journal-date {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Floating Sticky Notes Layer */
+    .notes-layer {
+      position: fixed;
+      inset: 0 0 var(--taskbar-height) 0;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .sticky-note {
+      position: absolute;
+      width: 210px;
+      min-height: 142px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+      display: flex;
+      flex-direction: column;
+      pointer-events: auto;
+      overflow: hidden;
+    }
+
+    .sticky-note[data-color="gold"] { background: #2D2618; border-color: #C9A033; }
+    .sticky-note[data-color="sage"] { background: #1A2B24; border-color: #5CA978; }
+    .sticky-note[data-color="sky"]  { background: #19263B; border-color: #5B9AD6; }
+    .sticky-note[data-color="rose"] { background: #2E1D28; border-color: #C9768A; }
+
+    .sticky-header {
+      height: 28px;
+      padding: 0 6px 0 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .sticky-header:active {
+      cursor: grabbing;
+    }
+
+    .sticky-drag-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(237, 241, 252, 0.72);
+    }
+
+    .sticky-tools {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sticky-color-btn {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .sticky-color-btn[data-swatch="gold"] { background: #F2C94C; }
+    .sticky-color-btn[data-swatch="sage"] { background: #8BD494; }
+    .sticky-color-btn[data-swatch="sky"]  { background: #7AB8F5; }
+    .sticky-color-btn[data-swatch="rose"] { background: #F296AC; }
+
+    .sticky-close-btn {
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(237, 241, 252, 0.75);
+      font-size: 14px;
+      border-radius: 3px;
+      margin-left: 2px;
+    }
+
+    .sticky-close-btn:hover {
+      background: rgba(242, 139, 130, 0.2);
+      color: var(--coral);
+    }
+
+    .sticky-textarea {
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 112px;
+      padding: 8px 9px;
+      background: transparent;
+      border: none;
+      resize: none;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+
+    .sticky-textarea:focus {
+      outline: none;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 9, 19, 0.74);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+
+    .preset-btn {
+      padding: 6px 6px;
+      font-size: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      transition: border-color 130ms ease, background 130ms ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--bg-elevated);
+      border-color: var(--gold);
+    }
+
+    .search-results {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .city-result-btn {
+      text-align: left;
+      padding: 7px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .city-result-btn:hover {
+      border-color: var(--gold);
+      background: var(--bg-elevated);
+    }
+
+    .guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .guide-block {
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .guide-block h3 {
+      font-size: 13px;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .guide-block ol {
+      padding-left: 18px;
+    }
+
+    .guide-footer {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .photo-modal-body {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .photo-preview-frame {
+      flex-shrink: 0;
+      padding: 6px;
+      background: #4A3123;
+      border: 2px solid #6E4B37;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    #photoPreviewCanvas {
+      width: 160px;
+      height: 120px;
+      display: block;
+      image-rendering: auto;
+      background: #1A2347;
+    }
+
+    #photoPreviewCanvas.is-default-pixel {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .photo-upload-col {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .photo-dropzone {
+      padding: 12px 10px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .photo-dropzone:hover,
+    .photo-dropzone.dragover {
+      border-color: var(--gold);
+      background: var(--bg-elevated);
+    }
+
+    .photo-dropzone-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .photo-dropzone-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .photo-style-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    #photoStatusMsg,
+    #shortcutFormStatus,
+    #noteBoardCountMsg {
+      white-space: normal;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .photo-modal-note {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      line-height: 1.45;
+      padding: 8px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .photo-modal-footer {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 1024px) {
+      html, body {
+        overflow: auto;
+      }
+      .wallpaper-shell {
+        height: auto;
+        min-height: 100vh;
+        grid-template-rows: auto var(--taskbar-height);
+      }
+      .workspace-grid {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow: visible;
+      }
+      .canvas-stage {
+        aspect-ratio: 4 / 3;
+      }
+      .canvas-bar {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wallpaper-shell" id="appShell" data-sky="auto" data-lamp="on">
+    <main class="workspace-grid" aria-label="Ruang Fokus Live Wallpaper">
+      <!-- PANEL KIRI -->
+      <aside class="side-panel" aria-label="Panel Waktu, Kalender, dan Agenda">
+        <!-- Sapaan + Jam -->
+        <section class="panel-section">
+          <div class="greeting-row">
+            <span class="greeting-prefix" id="greetingPrefix">Selamat Malam,</span>
+            <button type="button" class="name-button" id="nameDisplayBtn" aria-label="Ubah nama sapaan">Kawan</button>
+            <input type="text" class="name-input hidden" id="nameEditInput" maxlength="24" aria-label="Masukkan nama sapaan" />
+          </div>
+          <div class="clock-display" id="clockDisplay">00:00:00</div>
+          <div class="date-line" id="dateDisplay">Minggu, 13 Desember 2026</div>
+        </section>
+
+        <!-- Kalender + Weton Jawa -->
+        <section class="panel-section" aria-label="Kalender dan Weton Jawa">
+          <div class="section-head">
+            <h2 class="section-title" id="calMonthLabel">Desember 2026</h2>
+            <div class="cal-controls">
+              <button type="button" class="btn-ghost" id="calTodayBtn" aria-label="Kembali ke hari ini">Hari Ini</button>
+              <button type="button" class="cal-icon-btn" id="calPrevBtn" aria-label="Bulan sebelumnya">&lsaquo;</button>
+              <button type="button" class="cal-icon-btn" id="calNextBtn" aria-label="Bulan berikutnya">&rsaquo;</button>
+            </div>
+          </div>
+          <div class="cal-weekdays" aria-hidden="true">
+            <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+          </div>
+          <div class="cal-grid" id="calGrid" role="grid" aria-label="Tanggal bulan ini"></div>
+          <div class="weton-strip" aria-live="polite">
+            <span class="weton-main" id="wetonName">Minggu Pahing</span>
+            <span class="weton-detail" id="wetonNeptu">Neptu 14 (5+9)</span>
+          </div>
+        </section>
+
+        <!-- Agenda / To-Do -->
+        <section class="panel-section grow" aria-label="Agenda Harian">
+          <div class="section-head">
+            <h2 class="section-title">Agenda Hari Ini</h2>
+            <span class="meta-inline" id="todoCounter">0/0 selesai</span>
+          </div>
+          <form class="inline-form" id="todoForm">
+            <input type="text" class="text-input" id="todoInput" placeholder="Tambah tugas baru..." maxlength="80" aria-label="Tugas baru" />
+            <button type="submit" class="btn-accent" aria-label="Tambah tugas">+</button>
+          </form>
+          <div class="scroll-list" id="todoList"></div>
+        </section>
+
+        <!-- Widget Bawah: Rumus & Kutipan Harian -->
+        <section class="panel-section" aria-label="Rumus dan Kutipan Harian">
+          <div class="section-head">
+            <h2 class="section-title">Catatan Harian</h2>
+            <button type="button" class="btn-ghost" id="nextInsightBtn">Ganti</button>
+          </div>
+          <div class="insight-topic" id="insightTopic">Prinsip Fokus</div>
+          <div class="insight-text" id="insightText">Kerjakan satu hal penting selama 25 menit penuh tanpa berpindah tab.</div>
+          <div class="insight-formula" id="insightFormula">Fokus = Waktu × Konsentrasi</div>
+        </section>
+      </aside>
+
+      <!-- PANEL TENGAH (CANVAS UTAMA + AREA SHORTCUT DESKTOP) -->
+      <section class="center-panel" aria-label="Adegan Pixel Art Ruang Belajar">
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="sceneCanvas" width="288" height="216" data-testid="pixel-canvas" aria-label="Ilustrasi pixel art ruang belajar malam interaktif"></canvas>
+          <div class="wall-frame-photo" id="wallFramePhoto" aria-hidden="true">
+            <img id="wallFramePhotoImg" alt="Foto kustom di bingkai dinding" />
+          </div>
+          <div class="wall-note-board" id="wallNoteBoard" role="region" aria-label="Bingkai catatan dinding di dalam ruangan pixel"></div>
+          <div class="mascot-bubble" id="mascotBubble" role="status" aria-live="polite">
+            <div class="bubble-speaker" id="bubbleSpeaker">Oren</div>
+            <div id="bubbleText">Semangat ngoding hari ini!</div>
+          </div>
+        </div>
+
+        <div class="canvas-bar" aria-label="Kontrol adegan dan alat cepat">
+          <div class="mascot-status-text" id="mascotStatus"><strong>Oren</strong> di Rak Buku · Klik lampu atau Oren</div>
+
+          <div class="segmented-group" role="group" aria-label="Preview suasana langit">
+            <button type="button" class="seg-btn" data-sky-mode="auto" aria-pressed="true">Auto</button>
+            <button type="button" class="seg-btn" data-sky-mode="siang" aria-pressed="false">Siang</button>
+            <button type="button" class="seg-btn" data-sky-mode="senja" aria-pressed="false">Senja</button>
+            <button type="button" class="seg-btn" data-sky-mode="malam" aria-pressed="false">Malam</button>
+            <button type="button" class="seg-btn" data-sky-mode="hujan" aria-pressed="false">Hujan</button>
+          </div>
+
+          <div class="bar-actions">
+            <button type="button" class="btn-voice" id="voiceToggleBtn" aria-pressed="false" aria-label="Mulai obrolan suara dengan Oren">Suara</button>
+            <button type="button" class="btn-ghost" id="openPhotoModalBtn" aria-label="Unggah foto ke bingkai dinding">Foto</button>
+            <button type="button" class="btn-ghost" id="addNoteBtn" aria-label="Buka bingkai note dinding">+ Note</button>
+            <button type="button" class="btn-ghost" id="guideBtn">? Pasang</button>
+          </div>
+        </div>
+
+        <!-- Dashboard Tambahan: Area Kosong Shortcut Desktop Laptop -->
+        <section class="shortcut-dock" id="shortcutDock" aria-label="Area Shortcut Desktop Laptop">
+          <div class="shortcut-dock-head">
+            <h2 class="section-title">Area Shortcut Desktop</h2>
+            <span class="shortcut-dock-sub">Area khusus ikon shortcut desktop</span>
+          </div>
+          <div class="shortcut-empty-area" aria-hidden="true"></div>
+        </section>
+      </section>
+
+      <!-- PANEL KANAN -->
+      <aside class="side-panel" aria-label="Panel Cuaca, Pomodoro, Countdown, dan Jurnal">
+        <!-- Cuaca Live Open-Meteo -->
+        <section class="panel-section" aria-label="Cuaca Live">
+          <div class="section-head">
+            <h2 class="section-title" id="weatherCityLabel">Cuaca · Bandung</h2>
+            <button type="button" class="btn-ghost" id="openCityModalBtn">Ganti Kota</button>
+          </div>
+          <div class="weather-main">
+            <div class="weather-left">
+              <div class="weather-icon-box" id="weatherIconBox" aria-hidden="true"></div>
+              <div style="min-width:0;">
+                <div class="weather-temp" id="weatherTemp">--°C</div>
+                <div class="weather-desc" id="weatherDesc">Memuat cuaca...</div>
+              </div>
+            </div>
+            <button type="button" class="btn-ghost" id="refreshWeatherBtn" aria-label="Segarkan data cuaca">Segarkan</button>
+          </div>
+          <div class="weather-meta">
+            <span id="weatherHumidity">Lembap --% · Angin -- km/j</span>
+            <span id="weatherUpdated">Open-Meteo</span>
+          </div>
+        </section>
+
+        <!-- Timer Pomodoro -->
+        <section class="panel-section" aria-label="Timer Pomodoro">
+          <div class="section-head">
+            <h2 class="section-title">Pomodoro</h2>
+            <span class="meta-inline" id="pomoSessionCount">Sesi hari ini: 0</span>
+          </div>
+          <div class="pomo-modes" role="group" aria-label="Durasi Pomodoro">
+            <button type="button" class="pomo-mode-btn" data-pomo-mode="focus" aria-pressed="true">Fokus 25</button>
+            <button type="button" class="pomo-mode-btn" data-pomo-mode="short" aria-pressed="false">Rehat 5</button>
+            <button type="button" class="pomo-mode-btn" data-pomo-mode="long" aria-pressed="false">Rehat 15</button>
+          </div>
+          <div class="pomo-time-row">
+            <div class="pomo-clock" id="pomoClock">25:00</div>
+            <span class="meta-inline" id="pomoStateText">Siap fokus</span>
+          </div>
+          <div class="pomo-progress-track" aria-hidden="true">
+            <div class="pomo-progress-fill" id="pomoProgressFill"></div>
+          </div>
+          <div class="pomo-actions">
+            <button type="button" class="btn-accent" id="pomoStartBtn">Mulai</button>
+            <button type="button" class="btn-ghost" id="pomoResetBtn">Ulang</button>
+          </div>
+        </section>
+
+        <!-- Countdown Target -->
+        <section class="panel-section" aria-label="Countdown Jadwal Target">
+          <div class="section-head">
+            <h2 class="section-title">Countdown Target</h2>
+            <button type="button" class="btn-ghost" id="editCountdownBtn">Ubah</button>
+          </div>
+          <div id="countdownDisplayView">
+            <div class="countdown-body">
+              <div class="countdown-title" id="countdownTitle">Target Proyek Akhir</div>
+              <div class="countdown-value" id="countdownDays">H-14</div>
+            </div>
+            <div class="countdown-sub" id="countdownDateLabel">27 Desember 2026</div>
+          </div>
+          <form class="countdown-editor hidden" id="countdownForm">
+            <input type="text" class="text-input" id="countdownTitleInput" maxlength="40" placeholder="Judul target..." aria-label="Judul target countdown" />
+            <div class="countdown-editor-row">
+              <input type="date" class="text-input" id="countdownDateInput" aria-label="Tanggal target countdown" />
+              <button type="submit" class="btn-accent">Simpan</button>
+              <button type="button" class="btn-ghost" id="cancelCountdownBtn">Batal</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Jurnal Harian -->
+        <section class="panel-section grow" aria-label="Jurnal Harian Singkat">
+          <div class="section-head">
+            <h2 class="section-title">Jurnal Singkat</h2>
+            <span class="meta-inline" id="journalCount">0 catatan</span>
+          </div>
+          <form class="inline-form" id="journalForm">
+            <input type="text" class="text-input" id="journalInput" placeholder="Tulis progres singkat..." maxlength="140" aria-label="Catatan jurnal harian" />
+            <button type="submit" class="btn-accent">Simpan</button>
+          </form>
+          <div class="scroll-list" id="journalList"></div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Area aman taskbar bawah (~50px, warna #262B4A) -->
+    <footer class="taskbar-safe-strip" aria-label="Area aman taskbar desktop">
+      <span>Ruang Fokus · Area aman taskbar (50px)</span>
+      <span id="lampStatusFooter">Lampu meja menyala</span>
+    </footer>
+  </div>
+
+  <!-- Layer Sticky Notes Mengambang -->
+  <div class="notes-layer" id="notesLayer" aria-label="Catatan tempel mengambang"></div>
+
+  <!-- Modal Ganti Kota -->
+  <div class="modal-backdrop" id="cityModal" role="dialog" aria-modal="true" aria-labelledby="cityModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="cityModalTitle">Pilih Kota Cuaca</h2>
+        <button type="button" class="btn-ghost" id="closeCityModalBtn" aria-label="Tutup modal kota">Tutup</button>
+      </div>
+      <form class="inline-form" id="citySearchForm">
+        <input type="text" class="text-input" id="citySearchInput" placeholder="Cari kota (mis. Malang, Bogor, Tokyo)..." aria-label="Cari nama kota" />
+        <button type="submit" class="btn-accent">Cari</button>
+      </form>
+      <div class="section-title" style="margin-bottom:4px;">Kota Populer Indonesia</div>
+      <div class="preset-grid" id="cityPresetGrid"></div>
+      <div class="search-results" id="citySearchResults"></div>
+    </div>
+  </div>
+
+  <!-- Modal Panduan Pasang Lively Wallpaper & Plash -->
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="guideModalTitle">Cara Pasang sebagai Live Wallpaper</h2>
+        <button type="button" class="btn-ghost" id="closeGuideModalBtn" aria-label="Tutup panduan pasang">Tutup</button>
+      </div>
+      <div class="guide-list">
+        <div class="guide-block">
+          <h3>Windows — Lively Wallpaper</h3>
+          <ol>
+            <li>Atur nama, kota, foto bingkai, agenda, dan catatanmu dulu jika mau, lalu klik <strong>Unduh index.html</strong> (semua pengaturan &amp; fotomu otomatis tertanam di file).</li>
+            <li>Buka aplikasi <strong>Lively Wallpaper</strong>, klik ikon <strong>+ (Add Wallpaper)</strong>, lalu tarik dan lepas file <code>index.html</code>.</li>
+            <li>Aktifkan interaksi mouse di Lively agar lampu, Oren, tombol <strong>Suara</strong>, Pomodoro, dan Bingkai Note bisa diklik langsung dari desktop.</li>
+            <li>Opsional: simpan juga <code>LivelyProperties.json</code> di folder yang sama jika ingin mengubah pengaturan lewat menu klik kanan <em>Customize Wallpaper</em> di Lively.</li>
+          </ol>
+        </div>
+        <div class="guide-block">
+          <h3>macOS — Plash</h3>
+          <ol>
+            <li>Instal <strong>Plash</strong> dari Mac App Store lalu simpan file <code>index.html</code> secara lokal.</li>
+            <li>Klik ikon Plash di menu bar &rarr; <strong>Add Website</strong> &rarr; pilih tab <strong>Local File</strong> dan arahkan ke <code>index.html</code>.</li>
+            <li>Aktifkan <strong>Browsing Mode</strong> saat ingin mengetik agenda, membuka bingkai note, atau mengganti kota.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="guide-footer">
+        <span class="meta-inline">Semua fitur jalan lokal tanpa server</span>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button type="button" class="btn-ghost" id="downloadLivelyPropsBtn">LivelyProperties.json</button>
+          <button type="button" class="btn-accent" id="downloadHtmlBtn">Unduh index.html</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Unggah Foto Bingkai Dinding -->
+  <div class="modal-backdrop" id="photoModal" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="photoModalTitle">Foto Bingkai Dinding</h2>
+        <button type="button" class="btn-ghost" id="closePhotoModalBtn" aria-label="Tutup modal bingkai foto">Tutup</button>
+      </div>
+      <div class="photo-modal-body">
+        <div class="photo-preview-frame">
+          <canvas id="photoPreviewCanvas" width="480" height="360" aria-label="Pratinjau foto bingkai dinding"></canvas>
+        </div>
+        <div class="photo-upload-col">
+          <input type="file" id="photoFileInput" accept="image/*" class="hidden" aria-label="Pilih file foto untuk bingkai dinding" />
+          <button type="button" class="photo-dropzone" id="photoDropzone">
+            <div class="photo-dropzone-title">Pilih atau Tarik Foto ke Sini</div>
+            <div class="photo-dropzone-sub">JPG, PNG, WebP · Tampil tajam sesuai foto asli (rasio 4:3)</div>
+          </button>
+          <div class="photo-style-row">
+            <span>Pencahayaan</span>
+            <div class="segmented-group" role="group" aria-label="Pencahayaan foto bingkai">
+              <button type="button" class="seg-btn" data-photo-style="natural" aria-pressed="true">Asli Tajam</button>
+              <button type="button" class="seg-btn" data-photo-style="warm" aria-pressed="false">Hangat Ruang</button>
+            </div>
+          </div>
+          <div class="meta-inline" id="photoStatusMsg">Klik bingkai di dinding atau tombol Foto untuk mengganti.</div>
+        </div>
+      </div>
+      <div class="photo-modal-note">
+        Foto tersimpan otomatis di browser (Lively Wallpaper / Plash). Jika kamu mengunduh <strong>index.html</strong> lewat menu <strong>? Pasang</strong>, foto ini ikut tertanam otomatis di dalam file wallpaper!
+      </div>
+      <div class="photo-modal-footer">
+        <button type="button" class="btn-ghost" id="resetPhotoBtn">Reset Default</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-accent" id="savePhotoBtn">Simpan ke Bingkai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Editor Bingkai Note Dinding -->
+  <div class="modal-backdrop" id="noteBoardModal" role="dialog" aria-modal="true" aria-labelledby="noteBoardModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="noteBoardModalTitle">Bingkai Note Dinding</h2>
+        <button type="button" class="btn-ghost" id="closeNoteBoardModalBtn" aria-label="Tutup bingkai note">Tutup</button>
+      </div>
+      <div class="note-board-grid" id="noteBoardEditorList"></div>
+      <div class="photo-modal-footer">
+        <span class="meta-inline" id="noteBoardCountMsg">Catatan tampil otomatis di bingkai dinding ruangan pixel.</span>
+        <button type="button" class="btn-accent" id="addWallNoteBtn">+ Tambah Note</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. SAFE STORAGE & DEFAULT STATE
+         ===================================================================== */
+      var STORAGE_KEY = "ruang_fokus_pixel_wallpaper_v1";
+      var EMBEDDED_INITIAL_STATE = null; // __EMBEDDED_STATE_END__
+      var EMBEDDED_FRAME_PHOTO = "";
+
+      function safeReadStorage(key, fallback) {
+        try {
+          var raw = window.localStorage.getItem(key);
+          if (!raw) return fallback;
+          var parsed = JSON.parse(raw);
+          return parsed && typeof parsed === "object" ? parsed : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function safeWriteStorage(key, value) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          // Ignore quota or private mode storage restrictions
+        }
+      }
+
+      function getTodayKey(dateObj) {
+        var d = dateObj || new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, "0");
+        var day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function getDefaultTargetDate() {
+        var d = new Date();
+        d.setDate(d.getDate() + 14);
+        return getTodayKey(d);
+      }
+
+      var DEFAULT_STATE = {
+        userName: "Kawan",
+        city: { name: "Bandung", country: "Indonesia", lat: -6.9175, lon: 107.6191 },
+        skyMode: "auto",
+        lampOn: true,
+        todos: [
+          { id: "t1", text: "Selesaikan 1 sesi Pomodoro fokus", done: false },
+          { id: "t2", text: "Rapikan catatan belajar hari ini", done: false },
+          { id: "t3", text: "Minum air putih & regangkan bahu", done: true }
+        ],
+        journal: [
+          { id: "j1", text: "Mulai ruang belajar baru dengan tema navy & emas.", date: "Hari ini" }
+        ],
+        notes: [
+          { id: "n_init_1", text: "Fokus 25 menit sebelum cek HP", color: "gold" },
+          { id: "n_init_2", text: "Minum air & istirahat mata", color: "sage" }
+        ],
+        countdown: {
+          title: "Target Rilis Proyek",
+          date: getDefaultTargetDate()
+        },
+        pomoSessions: 0,
+        pomoDate: getTodayKey(),
+        insightIndex: 0,
+        weatherCache: null,
+        framePhoto: EMBEDDED_FRAME_PHOTO || null,
+        framePhotoStyle: "natural"
+      };
+
+      var seed = EMBEDDED_INITIAL_STATE && typeof EMBEDDED_INITIAL_STATE === "object" ? EMBEDDED_INITIAL_STATE : {};
+      var stored = safeReadStorage(STORAGE_KEY, {});
+      function pickVal(primary, secondary, fallback) {
+        if (typeof primary !== "undefined" && primary !== null) return primary;
+        if (typeof secondary !== "undefined" && secondary !== null) return secondary;
+        return fallback;
+      }
+      var storedPhoto = typeof stored.framePhoto === "string" && stored.framePhoto.indexOf("data:image/") === 0 ? stored.framePhoto : null;
+      var seededPhoto = typeof seed.framePhoto === "string" && seed.framePhoto.indexOf("data:image/") === 0 ? seed.framePhoto : null;
+      var rawUserName = pickVal(stored.userName, seed.userName, DEFAULT_STATE.userName);
+      var rawCity = pickVal(stored.city, seed.city, DEFAULT_STATE.city);
+      var rawSky = pickVal(stored.skyMode, seed.skyMode, "auto");
+      var rawLamp = pickVal(stored.lampOn, seed.lampOn, true);
+      var rawTodos = Array.isArray(stored.todos) ? stored.todos : (Array.isArray(seed.todos) ? seed.todos : DEFAULT_STATE.todos.slice());
+      var rawJournal = Array.isArray(stored.journal) ? stored.journal : (Array.isArray(seed.journal) ? seed.journal : DEFAULT_STATE.journal.slice());
+      var rawNotes = Array.isArray(stored.notes) ? stored.notes : (Array.isArray(seed.notes) ? seed.notes : DEFAULT_STATE.notes.slice());
+      var rawCountdown = pickVal(stored.countdown, seed.countdown, DEFAULT_STATE.countdown);
+      var rawPhotoStyle = pickVal(stored.framePhotoStyle, seed.framePhotoStyle, "natural");
+
+      var state = {
+        userName: typeof rawUserName === "string" && rawUserName.trim() ? rawUserName : DEFAULT_STATE.userName,
+        city: rawCity && typeof rawCity.lat === "number" ? rawCity : DEFAULT_STATE.city,
+        skyMode: ["auto", "siang", "senja", "malam", "hujan"].indexOf(rawSky) >= 0 ? rawSky : "auto",
+        lampOn: typeof rawLamp === "boolean" ? rawLamp : true,
+        todos: rawTodos,
+        journal: rawJournal,
+        notes: rawNotes,
+        countdown: rawCountdown && rawCountdown.date ? rawCountdown : DEFAULT_STATE.countdown,
+        pomoSessions: typeof stored.pomoSessions === "number" ? stored.pomoSessions : (typeof seed.pomoSessions === "number" ? seed.pomoSessions : 0),
+        pomoDate: typeof stored.pomoDate === "string" ? stored.pomoDate : getTodayKey(),
+        insightIndex: typeof stored.insightIndex === "number" ? stored.insightIndex : (typeof seed.insightIndex === "number" ? seed.insightIndex : 0),
+        weatherCache: stored.weatherCache || seed.weatherCache || null,
+        framePhoto: storedPhoto || seededPhoto || EMBEDDED_FRAME_PHOTO || null,
+        framePhotoStyle: rawPhotoStyle === "warm" ? "warm" : "natural"
+      };
+
+      if (state.pomoDate !== getTodayKey()) {
+        state.pomoDate = getTodayKey();
+        state.pomoSessions = 0;
+      }
+
+      function persistState() {
+        safeWriteStorage(STORAGE_KEY, state);
+      }
+
+      /* =====================================================================
+         2. CONSTANTS: INDONESIAN CALENDAR, WETON JAWA, INSIGHTS, CITIES
+         ===================================================================== */
+      var HARI_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      var NEPTU_HARI = [5, 4, 3, 7, 8, 6, 9];
+      var PASARAN_ID = ["Legi", "Pahing", "Pon", "Wage", "Kliwon"];
+      var NEPTU_PASARAN = [5, 9, 7, 4, 8];
+      var BULAN_ID = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+
+      // Anchor: 17 Agustus 1945 = Jumat Legi
+      var WETON_ANCHOR_UTC_DAY = Math.floor(Date.UTC(1945, 7, 17) / 86400000);
+
+      function getWetonJawa(year, monthIndex, day) {
+        var targetUtcDay = Math.floor(Date.UTC(year, monthIndex, day) / 86400000);
+        var dow = new Date(Date.UTC(year, monthIndex, day)).getUTCDay();
+        var diff = targetUtcDay - WETON_ANCHOR_UTC_DAY;
+        var pasaranIdx = ((diff % 5) + 5) % 5;
+        var hari = HARI_ID[dow];
+        var pasaran = PASARAN_ID[pasaranIdx];
+        var nHari = NEPTU_HARI[dow];
+        var nPasaran = NEPTU_PASARAN[pasaranIdx];
+        return {
+          hari: hari,
+          pasaran: pasaran,
+          label: hari + " " + pasaran,
+          neptuHari: nHari,
+          neptuPasaran: nPasaran,
+          neptuTotal: nHari + nPasaran
+        };
+      }
+
+      var INSIGHTS = [
+        {
+          topic: "Prinsip Fokus",
+          text: "Selesaikan satu blok kerja 25 menit sebelum membuka pesan atau tab lain.",
+          formula: "Hasil = Fokus × Konsistensi"
+        },
+        {
+          topic: "Aturan 2 Menit",
+          text: "Jika sebuah tugas bisa tuntas kurang dari dua menit, kerjakan langsung sekarang.",
+          formula: "t <= 2 menit -> Kerjakan Segera"
+        },
+        {
+          topic: "Efek Compound",
+          text: "Perbaikan kecil 1% setiap hari akan berlipat ganda dalam satu tahun penuh.",
+          formula: "(1.01)^365 = 37.78x"
+        },
+        {
+          topic: "Hukum Parkinson",
+          text: "Pekerjaan cenderung melebar mengikuti batas waktu yang tersedia. Beri target jelas.",
+          formula: "Batas Waktu Jelas -> Eksekusi Cepat"
+        },
+        {
+          topic: "Teknik Feynman",
+          text: "Cara terbaik memastikan paham adalah menjelaskan konsep dengan bahasa sederhana.",
+          formula: "Paham = Bisa Menjelaskan Ulang"
+        },
+        {
+          topic: "Energi Istirahat",
+          text: "Otak mengonsolidasi memori saat kamu rehat sejenak, bukan saat terus dipaksa.",
+          formula: "25m Fokus + 5m Rehat = Daya Tahan"
+        }
+      ];
+
+      var PRESET_CITIES = [
+        { name: "Bandung", country: "Indonesia", lat: -6.9175, lon: 107.6191 },
+        { name: "Jakarta", country: "Indonesia", lat: -6.2088, lon: 106.8456 },
+        { name: "Surabaya", country: "Indonesia", lat: -7.2575, lon: 112.7521 },
+        { name: "Yogyakarta", country: "Indonesia", lat: -7.7956, lon: 110.3695 },
+        { name: "Semarang", country: "Indonesia", lat: -6.9667, lon: 110.4167 },
+        { name: "Denpasar", country: "Indonesia", lat: -8.6705, lon: 115.2126 },
+        { name: "Medan", country: "Indonesia", lat: 3.5952, lon: 98.6722 },
+        { name: "Makassar", country: "Indonesia", lat: -5.1477, lon: 119.4327 }
+      ];
+
+      var MASCOT_QUOTES = [
+        "Meow! Satu baris kode lagi, kamu pasti bisa!",
+        "Jangan lupa minum air putih ya, bahu juga dilemaskan.",
+        "Pelan-pelan asal konsisten, hasil besar dimulai dari langkah kecil.",
+        "Kalau stuck, coba rehat 5 menit lalu lihat lagi dengan kepala segar.",
+        "Kopi masih hangat, fokus lagi yuk!",
+        "Keren banget kamu sudah sampai sejauh ini hari ini!",
+        "Setiap bug yang berhasil diperbaiki bikin kamu makin jago.",
+        "Cek daftar agenda kiri—satu centang lagi makin dekat selesai!"
+      ];
+
+      var MASCOT_SLEEP_QUOTES = [
+        "Mmm... sudah larut malam nih. Jangan lupa istirahat ya, Zzz...",
+        "Meow... Oren ngantuk, kamu juga jaga kesehatan tidurmu ya.",
+        "Malam tenang banget... selesaikan satu hal kecil lalu tidur nyenyak!"
+      ];
+
+      /* =====================================================================
+         3. LEFT PANEL: GREETING, CLOCK, CALENDAR + WETON, AGENDA, INSIGHTS
+         ===================================================================== */
+      var greetingPrefixEl = document.getElementById("greetingPrefix");
+      var nameDisplayBtn = document.getElementById("nameDisplayBtn");
+      var nameEditInput = document.getElementById("nameEditInput");
+      var clockDisplayEl = document.getElementById("clockDisplay");
+      var dateDisplayEl = document.getElementById("dateDisplay");
+
+      function getGreetingForHour(hour) {
+        if (hour >= 5 && hour < 11) return "Selamat Pagi,";
+        if (hour >= 11 && hour < 15) return "Selamat Siang,";
+        if (hour >= 15 && hour < 18) return "Selamat Sore,";
+        return "Selamat Malam,";
+      }
+
+      function renderName() {
+        nameDisplayBtn.textContent = state.userName;
+      }
+
+      nameDisplayBtn.addEventListener("click", function () {
+        nameEditInput.value = state.userName;
+        nameDisplayBtn.classList.add("hidden");
+        nameEditInput.classList.remove("hidden");
+        nameEditInput.focus();
+        nameEditInput.select();
+      });
+
+      function commitNameEdit() {
+        var next = nameEditInput.value.trim();
+        if (next) {
+          state.userName = next.slice(0, 24);
+          persistState();
+        }
+        renderName();
+        nameEditInput.classList.add("hidden");
+        nameDisplayBtn.classList.remove("hidden");
+      }
+
+      nameEditInput.addEventListener("blur", commitNameEdit);
+      nameEditInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commitNameEdit();
+        } else if (e.key === "Escape") {
+          nameEditInput.classList.add("hidden");
+          nameDisplayBtn.classList.remove("hidden");
+        }
+      });
+
+      function updateClock() {
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, "0");
+        var mm = String(now.getMinutes()).padStart(2, "0");
+        var ss = String(now.getSeconds()).padStart(2, "0");
+        greetingPrefixEl.textContent = getGreetingForHour(now.getHours());
+        clockDisplayEl.textContent = hh + ":" + mm + ":" + ss;
+        dateDisplayEl.textContent =
+          HARI_ID[now.getDay()] + ", " + now.getDate() + " " + BULAN_ID[now.getMonth()] + " " + now.getFullYear();
+
+        // Reset Pomodoro daily counter automatically if midnight passes
+        var todayKey = getTodayKey(now);
+        if (state.pomoDate !== todayKey) {
+          state.pomoDate = todayKey;
+          state.pomoSessions = 0;
+          persistState();
+          renderPomodoro();
+        }
+      }
+
+      /* Calendar + Weton */
+      var nowInit = new Date();
+      var calViewYear = nowInit.getFullYear();
+      var calViewMonth = nowInit.getMonth();
+      var selectedDate = { year: nowInit.getFullYear(), month: nowInit.getMonth(), day: nowInit.getDate() };
+
+      var calMonthLabel = document.getElementById("calMonthLabel");
+      var calGrid = document.getElementById("calGrid");
+      var wetonNameEl = document.getElementById("wetonName");
+      var wetonNeptuEl = document.getElementById("wetonNeptu");
+
+      function renderCalendar() {
+        calMonthLabel.textContent = BULAN_ID[calViewMonth] + " " + calViewYear;
+        calGrid.innerHTML = "";
+
+        var today = new Date();
+        var firstDow = new Date(calViewYear, calViewMonth, 1).getDay();
+        var daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+
+        for (var blank = 0; blank < firstDow; blank++) {
+          var emptyEl = document.createElement("span");
+          emptyEl.className = "cal-cell empty";
+          emptyEl.setAttribute("aria-hidden", "true");
+          calGrid.appendChild(emptyEl);
+        }
+
+        for (var d = 1; d <= daysInMonth; d++) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cal-cell";
+          var dow = (firstDow + d - 1) % 7;
+          if (dow === 0) btn.classList.add("sunday");
+
+          var isToday =
+            calViewYear === today.getFullYear() &&
+            calViewMonth === today.getMonth() &&
+            d === today.getDate();
+          var isSelected =
+            calViewYear === selectedDate.year &&
+            calViewMonth === selectedDate.month &&
+            d === selectedDate.day;
+
+          if (isToday) btn.classList.add("today");
+          if (isSelected) btn.classList.add("selected");
+
+          btn.textContent = String(d);
+          var wetonInfo = getWetonJawa(calViewYear, calViewMonth, d);
+          btn.title = d + " " + BULAN_ID[calViewMonth] + " " + calViewYear + " · " + wetonInfo.label + " (Neptu " + wetonInfo.neptuTotal + ")";
+          btn.setAttribute("aria-label", btn.title);
+
+          (function (dayNum) {
+            btn.addEventListener("click", function () {
+              selectedDate = { year: calViewYear, month: calViewMonth, day: dayNum };
+              renderCalendar();
+            });
+          })(d);
+
+          calGrid.appendChild(btn);
+        }
+
+        var w = getWetonJawa(selectedDate.year, selectedDate.month, selectedDate.day);
+        wetonNameEl.textContent = selectedDate.day + " " + BULAN_ID[selectedDate.month].slice(0, 3) + " · " + w.label;
+        wetonNeptuEl.textContent = "Neptu " + w.neptuTotal + " (" + w.neptuHari + "+" + w.neptuPasaran + ")";
+      }
+
+      document.getElementById("calPrevBtn").addEventListener("click", function () {
+        calViewMonth -= 1;
+        if (calViewMonth < 0) {
+          calViewMonth = 11;
+          calViewYear -= 1;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById("calNextBtn").addEventListener("click", function () {
+        calViewMonth += 1;
+        if (calViewMonth > 11) {
+          calViewMonth = 0;
+          calViewYear += 1;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById("calTodayBtn").addEventListener("click", function () {
+        var t = new Date();
+        calViewYear = t.getFullYear();
+        calViewMonth = t.getMonth();
+        selectedDate = { year: t.getFullYear(), month: t.getMonth(), day: t.getDate() };
+        renderCalendar();
+      });
+
+      /* Agenda / To-Do */
+      var todoForm = document.getElementById("todoForm");
+      var todoInput = document.getElementById("todoInput");
+      var todoListEl = document.getElementById("todoList");
+      var todoCounterEl = document.getElementById("todoCounter");
+
+      function renderTodos() {
+        todoListEl.innerHTML = "";
+        var doneCount = 0;
+        for (var i = 0; i < state.todos.length; i++) {
+          if (state.todos[i].done) doneCount++;
+        }
+        todoCounterEl.textContent = doneCount + "/" + state.todos.length + " selesai";
+
+        if (state.todos.length === 0) {
+          var empty = document.createElement("div");
+          empty.className = "empty-hint";
+          empty.textContent = "Belum ada agenda. Tambahkan tugas pertamamu di atas.";
+          todoListEl.appendChild(empty);
+          return;
+        }
+
+        state.todos.forEach(function (item) {
+          var row = document.createElement("div");
+          row.className = "todo-item" + (item.done ? " done" : "");
+
+          var cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.id = "todo-" + item.id;
+          cb.checked = !!item.done;
+          cb.addEventListener("change", function () {
+            item.done = cb.checked;
+            persistState();
+            renderTodos();
+          });
+
+          var lbl = document.createElement("label");
+          lbl.className = "todo-label";
+          lbl.htmlFor = cb.id;
+          lbl.textContent = item.text;
+          lbl.title = item.text;
+
+          var del = document.createElement("button");
+          del.type = "button";
+          del.className = "item-del-btn";
+          del.textContent = "×";
+          del.setAttribute("aria-label", 'Hapus tugas "' + item.text + '"');
+          del.addEventListener("click", function () {
+            state.todos = state.todos.filter(function (t) { return t.id !== item.id; });
+            persistState();
+            renderTodos();
+          });
+
+          row.appendChild(cb);
+          row.appendChild(lbl);
+          row.appendChild(del);
+          todoListEl.appendChild(row);
+        });
+      }
+
+      todoForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var text = todoInput.value.trim();
+        if (!text) return;
+        state.todos.unshift({
+          id: "t_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          text: text,
+          done: false
+        });
+        todoInput.value = "";
+        persistState();
+        renderTodos();
+      });
+
+      /* Daily Insight Widget */
+      var insightTopicEl = document.getElementById("insightTopic");
+      var insightTextEl = document.getElementById("insightText");
+      var insightFormulaEl = document.getElementById("insightFormula");
+
+      function renderInsight() {
+        var idx = ((state.insightIndex % INSIGHTS.length) + INSIGHTS.length) % INSIGHTS.length;
+        var item = INSIGHTS[idx];
+        insightTopicEl.textContent = item.topic;
+        insightTextEl.textContent = item.text;
+        insightFormulaEl.textContent = item.formula;
+      }
+
+      document.getElementById("nextInsightBtn").addEventListener("click", function () {
+        state.insightIndex = (state.insightIndex + 1) % INSIGHTS.length;
+        persistState();
+        renderInsight();
+      });
+
+      /* =====================================================================
+         4. RIGHT PANEL: WEATHER (OPEN-METEO), POMODORO, COUNTDOWN, JOURNAL
+         ===================================================================== */
+      var liveWeather = {
+        kind: "cerah_berawan",
+        text: "Memuat cuaca...",
+        cloudCover: 35,
+        windSpeed: 8,
+        precipitation: 0,
+        isDay: 1,
+        utcOffsetSeconds: null,
+        sunriseMinutes: null,
+        sunsetMinutes: null
+      };
+      var weatherCityLabel = document.getElementById("weatherCityLabel");
+      var weatherTempEl = document.getElementById("weatherTemp");
+      var weatherDescEl = document.getElementById("weatherDesc");
+      var weatherHumidityEl = document.getElementById("weatherHumidity");
+      var weatherUpdatedEl = document.getElementById("weatherUpdated");
+      var weatherIconBox = document.getElementById("weatherIconBox");
+
+      function parseIsoMinutes(isoStr) {
+        if (typeof isoStr !== "string") return null;
+        var idx = isoStr.indexOf("T");
+        if (idx < 0) return null;
+        var parts = isoStr.slice(idx + 1).split(":");
+        if (parts.length < 2) return null;
+        var hh = Number(parts[0]);
+        var mm = Number(parts[1]);
+        if (isNaN(hh) || isNaN(mm)) return null;
+        return hh * 60 + mm;
+      }
+
+      function describeWmoCode(code) {
+        if (code === 0) return { text: "Cerah", kind: "cerah", icon: "sun" };
+        if (code >= 1 && code <= 2) return { text: "Cerah Berawan", kind: "cerah_berawan", icon: "partly" };
+        if (code === 3) return { text: "Mendung", kind: "berawan", icon: "cloud" };
+        if (code === 45 || code === 48) return { text: "Berkabut", kind: "kabut", icon: "fog" };
+        if (code >= 51 && code <= 57) return { text: "Gerimis", kind: "gerimis", icon: "rain" };
+        if (code === 61 || code === 63 || code === 80 || code === 81) return { text: "Hujan", kind: "hujan", icon: "rain" };
+        if (code === 65 || code === 66 || code === 67 || code === 82) return { text: "Hujan Deras", kind: "hujan_deras", icon: "rain" };
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { text: "Salju", kind: "salju", icon: "snow" };
+        if (code >= 95) return { text: "Badai Petir", kind: "badai_petir", icon: "storm" };
+        return { text: "Berawan", kind: "berawan", icon: "cloud" };
+      }
+
+      function renderWeatherIconSvg(iconKind, isDay) {
+        if (iconKind === "sun" && !isDay) {
+          return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="4" y="2" width="4" height="2" fill="#F2C94C"/><rect x="3" y="4" width="3" height="4" fill="#F2C94C"/><rect x="4" y="8" width="4" height="2" fill="#F2C94C"/><rect x="6" y="4" width="2" height="1" fill="#171C34"/><rect x="7" y="5" width="2" height="2" fill="#171C34"/></svg>';
+        }
+        if (iconKind === "sun") {
+          return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="4" y="4" width="4" height="4" fill="#F2C94C"/><rect x="5" y="1" width="2" height="2" fill="#F2C94C"/><rect x="5" y="9" width="2" height="2" fill="#F2C94C"/><rect x="1" y="5" width="2" height="2" fill="#F2C94C"/><rect x="9" y="5" width="2" height="2" fill="#F2C94C"/><rect x="2" y="2" width="1" height="1" fill="#F2C94C"/><rect x="9" y="2" width="1" height="1" fill="#F2C94C"/><rect x="2" y="9" width="1" height="1" fill="#F2C94C"/><rect x="9" y="9" width="1" height="1" fill="#F2C94C"/></svg>';
+        }
+        if (iconKind === "storm") {
+          return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="3" y="2" width="5" height="2" fill="#8B97BC"/><rect x="2" y="4" width="8" height="3" fill="#A5B1D4"/><rect x="6" y="7" width="2" height="2" fill="#F2C94C"/><rect x="5" y="9" width="2" height="2" fill="#F2C94C"/><rect x="3" y="8" width="1" height="2" fill="#5FD3C6"/><rect x="9" y="8" width="1" height="2" fill="#5FD3C6"/></svg>';
+        }
+        if (iconKind === "rain") {
+          return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="3" y="2" width="5" height="2" fill="#9AA6CC"/><rect x="2" y="4" width="8" height="3" fill="#B5C0E0"/><rect x="3" y="8" width="1" height="2" fill="#5FD3C6"/><rect x="6" y="8" width="1" height="3" fill="#5FD3C6"/><rect x="8" y="8" width="1" height="2" fill="#5FD3C6"/></svg>';
+        }
+        if (iconKind === "snow") {
+          return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="3" y="2" width="5" height="2" fill="#B5C0E0"/><rect x="2" y="4" width="8" height="3" fill="#DCE3F7"/><rect x="3" y="8" width="1" height="1" fill="#FFFFFF"/><rect x="6" y="9" width="1" height="1" fill="#FFFFFF"/><rect x="8" y="8" width="1" height="1" fill="#FFFFFF"/></svg>';
+        }
+        if (iconKind === "fog") {
+          return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="2" y="3" width="8" height="1" fill="#B5C0E0"/><rect x="1" y="5" width="9" height="1" fill="#DCE3F7"/><rect x="3" y="7" width="7" height="1" fill="#9AA6CC"/><rect x="2" y="9" width="6" height="1" fill="#8B97BC"/></svg>';
+        }
+        if (iconKind === "partly") {
+          return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="6" y="2" width="3" height="3" fill="#F2C94C"/><rect x="3" y="4" width="4" height="2" fill="#B5C0E0"/><rect x="2" y="6" width="8" height="3" fill="#DCE3F7"/></svg>';
+        }
+        return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="4" y="3" width="4" height="2" fill="#9AA6CC"/><rect x="2" y="5" width="8" height="3" fill="#C4CEE8"/></svg>';
+      }
+
+      function applyWeatherData(data, offlineNote) {
+        weatherCityLabel.textContent = "Cuaca · " + state.city.name;
+        if (!data) {
+          weatherTempEl.textContent = "--°C";
+          weatherDescEl.textContent = offlineNote || "Mode offline";
+          weatherHumidityEl.textContent = "Lembap --% · Angin -- km/j";
+          weatherUpdatedEl.textContent = "Offline";
+          weatherIconBox.innerHTML = renderWeatherIconSvg("cloud", true);
+          return;
+        }
+        var info = describeWmoCode(data.weather_code);
+        var cloudsPct = typeof data.cloud_cover === "number" ? Math.round(data.cloud_cover) : 40;
+        var windKmh = typeof data.wind_speed_10m === "number" ? Math.round(data.wind_speed_10m) : 8;
+
+        liveWeather = {
+          kind: info.kind,
+          text: info.text,
+          cloudCover: cloudsPct,
+          windSpeed: windKmh,
+          precipitation: typeof data.precipitation === "number" ? data.precipitation : 0,
+          isDay: data.is_day !== 0 ? 1 : 0,
+          utcOffsetSeconds: typeof data.utc_offset_seconds === "number" ? data.utc_offset_seconds : null,
+          sunriseMinutes: typeof data.sunriseMinutes === "number" ? data.sunriseMinutes : null,
+          sunsetMinutes: typeof data.sunsetMinutes === "number" ? data.sunsetMinutes : null
+        };
+
+        weatherTempEl.textContent = Math.round(data.temperature_2m) + "°C";
+        weatherDescEl.textContent = info.text;
+        weatherHumidityEl.textContent =
+          "Lembap " + Math.round(data.relative_humidity_2m) + "% · Angin " + windKmh + " km/j · Awan " + cloudsPct + "%";
+        weatherUpdatedEl.textContent = offlineNote || data.updatedAt || "Open-Meteo";
+        weatherIconBox.innerHTML = renderWeatherIconSvg(info.icon, data.is_day !== 0);
+      }
+
+      async function fetchWeather() {
+        weatherCityLabel.textContent = "Cuaca · " + state.city.name;
+        try {
+          var url =
+            "https://api.open-meteo.com/v1/forecast?latitude=" +
+            encodeURIComponent(state.city.lat) +
+            "&longitude=" +
+            encodeURIComponent(state.city.lon) +
+            "&current=temperature_2m,relative_humidity_2m,weather_code,cloud_cover,precipitation,wind_speed_10m,is_day&daily=sunrise,sunset&forecast_days=1&timezone=auto";
+          var res = await fetch(url);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          var json = await res.json();
+          if (!json || !json.current) throw new Error("Data cuaca kosong");
+          var now = new Date();
+          var stamp = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+          var srStr = json.daily && Array.isArray(json.daily.sunrise) ? json.daily.sunrise[0] : null;
+          var ssStr = json.daily && Array.isArray(json.daily.sunset) ? json.daily.sunset[0] : null;
+          var payload = {
+            temperature_2m: json.current.temperature_2m,
+            relative_humidity_2m: json.current.relative_humidity_2m,
+            weather_code: json.current.weather_code,
+            cloud_cover: typeof json.current.cloud_cover === "number" ? json.current.cloud_cover : 40,
+            precipitation: typeof json.current.precipitation === "number" ? json.current.precipitation : 0,
+            wind_speed_10m: json.current.wind_speed_10m,
+            is_day: json.current.is_day,
+            utc_offset_seconds: typeof json.utc_offset_seconds === "number" ? json.utc_offset_seconds : null,
+            sunriseMinutes: parseIsoMinutes(srStr),
+            sunsetMinutes: parseIsoMinutes(ssStr),
+            updatedAt: "Live " + stamp
+          };
+          state.weatherCache = payload;
+          persistState();
+          applyWeatherData(payload);
+        } catch (err) {
+          if (state.weatherCache) {
+            applyWeatherData(state.weatherCache, "Cache offline");
+          } else {
+            applyWeatherData(null, "Offline (data lokal)");
+          }
+        }
+      }
+
+      document.getElementById("refreshWeatherBtn").addEventListener("click", fetchWeather);
+
+      /* City Picker Modal */
+      var cityModal = document.getElementById("cityModal");
+      var citySearchForm = document.getElementById("citySearchForm");
+      var citySearchInput = document.getElementById("citySearchInput");
+      var cityPresetGrid = document.getElementById("cityPresetGrid");
+      var citySearchResults = document.getElementById("citySearchResults");
+
+      function selectCity(cityObj) {
+        state.city = {
+          name: cityObj.name,
+          country: cityObj.country || "Indonesia",
+          lat: Number(cityObj.lat),
+          lon: Number(cityObj.lon)
+        };
+        state.weatherCache = null;
+        persistState();
+        cityModal.classList.remove("open");
+        fetchWeather();
+      }
+
+      PRESET_CITIES.forEach(function (c) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "preset-btn";
+        btn.textContent = c.name;
+        btn.addEventListener("click", function () { selectCity(c); });
+        cityPresetGrid.appendChild(btn);
+      });
+
+      document.getElementById("openCityModalBtn").addEventListener("click", function () {
+        citySearchResults.innerHTML = "";
+        citySearchInput.value = "";
+        cityModal.classList.add("open");
+        citySearchInput.focus();
+      });
+
+      document.getElementById("closeCityModalBtn").addEventListener("click", function () {
+        cityModal.classList.remove("open");
+      });
+
+      cityModal.addEventListener("click", function (e) {
+        if (e.target === cityModal) cityModal.classList.remove("open");
+      });
+
+      citySearchForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var q = citySearchInput.value.trim();
+        if (!q) return;
+        citySearchResults.innerHTML = '<div class="empty-hint">Mencari kota...</div>';
+        try {
+          var url =
+            "https://geocoding-api.open-meteo.com/v1/search?name=" +
+            encodeURIComponent(q) +
+            "&count=6&language=id&format=json";
+          var res = await fetch(url);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          var json = await res.json();
+          citySearchResults.innerHTML = "";
+          if (!json.results || json.results.length === 0) {
+            citySearchResults.innerHTML = '<div class="empty-hint">Kota tidak ditemukan. Coba kata kunci lain.</div>';
+            return;
+          }
+          json.results.forEach(function (item) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "city-result-btn";
+            var left = document.createElement("span");
+            left.textContent = item.name + (item.admin1 ? ", " + item.admin1 : "");
+            var right = document.createElement("span");
+            right.className = "meta-inline";
+            right.textContent = item.country || "";
+            btn.appendChild(left);
+            btn.appendChild(right);
+            btn.addEventListener("click", function () {
+              selectCity({
+                name: item.name,
+                country: item.country || "",
+                lat: item.latitude,
+                lon: item.longitude
+              });
+            });
+            citySearchResults.appendChild(btn);
+          });
+        } catch (err) {
+          citySearchResults.innerHTML = '<div class="empty-hint">Tidak dapat terhubung ke Open-Meteo. Pilih preset kota di atas.</div>';
+        }
+      });
+
+      /* Pomodoro Timer + Gentle Web Audio Chime */
+      var POMO_DURATIONS = { focus: 25 * 60, short: 5 * 60, long: 15 * 60 };
+      var pomoMode = "focus";
+      var pomoRemaining = POMO_DURATIONS.focus;
+      var pomoRunning = false;
+      var pomoInterval = null;
+
+      var pomoClockEl = document.getElementById("pomoClock");
+      var pomoStateTextEl = document.getElementById("pomoStateText");
+      var pomoProgressFillEl = document.getElementById("pomoProgressFill");
+      var pomoStartBtn = document.getElementById("pomoStartBtn");
+      var pomoResetBtn = document.getElementById("pomoResetBtn");
+      var pomoSessionCountEl = document.getElementById("pomoSessionCount");
+      var pomoModeButtons = document.querySelectorAll("[data-pomo-mode]");
+
+      function playGentleChime() {
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          var ctx = new AudioCtx();
+          var notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach(function (freq, idx) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.value = freq;
+            var start = ctx.currentTime + idx * 0.14;
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(0.11, start + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.65);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.7);
+          });
+          setTimeout(function () {
+            try { ctx.close(); } catch (e) {}
+          }, 1500);
+        } catch (err) {
+          // Audio playback blocked or unavailable
+        }
+      }
+
+      function renderPomodoro() {
+        var total = POMO_DURATIONS[pomoMode];
+        var mins = String(Math.floor(pomoRemaining / 60)).padStart(2, "0");
+        var secs = String(pomoRemaining % 60).padStart(2, "0");
+        pomoClockEl.textContent = mins + ":" + secs;
+
+        var pct = Math.max(0, Math.min(100, ((total - pomoRemaining) / total) * 100));
+        pomoProgressFillEl.style.width = pct.toFixed(1) + "%";
+
+        pomoStartBtn.textContent = pomoRunning ? "Jeda" : "Mulai";
+        pomoSessionCountEl.textContent = "Sesi hari ini: " + state.pomoSessions;
+
+        if (pomoRunning) {
+          pomoStateTextEl.textContent = pomoMode === "focus" ? "Sedang fokus..." : "Waktu rehat...";
+        } else if (pomoRemaining === total) {
+          pomoStateTextEl.textContent = pomoMode === "focus" ? "Siap fokus" : "Siap rehat";
+        } else {
+          pomoStateTextEl.textContent = "Dijeda";
+        }
+
+        pomoModeButtons.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", btn.getAttribute("data-pomo-mode") === pomoMode ? "true" : "false");
+        });
+      }
+
+      function stopPomodoroLoop() {
+        pomoRunning = false;
+        if (pomoInterval) {
+          clearInterval(pomoInterval);
+          pomoInterval = null;
+        }
+      }
+
+      function startPomodoroLoop() {
+        if (pomoRunning) return;
+        pomoRunning = true;
+        renderPomodoro();
+        pomoInterval = setInterval(function () {
+          if (pomoRemaining > 0) {
+            pomoRemaining -= 1;
+            renderPomodoro();
+          }
+          if (pomoRemaining <= 0) {
+            stopPomodoroLoop();
+            playGentleChime();
+            var doneMsg;
+            if (pomoMode === "focus") {
+              state.pomoSessions += 1;
+              state.pomoDate = getTodayKey();
+              persistState();
+              doneMsg = "Sesi fokus selesai! Keren, waktunya rehat sebentar ya.";
+            } else {
+              doneMsg = "Waktu rehat selesai! Siap lanjut fokus lagi?";
+            }
+            showMascotMessage(doneMsg);
+            if (typeof speakIfLocalVoiceActive === "function") {
+              speakIfLocalVoiceActive(doneMsg);
+            }
+            pomoRemaining = POMO_DURATIONS[pomoMode];
+            renderPomodoro();
+          }
+        }, 1000);
+      }
+
+      function startPomodoroMode(mode) {
+        stopPomodoroLoop();
+        pomoMode = POMO_DURATIONS[mode] ? mode : "focus";
+        pomoRemaining = POMO_DURATIONS[pomoMode];
+        startPomodoroLoop();
+      }
+
+      pomoModeButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          stopPomodoroLoop();
+          pomoMode = btn.getAttribute("data-pomo-mode") || "focus";
+          pomoRemaining = POMO_DURATIONS[pomoMode];
+          renderPomodoro();
+        });
+      });
+
+      pomoStartBtn.addEventListener("click", function () {
+        if (pomoRunning) {
+          stopPomodoroLoop();
+          renderPomodoro();
+          return;
+        }
+        startPomodoroLoop();
+      });
+
+      pomoResetBtn.addEventListener("click", function () {
+        stopPomodoroLoop();
+        pomoRemaining = POMO_DURATIONS[pomoMode];
+        renderPomodoro();
+      });
+
+      /* Countdown Jadwal Target */
+      var countdownTitleEl = document.getElementById("countdownTitle");
+      var countdownDaysEl = document.getElementById("countdownDays");
+      var countdownDateLabelEl = document.getElementById("countdownDateLabel");
+      var countdownDisplayView = document.getElementById("countdownDisplayView");
+      var countdownForm = document.getElementById("countdownForm");
+      var countdownTitleInput = document.getElementById("countdownTitleInput");
+      var countdownDateInput = document.getElementById("countdownDateInput");
+
+      function renderCountdown() {
+        countdownTitleEl.textContent = state.countdown.title || "Target Jadwal";
+        var parts = (state.countdown.date || "").split("-");
+        if (parts.length !== 3) {
+          countdownDaysEl.textContent = "H-0";
+          countdownDateLabelEl.textContent = "Tanggal belum diatur";
+          return;
+        }
+        var y = Number(parts[0]);
+        var m = Number(parts[1]) - 1;
+        var d = Number(parts[2]);
+        var today = new Date();
+        var todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+        var targetUtc = Date.UTC(y, m, d);
+        var diffDays = Math.round((targetUtc - todayUtc) / 86400000);
+
+        if (diffDays > 0) {
+          countdownDaysEl.textContent = "H-" + diffDays;
+        } else if (diffDays === 0) {
+          countdownDaysEl.textContent = "Hari H!";
+        } else {
+          countdownDaysEl.textContent = "H+" + Math.abs(diffDays);
+        }
+        countdownDateLabelEl.textContent = d + " " + (BULAN_ID[m] || "") + " " + y;
+      }
+
+      document.getElementById("editCountdownBtn").addEventListener("click", function () {
+        countdownTitleInput.value = state.countdown.title;
+        countdownDateInput.value = state.countdown.date;
+        countdownDisplayView.classList.add("hidden");
+        countdownForm.classList.remove("hidden");
+        countdownTitleInput.focus();
+      });
+
+      document.getElementById("cancelCountdownBtn").addEventListener("click", function () {
+        countdownForm.classList.add("hidden");
+        countdownDisplayView.classList.remove("hidden");
+      });
+
+      countdownForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var nextTitle = countdownTitleInput.value.trim();
+        var nextDate = countdownDateInput.value;
+        if (!nextTitle || !nextDate) return;
+        state.countdown = { title: nextTitle, date: nextDate };
+        persistState();
+        renderCountdown();
+        countdownForm.classList.add("hidden");
+        countdownDisplayView.classList.remove("hidden");
+      });
+
+      /* Jurnal Harian Singkat */
+      var journalForm = document.getElementById("journalForm");
+      var journalInput = document.getElementById("journalInput");
+      var journalListEl = document.getElementById("journalList");
+      var journalCountEl = document.getElementById("journalCount");
+
+      function renderJournal() {
+        journalListEl.innerHTML = "";
+        journalCountEl.textContent = state.journal.length + " catatan";
+
+        if (state.journal.length === 0) {
+          var empty = document.createElement("div");
+          empty.className = "empty-hint";
+          empty.textContent = "Belum ada jurnal singkat hari ini.";
+          journalListEl.appendChild(empty);
+          return;
+        }
+
+        state.journal.forEach(function (entry) {
+          var card = document.createElement("div");
+          card.className = "journal-item";
+
+          var body = document.createElement("div");
+          body.style.minWidth = "0";
+          var textDiv = document.createElement("div");
+          textDiv.className = "journal-text";
+          textDiv.textContent = entry.text;
+          var dateDiv = document.createElement("div");
+          dateDiv.className = "journal-date";
+          dateDiv.textContent = entry.date;
+          body.appendChild(textDiv);
+          body.appendChild(dateDiv);
+
+          var del = document.createElement("button");
+          del.type = "button";
+          del.className = "item-del-btn";
+          del.textContent = "×";
+          del.setAttribute("aria-label", 'Hapus catatan "' + entry.text.slice(0, 24) + '"');
+          del.addEventListener("click", function () {
+            state.journal = state.journal.filter(function (j) { return j.id !== entry.id; });
+            persistState();
+            renderJournal();
+          });
+
+          card.appendChild(body);
+          card.appendChild(del);
+          journalListEl.appendChild(card);
+        });
+      }
+
+      journalForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var text = journalInput.value.trim();
+        if (!text) return;
+        var now = new Date();
+        var stamp =
+          now.getDate() + " " + BULAN_ID[now.getMonth()].slice(0, 3) + " · " +
+          String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+        state.journal.unshift({
+          id: "j_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          text: text,
+          date: stamp
+        });
+        journalInput.value = "";
+        persistState();
+        renderJournal();
+      });
+
+      /* =====================================================================
+         5. BINGKAI NOTE DINDING (DI DALAM ANIMASI PIXEL) + AREA SHORTCUT DESKTOP
+         ===================================================================== */
+      var notesLayer = document.getElementById("notesLayer");
+      var wallNoteBoardEl = document.getElementById("wallNoteBoard");
+      var noteBoardModal = document.getElementById("noteBoardModal");
+      var noteBoardEditorList = document.getElementById("noteBoardEditorList");
+      var noteBoardCountMsg = document.getElementById("noteBoardCountMsg");
+      var NOTE_COLORS = ["gold", "sage", "sky", "rose"];
+      var NOTE_BOARD_INNER_RECT = { x: 214, y: 58, w: 54, h: 36 };
+      var lastNoteBoardGeomKey = "";
+
+      function openNoteBoardModal(focusNoteId) {
+        renderNoteBoardEditor(focusNoteId);
+        noteBoardModal.classList.add("open");
+      }
+
+      function addWallNoteAndFocus() {
+        var newNote = {
+          id: "n_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          text: "",
+          color: NOTE_COLORS[state.notes.length % NOTE_COLORS.length]
+        };
+        state.notes.push(newNote);
+        persistState();
+        renderStickyNotes();
+        openNoteBoardModal(newNote.id);
+      }
+
+      function renderStickyNotes() {
+        // Keep floating layer clear — all notes now live cleanly inside the Pixel Wall Note Frame
+        notesLayer.innerHTML = "";
+        wallNoteBoardEl.innerHTML = "";
+        appShellEl.setAttribute("data-wall-notes", String(state.notes.length));
+
+        if (!state.notes.length) {
+          var empty = document.createElement("button");
+          empty.type = "button";
+          empty.className = "wall-note-empty";
+          empty.textContent = "+ Catatan";
+          empty.setAttribute("aria-label", "Tambah catatan ke bingkai dinding");
+          empty.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            addWallNoteAndFocus();
+          });
+          wallNoteBoardEl.appendChild(empty);
+        } else {
+          var visibleNotes = state.notes.slice(0, 4);
+          visibleNotes.forEach(function (note, idx) {
+            var card = document.createElement("button");
+            card.type = "button";
+            card.className = "wall-mini-note";
+            card.setAttribute("data-color", note.color || "gold");
+            card.setAttribute("aria-label", "Edit catatan dinding: " + (note.text || "Kosong"));
+            var textSpan = document.createElement("span");
+            textSpan.className = "wall-mini-note-text";
+            textSpan.textContent = (note.text && note.text.trim()) ? note.text.trim() : "Catatan baru...";
+            card.appendChild(textSpan);
+            if (idx === 3 && state.notes.length > 4) {
+              var badge = document.createElement("span");
+              badge.className = "wall-mini-more";
+              badge.textContent = "+" + (state.notes.length - 3);
+              card.appendChild(badge);
+            }
+            card.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              openNoteBoardModal(note.id);
+            });
+            wallNoteBoardEl.appendChild(card);
+          });
+        }
+        syncWallNoteBoardOverlay();
+      }
+
+      function renderNoteBoardEditor(focusNoteId) {
+        noteBoardEditorList.innerHTML = "";
+        noteBoardCountMsg.textContent = state.notes.length + " catatan tertempel di bingkai dinding pixel.";
+
+        if (!state.notes.length) {
+          var emptyMsg = document.createElement("div");
+          emptyMsg.className = "meta-inline";
+          emptyMsg.style.gridColumn = "1 / -1";
+          emptyMsg.style.padding = "18px 8px";
+          emptyMsg.style.textAlign = "center";
+          emptyMsg.textContent = "Belum ada catatan di bingkai dinding. Klik + Tambah Note untuk menempel catatan baru.";
+          noteBoardEditorList.appendChild(emptyMsg);
+          return;
+        }
+
+        state.notes.forEach(function (note, idx) {
+          var card = document.createElement("div");
+          card.className = "board-note-card";
+          card.setAttribute("data-color", note.color || "gold");
+
+          var head = document.createElement("div");
+          head.className = "board-note-head";
+
+          var lbl = document.createElement("span");
+          lbl.className = "sticky-drag-label";
+          lbl.textContent = "Note #" + (idx + 1);
+
+          var tools = document.createElement("div");
+          tools.className = "sticky-tools";
+
+          NOTE_COLORS.forEach(function (clr) {
+            var sw = document.createElement("button");
+            sw.type = "button";
+            sw.className = "sticky-color-btn";
+            sw.setAttribute("data-swatch", clr);
+            sw.setAttribute("aria-label", "Warna catatan " + clr);
+            sw.addEventListener("click", function () {
+              note.color = clr;
+              card.setAttribute("data-color", clr);
+              persistState();
+              renderStickyNotes();
+            });
+            tools.appendChild(sw);
+          });
+
+          var delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "sticky-close-btn";
+          delBtn.textContent = "×";
+          delBtn.setAttribute("aria-label", "Hapus catatan dinding");
+          delBtn.addEventListener("click", function () {
+            state.notes = state.notes.filter(function (n) { return n.id !== note.id; });
+            persistState();
+            renderStickyNotes();
+            renderNoteBoardEditor();
+          });
+          tools.appendChild(delBtn);
+
+          head.appendChild(lbl);
+          head.appendChild(tools);
+
+          var ta = document.createElement("textarea");
+          ta.className = "board-note-ta";
+          ta.placeholder = "Tulis catatan cepat...";
+          ta.value = note.text || "";
+          ta.setAttribute("aria-label", "Isi catatan dinding #" + (idx + 1));
+          ta.addEventListener("input", function () {
+            note.text = ta.value;
+            persistState();
+            renderStickyNotes();
+          });
+
+          card.appendChild(head);
+          card.appendChild(ta);
+          noteBoardEditorList.appendChild(card);
+
+          if (focusNoteId && note.id === focusNoteId) {
+            setTimeout(function () { ta.focus(); }, 30);
+          }
+        });
+      }
+
+      wallNoteBoardEl.addEventListener("mouseenter", function () { hoveringNoteBoard = true; });
+      wallNoteBoardEl.addEventListener("mouseleave", function () { hoveringNoteBoard = false; });
+      wallNoteBoardEl.addEventListener("click", function () { openNoteBoardModal(); });
+
+      document.getElementById("addNoteBtn").addEventListener("click", function () {
+        addWallNoteAndFocus();
+      });
+      document.getElementById("addWallNoteBtn").addEventListener("click", function () {
+        addWallNoteAndFocus();
+      });
+      document.getElementById("closeNoteBoardModalBtn").addEventListener("click", function () {
+        noteBoardModal.classList.remove("open");
+      });
+      noteBoardModal.addEventListener("click", function (e) {
+        if (e.target === noteBoardModal) noteBoardModal.classList.remove("open");
+      });
+
+      /* =====================================================================
+         6. GUIDE MODAL & STANDALONE HTML DOWNLOAD
+         ===================================================================== */
+      var guideModal = document.getElementById("guideModal");
+      document.getElementById("guideBtn").addEventListener("click", function () {
+        guideModal.classList.add("open");
+      });
+      document.getElementById("closeGuideModalBtn").addEventListener("click", function () {
+        guideModal.classList.remove("open");
+      });
+      guideModal.addEventListener("click", function (e) {
+        if (e.target === guideModal) guideModal.classList.remove("open");
+      });
+
+      function safeSerializeForScript(obj) {
+        return JSON.stringify(obj).replace(/<\//g, "<\\/");
+      }
+
+      function injectEmbeddedSnapshot(htmlString) {
+        var snapshot = {
+          userName: state.userName,
+          city: state.city,
+          skyMode: state.skyMode,
+          lampOn: state.lampOn,
+          todos: state.todos,
+          journal: state.journal,
+          notes: state.notes,
+          countdown: state.countdown,
+          insightIndex: state.insightIndex,
+          weatherCache: state.weatherCache,
+          framePhotoStyle: state.framePhotoStyle
+        };
+        var patched = htmlString.replace(
+          /var EMBEDDED_INITIAL_STATE = [\s\S]*?;\s*\/\/\s*__EMBEDDED_STATE_END__/,
+          "var EMBEDDED_INITIAL_STATE = " + safeSerializeForScript(snapshot) + "; // __EMBEDDED_STATE_END__"
+        );
+        patched = patched.replace(
+          /var EMBEDDED_FRAME_PHOTO = "[^"]*";/,
+          "var EMBEDDED_FRAME_PHOTO = " + safeSerializeForScript(state.framePhoto || "") + ";"
+        );
+        return patched;
+      }
+
+      function buildCleanOfflineHtml() {
+        var clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll(".modal-backdrop.open").forEach(function (el) {
+          el.classList.remove("open");
+        });
+        ["calendarGrid", "todoList", "journalList", "wallNoteBoard", "notesLayer", "cityPresetGrid", "citySearchResults"].forEach(function (id) {
+          var node = clone.querySelector("#" + id);
+          if (node) node.innerHTML = "";
+        });
+        var frameWrap = clone.querySelector("#wallFramePhoto");
+        if (frameWrap) {
+          frameWrap.classList.remove("active", "dimmed", "style-warm");
+          frameWrap.removeAttribute("style");
+        }
+        var frameImg = clone.querySelector("#wallFramePhotoImg");
+        if (frameImg) frameImg.removeAttribute("src");
+        var noteBoard = clone.querySelector("#wallNoteBoard");
+        if (noteBoard) noteBoard.removeAttribute("style");
+        var bubble = clone.querySelector("#mascotBubble");
+        if (bubble) {
+          bubble.classList.remove("visible");
+          bubble.removeAttribute("style");
+        }
+        var voiceBtn = clone.querySelector("#voiceToggleBtn");
+        if (voiceBtn) {
+          voiceBtn.classList.remove("active");
+          voiceBtn.setAttribute("aria-pressed", "false");
+          voiceBtn.textContent = "Suara";
+        }
+        return "<!DOCTYPE html>\n" + clone.outerHTML;
+      }
+
+      function triggerFileDownload(content, filename, mimeType) {
+        try {
+          var blob = new Blob([content], { type: mimeType });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        } catch (err) {
+          // Ignore download error in restricted frames
+        }
+      }
+
+      document.getElementById("downloadHtmlBtn").addEventListener("click", async function () {
+        try {
+          if (window.location.protocol !== "file:") {
+            var res = await fetch("/api/standalone-html");
+            if (res.ok) {
+              var htmlText = await res.text();
+              triggerFileDownload(injectEmbeddedSnapshot(htmlText), "index.html", "text/html;charset=utf-8");
+              return;
+            }
+          }
+        } catch (err) {
+          // Offline / file:// fallback
+        }
+        triggerFileDownload(injectEmbeddedSnapshot(buildCleanOfflineHtml()), "index.html", "text/html;charset=utf-8");
+      });
+
+      var downloadLivelyPropsBtn = document.getElementById("downloadLivelyPropsBtn");
+      if (downloadLivelyPropsBtn) {
+        downloadLivelyPropsBtn.addEventListener("click", function () {
+          var skyList = ["auto", "siang", "senja", "malam", "hujan"];
+          var propsObj = {
+            userName: {
+              type: "textbox",
+              text: "Nama Sapaan",
+              value: state.userName || "Kawan"
+            },
+            cityName: {
+              type: "textbox",
+              text: "Kota Cuaca (mis. Bandung, Jakarta)",
+              value: (state.city && state.city.name) || "Bandung"
+            },
+            skyMode: {
+              type: "dropdown",
+              text: "Mode Langit",
+              value: Math.max(0, skyList.indexOf(state.skyMode)),
+              items: ["Auto (Cuaca Asli)", "Siang", "Senja", "Malam", "Hujan"]
+            },
+            lampOn: {
+              type: "checkbox",
+              text: "Lampu Meja Menyala",
+              value: Boolean(state.lampOn)
+            },
+            framePhoto: {
+              type: "fileDropdown",
+              text: "Foto Bingkai Dinding",
+              value: "",
+              filter: "*.jpg;*.jpeg;*.png;*.webp",
+              folder: "photos"
+            },
+            framePhotoStyle: {
+              type: "dropdown",
+              text: "Pencahayaan Foto Bingkai",
+              value: state.framePhotoStyle === "warm" ? 1 : 0,
+              items: ["Asli Tajam", "Hangat Ruang"]
+            },
+            voiceEnabled: {
+              type: "checkbox",
+              text: "Aktifkan Suara Oren (Lokal)",
+              value: Boolean(voiceActive)
+            }
+          };
+          triggerFileDownload(JSON.stringify(propsObj, null, 2), "LivelyProperties.json", "application/json;charset=utf-8");
+        });
+      }
+
+      /* =====================================================================
+         6B. CRISP WALL PHOTO FRAME UPLOADER & LIVELY PROPERTY SUPPORT
+         ===================================================================== */
+      var FRAME_PHOTO_W = 480;
+      var FRAME_PHOTO_H = 360;
+      var FRAME_INNER_RECT = { x: 220, y: 20, w: 40, h: 30 };
+      var photoModal = document.getElementById("photoModal");
+      var photoPreviewCanvas = document.getElementById("photoPreviewCanvas");
+      var photoPreviewCtx = photoPreviewCanvas.getContext("2d");
+      var photoFileInput = document.getElementById("photoFileInput");
+      var photoDropzone = document.getElementById("photoDropzone");
+      var photoStatusMsg = document.getElementById("photoStatusMsg");
+      var photoStyleBtns = document.querySelectorAll("[data-photo-style]");
+      var wallFramePhotoEl = document.getElementById("wallFramePhoto");
+      var wallFramePhotoImgEl = document.getElementById("wallFramePhotoImg");
+
+      var framePhotoImage = null;
+      var draftSourceImage = null;
+      var draftDataUrl = null;
+      var draftStyle = state.framePhotoStyle === "warm" ? "warm" : "natural";
+      var lastOverlayGeomKey = "";
+      var lastOverlayDimmed = false;
+
+      function computeCoverCrop(srcW, srcH, dstW, dstH) {
+        if (srcW <= 0 || srcH <= 0 || dstW <= 0 || dstH <= 0) {
+          return { sx: 0, sy: 0, sw: Math.max(0, srcW), sh: Math.max(0, srcH) };
+        }
+        var srcRatio = srcW / srcH;
+        var dstRatio = dstW / dstH;
+        if (srcRatio > dstRatio) {
+          var sw = srcH * dstRatio;
+          return { sx: (srcW - sw) / 2, sy: 0, sw: sw, sh: srcH };
+        }
+        var sh = srcW / dstRatio;
+        return { sx: 0, sy: (srcH - sh) / 2, sw: srcW, sh: sh };
+      }
+
+      function drawDefaultPosterInto(targetCtx, ox, oy, scale) {
+        var s = scale || 1;
+        targetCtx.fillStyle = "#1A2347";
+        targetCtx.fillRect(ox, oy, 40 * s, 30 * s);
+        targetCtx.fillStyle = "#F2C94C";
+        targetCtx.fillRect(ox + 26 * s, oy + 5 * s, 5 * s, 5 * s);
+        for (var m = 0; m < 12; m++) {
+          targetCtx.fillStyle = "#2F3D73";
+          targetCtx.fillRect(ox + (4 + m) * s, oy + (26 - m) * s, (24 - m * 2) * s, s);
+        }
+        for (var m2 = 0; m2 < 8; m2++) {
+          targetCtx.fillStyle = "#455894";
+          targetCtx.fillRect(ox + (16 + m2) * s, oy + (26 - m2) * s, (16 - m2 * 2) * s, s);
+        }
+      }
+
+      function renderCrispPhotoToCanvas(img, targetCtx, styleMode) {
+        var crop = computeCoverCrop(img.naturalWidth || img.width, img.naturalHeight || img.height, FRAME_PHOTO_W, FRAME_PHOTO_H);
+        targetCtx.imageSmoothingEnabled = true;
+        targetCtx.imageSmoothingQuality = "high";
+        targetCtx.clearRect(0, 0, FRAME_PHOTO_W, FRAME_PHOTO_H);
+        targetCtx.drawImage(img, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, FRAME_PHOTO_W, FRAME_PHOTO_H);
+
+        if (styleMode === "warm") {
+          targetCtx.save();
+          targetCtx.fillStyle = "rgba(255, 206, 138, 0.11)";
+          targetCtx.fillRect(0, 0, FRAME_PHOTO_W, FRAME_PHOTO_H);
+          targetCtx.restore();
+        }
+      }
+
+      function syncPhotoStyleButtons() {
+        photoStyleBtns.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", btn.getAttribute("data-photo-style") === draftStyle ? "true" : "false");
+        });
+      }
+
+      function renderPhotoPreview() {
+        if (draftSourceImage) {
+          photoPreviewCanvas.classList.remove("is-default-pixel");
+          renderCrispPhotoToCanvas(draftSourceImage, photoPreviewCtx, draftStyle);
+          try {
+            draftDataUrl = photoPreviewCanvas.toDataURL("image/jpeg", 0.92);
+          } catch (err) {
+            draftDataUrl = null;
+          }
+          return;
+        }
+        if (draftDataUrl && framePhotoImage && draftDataUrl === state.framePhoto) {
+          photoPreviewCanvas.classList.remove("is-default-pixel");
+          renderCrispPhotoToCanvas(framePhotoImage, photoPreviewCtx, draftStyle);
+          return;
+        }
+        photoPreviewCanvas.classList.add("is-default-pixel");
+        photoPreviewCtx.imageSmoothingEnabled = false;
+        photoPreviewCtx.clearRect(0, 0, FRAME_PHOTO_W, FRAME_PHOTO_H);
+        drawDefaultPosterInto(photoPreviewCtx, 0, 0, FRAME_PHOTO_W / 40);
+      }
+
+      function syncWallFrameOverlay(isDimmed) {
+        if (!wallFramePhotoEl) return;
+        var hasPhoto = Boolean(framePhotoImage && wallFramePhotoImgEl.getAttribute("src"));
+        wallFramePhotoEl.classList.toggle("active", hasPhoto);
+        wallFramePhotoEl.classList.toggle("style-warm", state.framePhotoStyle === "warm");
+        if (typeof isDimmed === "boolean" && isDimmed !== lastOverlayDimmed) {
+          lastOverlayDimmed = isDimmed;
+          wallFramePhotoEl.classList.toggle("dimmed", isDimmed);
+        }
+        if (!hasPhoto) return;
+
+        var m = getContainMetrics();
+        if (m.scale <= 0) return;
+        var stageRect = canvasStage.getBoundingClientRect();
+        var left = (m.rect.left - stageRect.left) + m.offsetX + (FRAME_INNER_RECT.x + roomOffsetX) * m.scale;
+        var top = (m.rect.top - stageRect.top) + m.offsetY + (FRAME_INNER_RECT.y + roomOffsetY) * m.scale;
+        var width = FRAME_INNER_RECT.w * m.scale;
+        var height = FRAME_INNER_RECT.h * m.scale;
+        var geomKey = left.toFixed(1) + "|" + top.toFixed(1) + "|" + width.toFixed(1) + "|" + height.toFixed(1);
+        if (geomKey !== lastOverlayGeomKey) {
+          lastOverlayGeomKey = geomKey;
+          wallFramePhotoEl.style.left = left.toFixed(2) + "px";
+          wallFramePhotoEl.style.top = top.toFixed(2) + "px";
+          wallFramePhotoEl.style.width = width.toFixed(2) + "px";
+          wallFramePhotoEl.style.height = height.toFixed(2) + "px";
+        }
+      }
+
+      function syncWallNoteBoardOverlay(isDimmed) {
+        if (!wallNoteBoardEl) return;
+        if (typeof isDimmed === "boolean") {
+          wallNoteBoardEl.classList.toggle("dimmed", isDimmed);
+        }
+        var m = getContainMetrics();
+        if (m.scale <= 0) return;
+        var stageRect = canvasStage.getBoundingClientRect();
+        var left = (m.rect.left - stageRect.left) + m.offsetX + (NOTE_BOARD_INNER_RECT.x + roomOffsetX) * m.scale;
+        var top = (m.rect.top - stageRect.top) + m.offsetY + (NOTE_BOARD_INNER_RECT.y + roomOffsetY) * m.scale;
+        var width = NOTE_BOARD_INNER_RECT.w * m.scale;
+        var height = NOTE_BOARD_INNER_RECT.h * m.scale;
+        var geomKey = left.toFixed(1) + "|" + top.toFixed(1) + "|" + width.toFixed(1) + "|" + height.toFixed(1);
+        if (geomKey !== lastNoteBoardGeomKey) {
+          lastNoteBoardGeomKey = geomKey;
+          wallNoteBoardEl.style.left = left.toFixed(2) + "px";
+          wallNoteBoardEl.style.top = top.toFixed(2) + "px";
+          wallNoteBoardEl.style.width = width.toFixed(2) + "px";
+          wallNoteBoardEl.style.height = height.toFixed(2) + "px";
+        }
+      }
+
+      function loadActiveFramePhoto(dataUrl) {
+        if (!dataUrl) {
+          framePhotoImage = null;
+          wallFramePhotoImgEl.removeAttribute("src");
+          appShellEl.setAttribute("data-frame-photo", "default");
+          syncWallFrameOverlay();
+          return;
+        }
+        var img = new Image();
+        img.onload = function () {
+          framePhotoImage = img;
+          wallFramePhotoImgEl.src = dataUrl;
+          appShellEl.setAttribute("data-frame-photo", "custom");
+          lastOverlayGeomKey = "";
+          syncWallFrameOverlay();
+        };
+        img.onerror = function () {
+          framePhotoImage = null;
+          wallFramePhotoImgEl.removeAttribute("src");
+          appShellEl.setAttribute("data-frame-photo", "default");
+          syncWallFrameOverlay();
+        };
+        img.src = dataUrl;
+      }
+
+      function openPhotoModal() {
+        draftSourceImage = null;
+        draftDataUrl = state.framePhoto || null;
+        draftStyle = state.framePhotoStyle === "warm" ? "warm" : "natural";
+        syncPhotoStyleButtons();
+        photoStatusMsg.textContent = state.framePhoto
+          ? "Foto asli aktif di bingkai dinding (tajam, tanpa pixelasi)."
+          : "Menggunakan ilustrasi gunung pixel default.";
+        renderPhotoPreview();
+        photoModal.classList.add("open");
+      }
+
+      function handleSelectedPhotoFile(file) {
+        if (!file || !file.type || file.type.indexOf("image/") !== 0) {
+          photoStatusMsg.textContent = "Pilih file gambar (JPG, PNG, atau WebP).";
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            draftSourceImage = img;
+            renderPhotoPreview();
+            photoStatusMsg.textContent = "Foto siap dipasang (" + file.name.slice(0, 26) + "). Klik Simpan ke Bingkai.";
+          };
+          img.onerror = function () {
+            photoStatusMsg.textContent = "Gagal membaca gambar. Coba file lain.";
+          };
+          img.src = String(ev.target.result || "");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      document.getElementById("openPhotoModalBtn").addEventListener("click", openPhotoModal);
+      document.getElementById("closePhotoModalBtn").addEventListener("click", function () {
+        photoModal.classList.remove("open");
+      });
+      photoModal.addEventListener("click", function (e) {
+        if (e.target === photoModal) photoModal.classList.remove("open");
+      });
+
+      photoDropzone.addEventListener("click", function () {
+        photoFileInput.value = "";
+        photoFileInput.click();
+      });
+      photoFileInput.addEventListener("change", function () {
+        if (photoFileInput.files && photoFileInput.files[0]) {
+          handleSelectedPhotoFile(photoFileInput.files[0]);
+        }
+      });
+
+      photoDropzone.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        photoDropzone.classList.add("dragover");
+      });
+      photoDropzone.addEventListener("dragleave", function () {
+        photoDropzone.classList.remove("dragover");
+      });
+      photoDropzone.addEventListener("drop", function (e) {
+        e.preventDefault();
+        photoDropzone.classList.remove("dragover");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleSelectedPhotoFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      photoStyleBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          draftStyle = btn.getAttribute("data-photo-style") === "warm" ? "warm" : "natural";
+          syncPhotoStyleButtons();
+          renderPhotoPreview();
+        });
+      });
+
+      document.getElementById("savePhotoBtn").addEventListener("click", function () {
+        state.framePhotoStyle = draftStyle;
+        if (draftSourceImage) {
+          // Save crisp un-tinted source crop; warm lighting is applied cleanly via CSS overlay filter
+          renderCrispPhotoToCanvas(draftSourceImage, photoPreviewCtx, "natural");
+          try {
+            draftDataUrl = photoPreviewCanvas.toDataURL("image/jpeg", 0.92);
+          } catch (err) {
+            // Keep existing draftDataUrl
+          }
+        }
+        if (draftDataUrl) {
+          state.framePhoto = draftDataUrl;
+          loadActiveFramePhoto(state.framePhoto);
+          spawnSparkles(240, 45);
+          showMascotMessage("Wah, foto di bingkai dindingnya kelihatan jernih banget!", "Oren", 3800);
+        } else {
+          syncWallFrameOverlay();
+        }
+        persistState();
+        photoModal.classList.remove("open");
+      });
+
+      document.getElementById("resetPhotoBtn").addEventListener("click", function () {
+        draftSourceImage = null;
+        draftDataUrl = null;
+        state.framePhoto = null;
+        loadActiveFramePhoto(null);
+        persistState();
+        renderPhotoPreview();
+        photoStatusMsg.textContent = "Dikembalikan ke ilustrasi pixel default.";
+      });
+
+      // Support Lively Wallpaper customizer properties (LivelyProperties.json) directly inside desktop wallpaper
+      window.livelyPropertyListener = function (name, val) {
+        try {
+          if (name === "userName" && typeof val === "string" && val.trim()) {
+            state.userName = val.trim().slice(0, 24);
+            persistState();
+            renderName();
+            return;
+          }
+          if (name === "cityName" && typeof val === "string" && val.trim()) {
+            var q = val.trim();
+            var matchedPreset = PRESET_CITIES.find(function (c) {
+              return c.name.toLowerCase() === q.toLowerCase();
+            });
+            if (matchedPreset) {
+              selectCity(matchedPreset);
+            } else {
+              fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) + "&count=1&language=id&format=json")
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (data) {
+                  if (data && Array.isArray(data.results) && data.results[0]) {
+                    var item = data.results[0];
+                    selectCity({ name: item.name, country: item.country || "", lat: item.latitude, lon: item.longitude });
+                  }
+                })
+                .catch(function () {});
+            }
+            return;
+          }
+          if (name === "skyMode") {
+            var skyModes = ["auto", "siang", "senja", "malam", "hujan"];
+            var nextSky = typeof val === "number" ? skyModes[val] : String(val || "").toLowerCase();
+            if (skyModes.indexOf(nextSky) >= 0) {
+              state.skyMode = nextSky;
+              persistState();
+              syncSkyButtons();
+            }
+            return;
+          }
+          if (name === "lampOn") {
+            state.lampOn = Boolean(val);
+            persistState();
+            syncLampDom();
+            return;
+          }
+          if (name === "framePhotoStyle") {
+            var nextStyle = (val === 1 || val === "warm") ? "warm" : "natural";
+            state.framePhotoStyle = nextStyle;
+            persistState();
+            syncWallFrameOverlay();
+            return;
+          }
+          if (name === "voiceEnabled") {
+            var wantVoice = Boolean(val);
+            if (wantVoice && !voiceActive) startLocalVoiceSession();
+            if (!wantVoice && voiceActive) stopVoiceSession();
+            return;
+          }
+          if (name === "framePhoto" && typeof val === "string" && val.trim()) {
+            var img = new Image();
+            img.onload = function () {
+              var tmp = document.createElement("canvas");
+              tmp.width = FRAME_PHOTO_W;
+              tmp.height = FRAME_PHOTO_H;
+              var tctx = tmp.getContext("2d");
+              renderCrispPhotoToCanvas(img, tctx, "natural");
+              try {
+                state.framePhoto = tmp.toDataURL("image/jpeg", 0.92);
+                persistState();
+                loadActiveFramePhoto(state.framePhoto);
+              } catch (e) {
+                framePhotoImage = img;
+                wallFramePhotoImgEl.src = val;
+                appShellEl.setAttribute("data-frame-photo", "custom");
+                syncWallFrameOverlay();
+              }
+            };
+            img.src = val;
+          }
+        } catch (err) {
+          // Ignore invalid Lively property payload
+        }
+      };
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          cityModal.classList.remove("open");
+          guideModal.classList.remove("open");
+          photoModal.classList.remove("open");
+          noteBoardModal.classList.remove("open");
+        }
+      });
+
+      /* =====================================================================
+         7. PIXEL ART HTML5 CANVAS ENGINE (FULL-BLEED DYNAMIC ASPECT ROOM)
+         ===================================================================== */
+      var CORE_W = 288;
+      var CORE_H = 216;
+      var CANVAS_W = CORE_W;
+      var CANVAS_H = CORE_H;
+      var roomOffsetX = 0;
+      var roomOffsetY = 0;
+      var canvas = document.getElementById("sceneCanvas");
+      var ctx = canvas.getContext("2d");
+      var canvasStage = document.getElementById("canvasStage");
+      var mascotBubbleEl = document.getElementById("mascotBubble");
+      var bubbleSpeakerEl = document.getElementById("bubbleSpeaker");
+      var bubbleTextEl = document.getElementById("bubbleText");
+      var mascotStatusEl = document.getElementById("mascotStatus");
+      var lampStatusFooterEl = document.getElementById("lampStatusFooter");
+      var appShellEl = document.getElementById("appShell");
+
+      ctx.imageSmoothingEnabled = false;
+
+      // Expand pixel canvas logical resolution to match stage aspect ratio edge-to-edge
+      function syncDynamicCanvasSize() {
+        var stageW = canvasStage.clientWidth;
+        var stageH = canvasStage.clientHeight;
+        if (stageW <= 0 || stageH <= 0) return;
+        var stageRatio = stageW / stageH;
+        var coreRatio = CORE_W / CORE_H;
+        var nextW, nextH, nextOffX, nextOffY;
+        if (stageRatio >= coreRatio) {
+          nextH = CORE_H;
+          nextW = Math.max(CORE_W, Math.round(CORE_H * stageRatio));
+          nextOffX = Math.floor((nextW - CORE_W) / 2);
+          nextOffY = 0;
+        } else {
+          nextW = CORE_W;
+          nextH = Math.max(CORE_H, Math.round(CORE_W / stageRatio));
+          nextOffX = 0;
+          nextOffY = Math.floor((nextH - CORE_H) * 0.55);
+        }
+        if (nextW !== CANVAS_W || nextH !== CANVAS_H || nextOffX !== roomOffsetX || nextOffY !== roomOffsetY) {
+          CANVAS_W = nextW;
+          CANVAS_H = nextH;
+          roomOffsetX = nextOffX;
+          roomOffsetY = nextOffY;
+          canvas.width = CANVAS_W;
+          canvas.height = CANVAS_H;
+          ctx.imageSmoothingEnabled = false;
+          lastOverlayGeomKey = "";
+          lastNoteBoardGeomKey = "";
+        }
+      }
+
+      // Exact object-fit: cover coordinate mapping (aspect matches stage to <0.3%, zero black bars)
+      function getContainMetrics() {
+        var rect = canvas.getBoundingClientRect();
+        var scale = Math.max(rect.width / CANVAS_W, rect.height / CANVAS_H);
+        var renderW = CANVAS_W * scale;
+        var renderH = CANVAS_H * scale;
+        var offsetX = (rect.width - renderW) / 2;
+        var offsetY = (rect.height - renderH) / 2;
+        return { rect: rect, scale: scale, renderW: renderW, renderH: renderH, offsetX: offsetX, offsetY: offsetY };
+      }
+
+      function clientToCanvas(clientX, clientY) {
+        var m = getContainMetrics();
+        if (m.scale <= 0) return null;
+        var rawX = (clientX - m.rect.left - m.offsetX) / m.scale;
+        var rawY = (clientY - m.rect.top - m.offsetY) / m.scale;
+        if (rawX < 0 || rawX > CANVAS_W || rawY < 0 || rawY > CANVAS_H) return null;
+        return { x: rawX - roomOffsetX, y: rawY - roomOffsetY };
+      }
+
+      function canvasToStagePixels(cx, cy) {
+        var m = getContainMetrics();
+        var stageRect = canvasStage.getBoundingClientRect();
+        var left = (m.rect.left - stageRect.left) + m.offsetX + (cx + roomOffsetX) * m.scale;
+        var top = (m.rect.top - stageRect.top) + m.offsetY + (cy + roomOffsetY) * m.scale;
+        return { x: left, y: top, stageW: stageRect.width, stageH: stageRect.height };
+      }
+
+      // Real-time atmosphere resolution combining selected city's real clock/sunrise/sunset + live Open-Meteo weather
+      var skyButtons = document.querySelectorAll("[data-sky-mode]");
+
+      function getCityMinutesOfDay() {
+        var now = new Date();
+        if (typeof liveWeather.utcOffsetSeconds === "number") {
+          var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+          var cityDate = new Date(utcMs + liveWeather.utcOffsetSeconds * 1000);
+          return cityDate.getHours() * 60 + cityDate.getMinutes();
+        }
+        return now.getHours() * 60 + now.getMinutes();
+      }
+
+      function resolveDayPhase(minutesOfDay) {
+        var sr = typeof liveWeather.sunriseMinutes === "number" ? liveWeather.sunriseMinutes : 6 * 60;
+        var ss = typeof liveWeather.sunsetMinutes === "number" ? liveWeather.sunsetMinutes : 18 * 60;
+        if (minutesOfDay >= sr - 35 && minutesOfDay <= sr + 40) return "fajar";
+        if (minutesOfDay >= ss - 45 && minutesOfDay <= ss + 35) return "senja";
+        if (minutesOfDay > sr + 40 && minutesOfDay < ss - 45) return "siang";
+        return "malam";
+      }
+
+      function resolveEffectiveAtmosphere() {
+        if (state.skyMode === "siang") {
+          return { phase: "siang", weatherKind: "cerah_berawan", cloudCover: 28, windSpeed: 8, isManual: true };
+        }
+        if (state.skyMode === "senja") {
+          return { phase: "senja", weatherKind: "cerah_berawan", cloudCover: 40, windSpeed: 10, isManual: true };
+        }
+        if (state.skyMode === "malam") {
+          return { phase: "malam", weatherKind: "cerah", cloudCover: 18, windSpeed: 6, isManual: true };
+        }
+        if (state.skyMode === "hujan") {
+          return { phase: "malam", weatherKind: "hujan_deras", cloudCover: 92, windSpeed: 18, isManual: true };
+        }
+        return {
+          phase: resolveDayPhase(getCityMinutesOfDay()),
+          weatherKind: liveWeather.kind || "cerah_berawan",
+          cloudCover: Math.max(0, Math.min(100, liveWeather.cloudCover)),
+          windSpeed: Math.max(0, liveWeather.windSpeed),
+          isManual: false
+        };
+      }
+
+      function syncSkyButtons() {
+        appShellEl.setAttribute("data-sky", state.skyMode);
+        skyButtons.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", btn.getAttribute("data-sky-mode") === state.skyMode ? "true" : "false");
+        });
+      }
+
+      skyButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.skyMode = btn.getAttribute("data-sky-mode") || "auto";
+          persistState();
+          syncSkyButtons();
+        });
+      });
+
+      function syncLampDom() {
+        appShellEl.setAttribute("data-lamp", state.lampOn ? "on" : "off");
+        if (lampStatusFooterEl) {
+          lampStatusFooterEl.textContent = state.lampOn ? "Lampu meja menyala" : "Lampu meja dimatikan";
+        }
+      }
+
+      // Hitboxes in 288x216 canvas space
+      var LAMP_HITBOX = { x: 214, y: 98, w: 56, h: 54 };
+      var FRAME_HITBOX = { x: 218, y: 18, w: 44, h: 34 };
+      var NOTE_BOARD_HITBOX = { x: 212, y: 56, w: 58, h: 40 };
+      var hoveringFrame = false;
+      var hoveringNoteBoard = false;
+
+      // Mascot ("Oren" the pixel orange cat) perches & animation state
+      var PERCHES = [
+        { name: "Rak Buku", x: 43, y: 26 },
+        { name: "Monitor", x: 144, y: 105 },
+        { name: "Lampu Belajar", x: 229, y: 147 }
+      ];
+
+      var mascot = {
+        perchIndex: 0,
+        fromIndex: 0,
+        toIndex: 0,
+        x: PERCHES[0].x,
+        y: PERCHES[0].y,
+        moving: false,
+        moveProgress: 0,
+        nextHopAt: performance.now() + 14000,
+        facing: 1,
+        wakeUntil: 0,
+        quoteIndex: 0
+      };
+
+      var sparkles = [];
+      var bubbleHideTimer = null;
+      var voiceActive = false;
+
+      function isMascotSleeping(nowMs) {
+        var hour = new Date().getHours();
+        var isSleepHour = hour >= 22 || hour < 5;
+        if (!isSleepHour) return false;
+        if (voiceActive) return false;
+        return nowMs > mascot.wakeUntil;
+      }
+
+      function updateMascotStatusText(nowMs) {
+        var sleeping = isMascotSleeping(nowMs);
+        var perchName = PERCHES[mascot.perchIndex].name;
+        if (voiceActive) {
+          mascotStatusEl.innerHTML = "<strong>Oren</strong> mendengarkan · Mode suara aktif";
+        } else if (sleeping) {
+          mascotStatusEl.innerHTML = "<strong>Oren</strong> tidur (Zzz) di " + perchName;
+        } else if (mascot.moving) {
+          mascotStatusEl.innerHTML = "<strong>Oren</strong> melompat ke " + PERCHES[mascot.toIndex].name;
+        } else if (state.skyMode === "auto" && liveWeather.text) {
+          mascotStatusEl.innerHTML = "<strong>Oren</strong> di " + perchName + " · Live " + state.city.name + ": " + liveWeather.text;
+        } else {
+          mascotStatusEl.innerHTML = "<strong>Oren</strong> di " + perchName + " · Klik lampu atau Oren";
+        }
+      }
+
+      function positionMascotBubble() {
+        var pos = canvasToStagePixels(mascot.x, mascot.y - 23);
+        var halfW = Math.max(90, Math.min(120, (mascotBubbleEl.offsetWidth || 210) / 2));
+        var clampedX = Math.max(halfW + 10, Math.min(pos.stageW - halfW - 10, pos.x));
+        var clampedY = Math.max(76, Math.min(pos.stageH - 20, pos.y));
+        var tailShift = Math.max(-(halfW - 22), Math.min(halfW - 22, pos.x - clampedX));
+        mascotBubbleEl.style.left = clampedX + "px";
+        mascotBubbleEl.style.top = clampedY + "px";
+        mascotBubbleEl.style.setProperty("--tail-offset", Math.round(tailShift) + "px");
+      }
+
+      function showMascotMessage(text, speaker, durationMs) {
+        bubbleSpeakerEl.textContent = speaker || "Oren";
+        bubbleTextEl.textContent = text;
+        positionMascotBubble();
+        mascotBubbleEl.classList.add("visible");
+        if (bubbleHideTimer) clearTimeout(bubbleHideTimer);
+        if (durationMs !== 0) {
+          bubbleHideTimer = setTimeout(function () {
+            mascotBubbleEl.classList.remove("visible");
+          }, durationMs || 4600);
+        }
+      }
+
+      function spawnSparkles(cx, cy) {
+        var colors = ["#F2C94C", "#FFF2B2", "#5FD3C6", "#FFFFFF"];
+        for (var i = 0; i < 14; i++) {
+          var angle = (Math.PI * 2 * i) / 14 + (Math.random() * 0.35);
+          var speed = 14 + Math.random() * 24;
+          sparkles.push({
+            x: cx,
+            y: cy - 6,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 8,
+            life: 0.75 + Math.random() * 0.4,
+            maxLife: 1.15,
+            color: colors[i % colors.length]
+          });
+        }
+      }
+
+      function hitMascot(pt) {
+        return Math.abs(pt.x - mascot.x) <= 16 && pt.y >= mascot.y - 20 && pt.y <= mascot.y + 8;
+      }
+
+      function hitLamp(pt) {
+        return (
+          pt.x >= LAMP_HITBOX.x &&
+          pt.x <= LAMP_HITBOX.x + LAMP_HITBOX.w &&
+          pt.y >= LAMP_HITBOX.y &&
+          pt.y <= LAMP_HITBOX.y + LAMP_HITBOX.h
+        );
+      }
+
+      function hitFrame(pt) {
+        return (
+          pt.x >= FRAME_HITBOX.x &&
+          pt.x <= FRAME_HITBOX.x + FRAME_HITBOX.w &&
+          pt.y >= FRAME_HITBOX.y &&
+          pt.y <= FRAME_HITBOX.y + FRAME_HITBOX.h
+        );
+      }
+
+      function hitNoteBoard(pt) {
+        return (
+          pt.x >= NOTE_BOARD_HITBOX.x &&
+          pt.x <= NOTE_BOARD_HITBOX.x + NOTE_BOARD_HITBOX.w &&
+          pt.y >= NOTE_BOARD_HITBOX.y &&
+          pt.y <= NOTE_BOARD_HITBOX.y + NOTE_BOARD_HITBOX.h
+        );
+      }
+
+      canvas.addEventListener("mousemove", function (e) {
+        var pt = clientToCanvas(e.clientX, e.clientY);
+        hoveringFrame = !!(pt && hitFrame(pt));
+        hoveringNoteBoard = !!(pt && hitNoteBoard(pt));
+        if (pt && (hitMascot(pt) || hitLamp(pt) || hoveringFrame || hoveringNoteBoard)) {
+          canvas.style.cursor = "pointer";
+        } else {
+          canvas.style.cursor = "default";
+        }
+      });
+
+      canvas.addEventListener("mouseleave", function () {
+        hoveringFrame = false;
+        hoveringNoteBoard = false;
+      });
+
+      canvas.addEventListener("click", function (e) {
+        var pt = clientToCanvas(e.clientX, e.clientY);
+        if (!pt) return;
+
+        if (hitMascot(pt)) {
+          var nowMs = performance.now();
+          var wasSleeping = isMascotSleeping(nowMs);
+          mascot.wakeUntil = nowMs + 6500;
+          spawnSparkles(mascot.x, mascot.y);
+          var msg;
+          if (wasSleeping) {
+            msg = MASCOT_SLEEP_QUOTES[mascot.quoteIndex % MASCOT_SLEEP_QUOTES.length];
+          } else {
+            msg = MASCOT_QUOTES[mascot.quoteIndex % MASCOT_QUOTES.length];
+          }
+          mascot.quoteIndex += 1;
+          showMascotMessage(msg, voiceActive && voiceMode === "local" ? "Oren · Suara" : "Oren", 4800);
+          if (typeof speakIfLocalVoiceActive === "function") {
+            speakIfLocalVoiceActive(msg);
+          }
+          return;
+        }
+
+        if (hitFrame(pt)) {
+          openPhotoModal();
+          return;
+        }
+
+        if (hitNoteBoard(pt)) {
+          openNoteBoardModal();
+          return;
+        }
+
+        if (hitLamp(pt)) {
+          state.lampOn = !state.lampOn;
+          persistState();
+          syncLampDom();
+          spawnSparkles(238, 108);
+          if (typeof speakIfLocalVoiceActive === "function") {
+            speakIfLocalVoiceActive(state.lampOn ? "Lampu meja dinyalakan." : "Lampu meja dimatikan.");
+          }
+        }
+      });
+
+      window.addEventListener("resize", function () {
+        if (mascotBubbleEl.classList.contains("visible")) {
+          positionMascotBubble();
+        }
+      });
+
+      /* Pre-seeded atmospheric scene entities */
+      var stars = [];
+      for (var sIdx = 0; sIdx < 28; sIdx++) {
+        stars.push({
+          x: 90 + ((sIdx * 37 + 13) % 108),
+          y: 20 + ((sIdx * 19 + 5) % 44),
+          phase: sIdx * 0.7
+        });
+      }
+
+      var clouds = [
+        { x: 92, y: 24, w: 24, speed: 2.0 },
+        { x: 140, y: 34, w: 30, speed: 1.5 },
+        { x: 176, y: 22, w: 20, speed: 2.6 },
+        { x: 112, y: 39, w: 26, speed: 1.8 },
+        { x: 158, y: 27, w: 32, speed: 1.3 },
+        { x: 196, y: 36, w: 28, speed: 2.1 }
+      ];
+
+      var raindrops = [];
+      for (var rIdx = 0; rIdx < 76; rIdx++) {
+        raindrops.push({
+          x: 88 + (rIdx * 17) % 112,
+          y: 18 + (rIdx * 23) % 80,
+          len: 3 + (rIdx % 5),
+          speed: 68 + (rIdx % 6) * 14
+        });
+      }
+
+      var windowDrops = [];
+      for (var wd = 0; wd < 12; wd++) {
+        windowDrops.push({
+          x: 92 + (wd * 19) % 104,
+          y: 20 + (wd * 13) % 68,
+          speed: 3 + (wd % 3) * 1.6
+        });
+      }
+
+      var snowflakes = [];
+      for (var sf = 0; sf < 36; sf++) {
+        snowflakes.push({
+          x: 88 + (sf * 29) % 112,
+          y: 18 + (sf * 19) % 80,
+          speed: 10 + (sf % 4) * 4,
+          phase: sf * 0.9
+        });
+      }
+
+      var steamParticles = [];
+      for (var st = 0; st < 7; st++) {
+        steamParticles.push({
+          offset: st * 0.9,
+          xJitter: (st % 3) - 1
+        });
+      }
+
+      var buildings = [
+        { x: 89, w: 15, h: 36, shade: 0 },
+        { x: 103, w: 14, h: 28, shade: 1 },
+        { x: 116, w: 18, h: 46, shade: 0 },
+        { x: 133, w: 15, h: 33, shade: 1 },
+        { x: 147, w: 20, h: 52, shade: 0 },
+        { x: 166, w: 16, h: 38, shade: 1 },
+        { x: 181, w: 19, h: 43, shade: 0 }
+      ];
+
+      var booksShelfData = [
+        [
+          { w: 5, h: 15, c: "#C95A66" }, { w: 4, h: 13, c: "#E0AE4C" }, { w: 6, h: 16, c: "#4D8A99" },
+          { w: 5, h: 14, c: "#6CA170" }, { w: 4, h: 12, c: "#D8CDBB" }, { w: 6, h: 15, c: "#6B78B8" },
+          { w: 5, h: 14, c: "#B86E4B" }, { w: 5, h: 16, c: "#436B8A" }, { w: 6, h: 13, c: "#D98E54" }
+        ],
+        [
+          { w: 6, h: 14, c: "#546AA6" }, { w: 5, h: 16, c: "#D9A84E" }, { w: 4, h: 12, c: "#A84E5A" },
+          { w: 6, h: 15, c: "#5F968A" }, { w: 5, h: 13, c: "#C7BEB2" }, { w: 5, h: 15, c: "#8E6394" },
+          { w: 6, h: 14, c: "#4E7A5D" }, { w: 4, h: 12, c: "#CF7B57" }
+        ],
+        [
+          { w: 5, h: 15, c: "#4B7B8C" }, { w: 6, h: 14, c: "#C95A66" }, { w: 5, h: 16, c: "#E0AE4C" },
+          { w: 4, h: 13, c: "#7888B8" }, { w: 6, h: 14, c: "#5E9467" }, { w: 5, h: 15, c: "#B57855" }
+        ]
+      ];
+
+      var codeLines = [
+        [{ x: 0, w: 10, c: "#F2C94C" }, { x: 12, w: 18, c: "#5FD3C6" }],
+        [{ x: 4, w: 14, c: "#9AA6CC" }, { x: 20, w: 12, c: "#F28B82" }],
+        [{ x: 4, w: 8, c: "#F2C94C" }, { x: 14, w: 22, c: "#8BD494" }],
+        [{ x: 8, w: 20, c: "#5FD3C6" }, { x: 30, w: 10, c: "#EDF1FC" }],
+        [{ x: 4, w: 16, c: "#C4A3F5" }, { x: 22, w: 14, c: "#F2C94C" }],
+        [{ x: 0, w: 6, c: "#F2C94C" }, { x: 8, w: 26, c: "#8BD494" }],
+        [{ x: 4, w: 12, c: "#F28B82" }, { x: 18, w: 16, c: "#5FD3C6" }],
+        [{ x: 8, w: 24, c: "#9AA6CC" }]
+      ];
+
+      function px(x, y, w, h, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      }
+
+      function getLightningIntensity(tSec, weatherKind) {
+        if (weatherKind !== "badai_petir") return 0;
+        // Irregular realistic storm lightning cycle every ~6.5 seconds
+        var cycle = tSec % 6.7;
+        if (cycle > 0.12 && cycle < 0.24) return 1;
+        if (cycle > 0.30 && cycle < 0.39) return 0.7;
+        if (cycle > 4.20 && cycle < 4.29) return 0.85;
+        return 0;
+      }
+
+      function drawSkyAndWindow(tSec, atmo, lightning) {
+        var wx = 88, wy = 18, ww = 112, wh = 80;
+        var phase = atmo.phase;
+        var kind = atmo.weatherKind;
+        var isRainy = kind === "gerimis" || kind === "hujan" || kind === "hujan_deras" || kind === "badai_petir";
+        var isStormy = kind === "hujan_deras" || kind === "badai_petir";
+        var isOvercast = isRainy || kind === "berawan" || kind === "kabut" || kind === "salju" || atmo.cloudCover >= 75;
+        var windFactor = Math.max(0.55, Math.min(3.0, 0.55 + atmo.windSpeed / 14));
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(wx, wy, ww, wh);
+        ctx.clip();
+
+        // Banded pixel sky gradients reflecting BOTH real-time time of day AND live weather overcast/storminess
+        var bands;
+        if (phase === "siang") {
+          if (isStormy) {
+            bands = ["#2C3852", "#374666", "#445578", "#53658A", "#64769C", "#7689AD"];
+          } else if (isOvercast) {
+            bands = ["#4A5C7A", "#5B6F8F", "#6F83A3", "#8396B5", "#99ABC7", "#B0C0D9"];
+          } else {
+            bands = ["#3E78C2", "#4F8ED6", "#66A7E6", "#83C0F2", "#A5D6FA", "#C4E6FC"];
+          }
+        } else if (phase === "fajar") {
+          if (isStormy) {
+            bands = ["#272847", "#3D3859", "#5B4A69", "#7A5E73", "#94747D", "#A68A8B"];
+          } else {
+            bands = ["#282E5C", "#4A4278", "#845882", "#C4747A", "#E89F7B", "#F7CE94"];
+          }
+        } else if (phase === "senja") {
+          if (isStormy) {
+            bands = ["#1F1D3A", "#36274A", "#573357", "#7A4559", "#965D5C", "#AD7963"];
+          } else {
+            bands = ["#2C2354", "#59306B", "#9A436B", "#D4655D", "#EB9254", "#F5C26B"];
+          }
+        } else {
+          // malam
+          if (isStormy) {
+            bands = ["#0A0E1E", "#10162B", "#161F3B", "#1E294A", "#263359", "#2F3E69"];
+          } else {
+            bands = ["#0A0E24", "#0F1533", "#151D42", "#1B2552", "#222E63", "#2A3873"];
+          }
+        }
+
+        var bandH = Math.ceil(wh / bands.length);
+        for (var b = 0; b < bands.length; b++) {
+          px(wx, wy + b * bandH, ww, bandH + 1, bands[b]);
+        }
+
+        // Celestial bodies (hidden naturally behind thick overcast/storms just like real weather!)
+        var skyClearEnough = !isRainy && kind !== "kabut" && kind !== "salju" && atmo.cloudCover < 80;
+        if (skyClearEnough) {
+          if (phase === "siang") {
+            px(176, 26, 10, 10, "#FFF1A8");
+            px(178, 28, 6, 6, "#FFE066");
+            px(175, 29, 1, 4, "#FFF1A8");
+            px(186, 29, 1, 4, "#FFF1A8");
+            px(179, 25, 4, 1, "#FFF1A8");
+            px(179, 36, 4, 1, "#FFF1A8");
+          } else if (phase === "fajar") {
+            px(108, 56, 14, 14, "#FFD58A");
+            px(110, 58, 10, 10, "#FFF2C2");
+          } else if (phase === "senja") {
+            px(136, 56, 16, 16, "#FFE07D");
+            px(138, 54, 12, 2, "#FFE07D");
+            px(134, 58, 2, 12, "#FFE07D");
+            px(152, 58, 2, 12, "#FFE07D");
+            px(138, 58, 12, 10, "#FFF4BA");
+          } else {
+            // Twinkling stars
+            var starCount = atmo.cloudCover > 50 ? 12 : stars.length;
+            for (var i = 0; i < starCount; i++) {
+              var st = stars[i];
+              var tw = Math.sin(tSec * 2.4 + st.phase);
+              if (tw > -0.35) {
+                px(st.x, st.y, 1, 1, tw > 0.55 ? "#FFF7CC" : "#9AAAE0");
+              }
+            }
+            // Crescent Moon
+            px(175, 25, 9, 9, "#F7DC88");
+            px(177, 24, 5, 1, "#F7DC88");
+            px(177, 34, 5, 1, "#F7DC88");
+            px(179, 25, 6, 7, bands[1]);
+            px(181, 24, 4, 2, bands[0]);
+          }
+        }
+
+        // Real-time cloud cover controls number of drifting cloud layers & density
+        var cloudCount =
+          kind === "cerah" && atmo.cloudCover < 15 ? 0 :
+          isOvercast ? clouds.length :
+          Math.max(1, Math.min(clouds.length, Math.round((atmo.cloudCover / 100) * clouds.length)));
+
+        var cloudColor =
+          isStormy ? (phase === "siang" ? "#5A698A" : "#3A4766") :
+          phase === "siang" ? (isOvercast ? "#C8D3E6" : "#F4F8FF") :
+          phase === "fajar" ? "#F2BCA0" :
+          phase === "senja" ? "#F7B385" :
+          (isOvercast ? "#344269" : "#243059");
+
+        var cloudShadow =
+          isStormy ? (phase === "siang" ? "#3D4B69" : "#252E47") :
+          phase === "siang" ? (isOvercast ? "#9BA9C2" : "#CFE2F7") :
+          phase === "fajar" ? "#B57E85" :
+          phase === "senja" ? "#C96A6D" :
+          "#1A2345";
+
+        for (var c = 0; c < cloudCount; c++) {
+          var cl = clouds[c];
+          var cx = wx - 34 + ((cl.x - wx + tSec * cl.speed * windFactor) % (ww + 68));
+          px(cx + 4, cl.y, cl.w - 8, 4, cloudColor);
+          px(cx, cl.y + 3, cl.w, 4, cloudColor);
+          px(cx + 2, cl.y + 6, cl.w - 4, 2, cloudShadow);
+        }
+
+        // Real-time Thunderstorm Forked Lightning Bolt behind city skyline
+        if (lightning > 0) {
+          ctx.fillStyle = "rgba(220, 238, 255, " + (0.28 * lightning).toFixed(2) + ")";
+          ctx.fillRect(wx, wy, ww, wh);
+          var boltX = 122 + (Math.floor(tSec / 3) % 3) * 24;
+          px(boltX, wy + 4, 2, 10, "#FFFFFF");
+          px(boltX - 3, wy + 13, 4, 3, "#E6F4FF");
+          px(boltX - 4, wy + 16, 2, 11, "#FFFFFF");
+          px(boltX - 2, wy + 26, 4, 3, "#CFE9FF");
+          px(boltX, wy + 29, 2, 12, "#FFFFFF");
+          // Fork branch
+          px(boltX - 6, wy + 20, 3, 2, "#CFE9FF");
+          px(boltX - 8, wy + 22, 2, 7, "#E6F4FF");
+        }
+
+        // City Skyline
+        var bldgMain =
+          phase === "siang" ? (isStormy ? "#2B3854" : "#4B6D9B") :
+          phase === "fajar" ? "#3D3559" :
+          phase === "senja" ? "#3A274A" :
+          (isStormy ? "#141C33" : "#111730");
+        var bldgAlt =
+          phase === "siang" ? (isStormy ? "#202A42" : "#3B5982") :
+          phase === "fajar" ? "#2E2745" :
+          phase === "senja" ? "#2A1C3A" :
+          "#0B1024";
+
+        var lightsOn = phase === "malam" || phase === "senja" || phase === "fajar" || isStormy;
+
+        for (var bi = 0; bi < buildings.length; bi++) {
+          var bd = buildings[bi];
+          var by = wy + wh - bd.h;
+          px(bd.x, by, bd.w, bd.h, bd.shade === 0 ? bldgMain : bldgAlt);
+          if (bi % 2 === 0) {
+            px(bd.x + Math.floor(bd.w / 2), by - 5, 1, 5, bldgAlt);
+            if (lightsOn && Math.floor(tSec * 2 + bi) % 2 === 0) {
+              px(bd.x + Math.floor(bd.w / 2), by - 6, 1, 1, "#F28B82");
+            }
+          }
+          if (lightsOn) {
+            for (var wy2 = by + 4; wy2 < wy + wh - 4; wy2 += 5) {
+              for (var wx2 = bd.x + 2; wx2 < bd.x + bd.w - 3; wx2 += 4) {
+                var seed = (bi * 31 + wy2 * 7 + wx2 * 13) % 11;
+                if (seed > 4) {
+                  var winClr = seed === 10 ? "#6FE3D7" : (seed > 7 ? "#F2C94C" : "#D49B42");
+                  px(wx2, wy2, 2, 2, winClr);
+                }
+              }
+            }
+          }
+        }
+
+        // Fog / Mist layered bands across skyline
+        if (kind === "kabut") {
+          for (var f = 0; f < 4; f++) {
+            var fogX = wx - 30 + ((tSec * (2 + f * 0.7) * windFactor + f * 35) % (ww + 60));
+            ctx.fillStyle = "rgba(216, 226, 245, 0.22)";
+            ctx.fillRect(Math.round(fogX), wy + 34 + f * 11, 52, 6);
+          }
+          ctx.fillStyle = "rgba(195, 208, 232, 0.16)";
+          ctx.fillRect(wx, wy + 28, ww, wh - 28);
+        }
+
+        // Real-time Rain (Gerimis / Hujan / Hujan Deras / Badai Petir)
+        if (isRainy) {
+          var dropCount = kind === "gerimis" ? 20 : (kind === "hujan" ? 44 : 74);
+          var speedMult = kind === "gerimis" ? 0.65 : (kind === "hujan" ? 1.0 : 1.38);
+          var slant = Math.min(0.45, 0.10 + (atmo.windSpeed / 55));
+          var rainColor = phase === "siang" ? "rgba(215, 235, 255, 0.72)" : "rgba(154, 210, 245, 0.78)";
+          for (var ri = 0; ri < dropCount; ri++) {
+            var rd = raindrops[ri];
+            var ry = wy + ((rd.y + tSec * rd.speed * speedMult) % wh);
+            var rx = wx + ((rd.x - wx - tSec * rd.speed * speedMult * slant + ww * 6) % ww);
+            var len = kind === "gerimis" ? Math.max(2, rd.len - 2) : rd.len;
+            px(rx, ry, 1, len, rainColor);
+            if (len >= 4) {
+              px(rx - 1, ry + len - 2, 1, 2, "rgba(154, 210, 245, 0.42)");
+            }
+            // Tiny splash pixel near window sill
+            if (ry > wy + wh - 6 && (ri % 3 === 0)) {
+              px(rx - 1, wy + wh - 2, 3, 1, "rgba(205, 234, 255, 0.55)");
+            }
+          }
+          // Raindrops gently sliding down the window glass
+          var glassDrops = kind === "gerimis" ? 4 : (kind === "hujan" ? 8 : 12);
+          for (var g = 0; g < glassDrops; g++) {
+            var gd = windowDrops[g];
+            var gy = wy + ((gd.y + tSec * gd.speed) % (wh - 4));
+            px(gd.x, gy, 1, 2, "rgba(220, 240, 255, 0.55)");
+          }
+        }
+
+        // Real-time Snowfall (for winter cities)
+        if (kind === "salju") {
+          for (var si = 0; si < snowflakes.length; si++) {
+            var sfItem = snowflakes[si];
+            var sy = wy + ((sfItem.y + tSec * sfItem.speed) % wh);
+            var sx = wx + ((sfItem.x - wx + Math.sin(tSec * 1.8 + sfItem.phase) * 5 - tSec * windFactor * 2 + ww * 4) % ww);
+            px(sx, sy, si % 3 === 0 ? 2 : 1, si % 3 === 0 ? 2 : 1, "rgba(244, 248, 255, 0.9)");
+          }
+          // Light snow trim on outer window sill
+          px(wx, wy + wh - 2, ww, 2, "#E8F0FF");
+        }
+
+        // Subtle glass reflection diagonal
+        ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+        ctx.fillRect(wx + 8, wy + 6, 2, 18);
+        ctx.fillRect(wx + 12, wy + 10, 1, 12);
+
+        ctx.restore();
+
+        // Window frame & mullions
+        px(wx - 4, wy - 4, ww + 8, 4, "#3A261E");
+        px(wx - 4, wy + wh, ww + 8, 5, "#4E3429");
+        px(wx - 6, wy + wh + 3, ww + 12, 3, "#664636");
+        px(wx - 4, wy, 4, wh, "#3A261E");
+        px(wx + ww, wy, 4, wh, "#3A261E");
+        px(wx + Math.floor(ww / 2) - 1, wy, 3, wh, "#3A261E");
+        px(wx, wy + Math.floor(wh * 0.56), ww, 2, "#3A261E");
+
+        // Cozy curtains on left & right of window
+        px(wx - 7, wy - 5, 13, wh + 8, "#293157");
+        px(wx - 5, wy - 5, 3, wh + 8, "#364070");
+        px(wx + ww - 6, wy - 5, 13, wh + 8, "#293157");
+        px(wx + ww + 2, wy - 5, 3, wh + 8, "#364070");
+        // Curtain rod
+        px(wx - 11, wy - 7, ww + 22, 2, "#B89342");
+        px(wx - 12, wy - 8, 3, 4, "#F2C94C");
+        px(wx + ww + 9, wy - 8, 3, 4, "#F2C94C");
+      }
+
+      function drawRoomBackground(tSec, atmo) {
+        var phase = atmo.phase;
+        var stormy = atmo.weatherKind === "hujan_deras" || atmo.weatherKind === "badai_petir";
+        var wallColor =
+          phase === "siang" ? (stormy ? "#181E38" : "#212A4A") :
+          phase === "fajar" ? "#212140" :
+          phase === "senja" ? "#232140" : "#151A33";
+        var wallLower = phase === "siang" && !stormy ? "#1A223D" : "#11152A";
+        var xMin = -roomOffsetX;
+        var xMax = CANVAS_W - roomOffsetX;
+        var yMin = -roomOffsetY;
+        var yMax = CANVAS_H - roomOffsetY;
+        var fullW = CANVAS_W;
+
+        // Upper wall extending full edge-to-edge
+        px(xMin, yMin, fullW, 152 - yMin, wallColor);
+        // Subtle vertical wallpaper stripes aligned to core grid
+        var startStripe = Math.floor(xMin / 16) * 16;
+        for (var wx = startStripe; wx < xMax; wx += 16) {
+          px(wx, yMin, 2, 152 - yMin, "rgba(255,255,255,0.025)");
+        }
+        // Lower wainscoting & baseboard across full width
+        px(xMin, 118, fullW, 34, wallLower);
+        px(xMin, 116, fullW, 2, "#2A3259");
+        // Wooden floor across full width & height
+        px(xMin, 152, fullW, Math.max(64, yMax - 152), "#1C182B");
+        for (var fy = 156; fy < yMax; fy += 8) {
+          px(xMin, fy, fullW, 1, "#241F36");
+        }
+        // Cozy woven floor rug
+        px(54, 186, 180, 26, "#28223D");
+        px(58, 189, 172, 20, "#31294A");
+        px(62, 192, 164, 2, "#8F6F36");
+        px(62, 204, 164, 2, "#8F6F36");
+
+        // Extra cozy side-wall decor when widescreen room expands left & right
+        if (roomOffsetX >= 18) {
+          // Left wing: tall potted monstera plant on the wooden floor
+          var lx0 = -Math.min(roomOffsetX - 4, 28);
+          var leafSway = Math.round(Math.sin(tSec * 1.3) * 1);
+          px(lx0 + 3, 144, 14, 14, "#A6533B");
+          px(lx0 + 2, 142, 16, 3, "#C46A4F");
+          px(lx0 + 8, 128, 3, 14, "#3F734C");
+          px(lx0 + 3 + leafSway, 124, 6, 7, "#5FA36E");
+          px(lx0 + 10 - leafSway, 121, 7, 8, "#4D8A5B");
+          px(lx0 + 6 + leafSway, 115, 7, 7, "#79BD84");
+
+          // Right wing: cozy bedside vinyl/speaker stand with small lantern glow
+          var rx0 = CORE_W + Math.min(Math.max(4, roomOffsetX - 24), 10);
+          px(rx0 + 2, 120, 18, 38, "#36231B");
+          px(rx0 + 3, 122, 16, 34, "#472E23");
+          px(rx0 + 6, 126, 10, 10, "#1D2442");
+          px(rx0 + 8, 128, 6, 6, "#2C3761");
+          px(rx0 + 10, 130, 2, 2, "#F2C94C");
+          px(rx0 + 6, 140, 10, 12, "#1D2442");
+          px(rx0 + 8, 143, 6, 6, "#2C3761");
+          // Tiny warm vinyl/diffuser on top
+          px(rx0 + 6, 115, 8, 5, "#293157");
+          px(rx0 + 8, 116, 4, 2, "#5FD3C6");
+        }
+
+        // String fairy lights stretching seamlessly across the entire upper wall
+        var lightStart = xMin + 4;
+        var lightEnd = xMax - 12;
+        var lightSpan = Math.max(1, lightEnd - lightStart);
+        for (var lx = lightStart; lx < lightEnd; lx += 14) {
+          var sag = Math.round(Math.sin(((lx - lightStart) / lightSpan) * Math.PI) * 5);
+          px(lx, 7 + sag, 14, 1, "#2A3254");
+          var glow = Math.sin(tSec * 2.2 + lx * 0.25) > -0.2;
+          px(lx + 6, 8 + sag, 2, 2, glow ? "#F2C94C" : "#9E7E32");
+          if (glow) {
+            px(lx + 5, 8 + sag, 4, 2, "rgba(242, 201, 76, 0.28)");
+          }
+        }
+      }
+
+      function drawBookshelf(tSec) {
+        var bx = 10, by = 27, bw = 64, bh = 126;
+        // Shadow
+        px(bx + 3, by + 3, bw, bh, "rgba(0,0,0,0.35)");
+        // Outer oak frame
+        px(bx, by, bw, bh, "#4A3123");
+        px(bx + 2, by + 2, bw - 4, bh - 4, "#2B1C14");
+        // Top bevel
+        px(bx - 2, by - 1, bw + 4, 3, "#664533");
+
+        // 3 book tiers
+        for (var tier = 0; tier < 3; tier++) {
+          var sy = by + 22 + tier * 24;
+          px(bx + 2, sy, bw - 4, 3, "#5C3D2C");
+          var cursorX = bx + 4;
+          var list = booksShelfData[tier];
+          for (var i = 0; i < list.length; i++) {
+            var bk = list[i];
+            if (cursorX + bk.w > bx + bw - 4) break;
+            px(cursorX, sy - bk.h, bk.w, bk.h, bk.c);
+            px(cursorX + 1, sy - bk.h + 2, bk.w - 2, 1, "rgba(255,255,255,0.28)");
+            cursorX += bk.w + 1;
+          }
+        }
+
+        // Bottom storage shelf with cozy box
+        var sy4 = by + 94;
+        px(bx + 2, sy4, bw - 4, 3, "#5C3D2C");
+        px(bx + 8, sy4 + 6, 22, 16, "#38426E");
+        px(bx + 15, sy4 + 11, 8, 2, "#F2C94C");
+        px(bx + 34, sy4 + 8, 20, 14, "#4E3A54");
+        px(bx + 40, sy4 + 12, 8, 2, "#E3B85A");
+
+        // Potted plant on top-left of bookshelf (leaves gently sway)
+        var sway = Math.round(Math.sin(tSec * 1.6) * 1);
+        px(16, 18, 10, 8, "#B55D43");
+        px(15, 17, 12, 2, "#CC7256");
+        px(18 + sway, 10, 3, 7, "#5FA36E");
+        px(22 - sway, 11, 4, 6, "#4D8A5B");
+        px(15 + sway, 12, 4, 4, "#79BD84");
+        px(24, 13, 3, 4, "#79BD84");
+      }
+
+      function drawRightWallPoster() {
+        // 1. Clickable wall photo frame (218, 18, 44x34) with crisp inner 40x30 photo area
+        var px0 = 218, py0 = 18;
+        px(px0 + 2, py0 + 2, 44, 34, "rgba(0,0,0,0.32)");
+        px(px0, py0, 44, 34, hoveringFrame ? "#F2C94C" : "#4A3123");
+        px(px0 + 1, py0 + 1, 42, 32, "#634230");
+
+        if (framePhotoImage) {
+          px(px0 + 2, py0 + 2, 40, 30, "#12182E");
+        } else {
+          drawDefaultPosterInto(ctx, px0 + 2, py0 + 2, 1);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+          ctx.fillRect(px0 + 4, py0 + 4, 6, 1);
+          ctx.fillRect(px0 + 4, py0 + 5, 3, 1);
+        }
+
+        // 2. Clickable Pixel Corkboard Note Frame ("Bingkai Note", 212, 56, 58x40)
+        var nx0 = 212, ny0 = 56, nw = 58, nh = 40;
+        px(nx0 + 2, ny0 + 2, nw, nh, "rgba(0,0,0,0.32)");
+        px(nx0, ny0, nw, nh, hoveringNoteBoard ? "#F2C94C" : "#4A3123");
+        px(nx0 + 1, ny0 + 1, nw - 2, nh - 2, "#6B4734");
+        // Warm textured corkboard interior
+        px(nx0 + 2, ny0 + 2, nw - 4, nh - 4, "#6E4C35");
+        for (var cy = ny0 + 4; cy < ny0 + nh - 3; cy += 4) {
+          for (var cx = nx0 + 4; cx < nx0 + nw - 3; cx += 6) {
+            px(cx + ((cy / 4) % 2) * 2, cy, 2, 1, "#5C3D2A");
+            px(cx + 3, cy + 1, 1, 1, "#825C41");
+          }
+        }
+        // Brass corner tacks on the pixel note board frame
+        px(nx0 + 2, ny0 + 2, 1, 1, "#F2C94C");
+        px(nx0 + nw - 3, ny0 + 2, 1, 1, "#F2C94C");
+        px(nx0 + 2, ny0 + nh - 3, 1, 1, "#F2C94C");
+        px(nx0 + nw - 3, ny0 + nh - 3, 1, 1, "#F2C94C");
+      }
+
+      function drawDeskAndSetup(tSec) {
+        var dx = 22, dy = 148, dw = 244;
+
+        // Desk back legs / underside shadow
+        px(dx + 6, dy + 8, 8, 56, "#2E1E16");
+        px(dx + dw - 14, dy + 8, 8, 56, "#2E1E16");
+
+        // Right drawer cabinet under desk
+        px(212, dy + 8, 48, 54, "#3B261C");
+        px(215, dy + 12, 42, 14, "#4D3225");
+        px(231, dy + 18, 10, 2, "#F2C94C");
+        px(215, dy + 29, 42, 14, "#4D3225");
+        px(231, dy + 35, 10, 2, "#F2C94C");
+        px(215, dy + 46, 42, 13, "#4D3225");
+        px(231, dy + 51, 10, 2, "#F2C94C");
+
+        // Tabletop surface
+        px(dx, dy, dw, 8, "#6E4B37");
+        px(dx, dy, dw, 2, "#875F47");
+        px(dx, dy + 7, dw, 2, "#452D20");
+
+        // Notebook + pen + tiny digital desk clock on left desk
+        px(78, 143, 20, 6, "#E6DFD1");
+        px(80, 145, 16, 1, "#9BA6C9");
+        px(80, 147, 12, 1, "#9BA6C9");
+        px(95, 142, 2, 7, "#F28B82");
+        px(58, 141, 15, 7, "#202744");
+        px(60, 143, 11, 3, "#10162B");
+        px(61, 144, 3, 1, "#5FD3C6");
+        px(65, 144, 1, 1, Math.floor(tSec * 2) % 2 === 0 ? "#F2C94C" : "#10162B");
+        px(67, 144, 3, 1, "#5FD3C6");
+
+        // Wide Pixel Monitor
+        var mx = 104, my = 106, mw = 80, mh = 38;
+        // Stand
+        px(138, 143, 12, 5, "#262C47");
+        px(130, 146, 28, 3, "#363F66");
+        // Monitor glow halo on wall
+        ctx.fillStyle = "rgba(95, 211, 198, 0.10)";
+        ctx.fillRect(mx - 6, my - 5, mw + 12, mh + 10);
+        // Bezel
+        px(mx, my, mw, mh, "#232945");
+        px(mx + 1, my + 1, mw - 2, 1, "#3A4470");
+        // Screen background
+        px(mx + 3, my + 3, mw - 6, mh - 7, "#0E1529");
+        // Top editor bar inside monitor
+        px(mx + 3, my + 3, mw - 6, 4, "#192240");
+        px(mx + 5, my + 4, 2, 2, "#F28B82");
+        px(mx + 9, my + 4, 2, 2, "#F2C94C");
+        px(mx + 13, my + 4, 2, 2, "#8BD494");
+
+        // Animated scrolling syntax-highlighted code lines
+        var scrollRow = Math.floor(tSec * 2.2) % codeLines.length;
+        for (var row = 0; row < 6; row++) {
+          var line = codeLines[(scrollRow + row) % codeLines.length];
+          var ly = my + 10 + row * 4;
+          for (var seg = 0; seg < line.length; seg++) {
+            px(mx + 8 + line[seg].x, ly, line[seg].w, 2, line[seg].c);
+          }
+        }
+        // Blinking cursor
+        if (Math.floor(tSec * 3) % 2 === 0) {
+          px(mx + 42, my + 30, 3, 2, "#F2C94C");
+        }
+        // Power LED
+        px(mx + mw - 7, my + mh - 3, 2, 1, "#5FD3C6");
+
+        // Mechanical Keyboard + Mouse
+        px(118, 145, 42, 4, "#252B47");
+        px(120, 146, 38, 2, "#3E4A75");
+        px(166, 146, 8, 3, "#2E3659");
+
+        // Steaming Coffee Mug
+        var cx = 192, cy = 138;
+        px(cx, cy, 11, 10, "#EDE7DA");
+        px(cx + 11, cy + 2, 3, 6, "#EDE7DA");
+        px(cx + 11, cy + 3, 2, 4, "#151A33");
+        px(cx, cy + 4, 11, 2, "#F2C94C");
+        px(cx + 1, cy + 1, 9, 2, "#4F2E1D");
+        // Rising pixel steam
+        for (var sp = 0; sp < steamParticles.length; sp++) {
+          var p = steamParticles[sp];
+          var prog = (tSec * 0.55 + p.offset) % 1;
+          var sy = cy - 2 - prog * 14;
+          var sx = cx + 4 + Math.sin(prog * 6 + p.offset) * 2 + p.xJitter;
+          var alpha = (1 - prog) * 0.55;
+          ctx.fillStyle = "rgba(237, 241, 252, " + alpha.toFixed(2) + ")";
+          ctx.fillRect(Math.round(sx), Math.round(sy), 2, 2);
+        }
+
+        // Desk Lamp (Interactive!)
+        drawDeskLamp(tSec);
+      }
+
+      function drawDeskLamp(tSec) {
+        // Base & articulated arm
+        px(244, 145, 18, 4, "#30385C");
+        px(247, 143, 12, 2, "#B89342");
+        // Lower arm
+        px(252, 124, 3, 19, "#485280");
+        px(251, 122, 5, 4, "#F2C94C");
+        // Upper angled arm
+        for (var i = 0; i < 16; i++) {
+          px(252 - i, 122 - i, 3, 2, "#485280");
+        }
+        // Lamp shade
+        px(227, 102, 18, 6, "#2C355C");
+        px(225, 107, 22, 4, "#3D497A");
+        px(229, 100, 12, 3, "#B89342");
+
+        if (state.lampOn) {
+          // Warm lit bulb
+          px(232, 111, 8, 3, "#FFF5C2");
+          // Warm golden light cone cast onto desk
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(226, 111);
+          ctx.lineTo(246, 111);
+          ctx.lineTo(272, 152);
+          ctx.lineTo(192, 152);
+          ctx.closePath();
+          var flicker = 0.16 + Math.sin(tSec * 4) * 0.015;
+          ctx.fillStyle = "rgba(242, 201, 76, " + flicker.toFixed(3) + ")";
+          ctx.fill();
+          ctx.restore();
+
+          // Warm highlight pool on desk
+          ctx.fillStyle = "rgba(242, 201, 76, 0.14)";
+          ctx.fillRect(198, 148, 66, 4);
+
+          // Soft floating dust motes inside the warm lamp cone
+          for (var dm = 0; dm < 5; dm++) {
+            var dProg = (tSec * 0.25 + dm * 0.21) % 1;
+            var dmx = 216 + dm * 8 + Math.sin(tSec * 1.4 + dm * 2) * 3;
+            var dmy = 146 - dProg * 28;
+            ctx.fillStyle = "rgba(255, 240, 184, " + (Math.sin(dProg * Math.PI) * 0.65).toFixed(2) + ")";
+            ctx.fillRect(Math.round(dmx), Math.round(dmy), 1, 1);
+          }
+        } else {
+          px(232, 111, 8, 2, "#59638A");
+        }
+      }
+
+      function drawCoderCharacter(tSec) {
+        // Cozy lo-fi coder seated at desk, gentle breathing & typing motion
+        var bob = Math.sin(tSec * 2.1) > 0.35 ? 1 : 0;
+        var typePhase = Math.floor(tSec * 7) % 2;
+
+        // Chair backrest (behind coder, seen from back-right three-quarter)
+        px(122, 158 + bob, 40, 38, "#1F2645");
+        px(125, 155 + bob, 34, 4, "#2D365E");
+        px(138, 196, 8, 12, "#171C34");
+        px(126, 206, 32, 4, "#262E52");
+
+        // Hoodie shoulders & torso
+        px(124, 154 + bob, 36, 26, "#32496E");
+        px(128, 152 + bob, 28, 4, "#405D8A");
+        // Subtle monitor light rim on shoulders
+        px(126, 152 + bob, 32, 2, "rgba(95, 211, 198, 0.35)");
+
+        // Typing arms reaching forward onto desk
+        px(118, 150 + typePhase, 8, 7, "#32496E");
+        px(158, 150 + (1 - typePhase), 8, 7, "#32496E");
+        px(120, 147 + typePhase, 5, 3, "#E6B89C");
+        px(159, 147 + (1 - typePhase), 5, 3, "#E6B89C");
+
+        // Head & dark cozy hair
+        px(131, 129 + bob, 22, 22, "#1B1B2E");
+        px(129, 133 + bob, 26, 14, "#1B1B2E");
+        px(133, 127 + bob, 18, 3, "#2A2B45");
+        // Neck
+        px(138, 149 + bob, 8, 4, "#D6A387");
+        // Cozy headphones with gold earcup accents
+        px(128, 134 + bob, 4, 10, "#2E3659");
+        px(127, 136 + bob, 2, 6, "#F2C94C");
+        px(152, 134 + bob, 4, 10, "#2E3659");
+        px(155, 136 + bob, 2, 6, "#F2C94C");
+        px(132, 126 + bob, 20, 2, "#3C4670");
+      }
+
+      function drawMascotCat(tSec, nowMs) {
+        var sleeping = isMascotSleeping(nowMs);
+        var x = Math.round(mascot.x);
+        var y = Math.round(mascot.y);
+
+        // Soft shadow under cat
+        px(x - 8, y - 1, 16, 2, "rgba(0,0,0,0.35)");
+
+        if (sleeping) {
+          // Curled-up sleeping orange cat ball
+          var breath = Math.sin(tSec * 2.0) > 0.3 ? 1 : 0;
+          px(x - 8, y - 8 + breath, 16, 8 - breath, "#E8873A");
+          px(x - 7, y - 10 + breath, 13, 3, "#E8873A");
+          // Stripes
+          px(x - 4, y - 9 + breath, 2, 3, "#B85D1F");
+          px(x, y - 9 + breath, 2, 3, "#B85D1F");
+          // Ears tucked
+          px(x - 6, y - 12 + breath, 3, 2, "#E8873A");
+          px(x - 1, y - 12 + breath, 3, 2, "#E8873A");
+          // Cream face & closed sleepy eyes
+          px(x - 6, y - 6 + breath, 7, 4, "#FCE2B8");
+          px(x - 5, y - 5 + breath, 2, 1, "#2A1F1A");
+          px(x - 2, y - 5 + breath, 2, 1, "#2A1F1A");
+          // Curled tail
+          px(x + 6, y - 4, 4, 3, "#D4732A");
+
+          // Floating pixel Zzz
+          for (var z = 0; z < 3; z++) {
+            var zp = (tSec * 0.65 + z * 0.33) % 1;
+            var zx = x + 6 + Math.round(zp * 8);
+            var zy = y - 13 - Math.round(zp * 15);
+            var zAlpha = Math.max(0, 1 - zp);
+            ctx.fillStyle = "rgba(242, 201, 76, " + zAlpha.toFixed(2) + ")";
+            // Tiny pixel "Z"
+            ctx.fillRect(zx, zy, 3, 1);
+            ctx.fillRect(zx + 1, zy + 1, 1, 1);
+            ctx.fillRect(zx, zy + 2, 3, 1);
+          }
+          return;
+        }
+
+        // Awake cozy sitting / hopping orange pixel cat
+        var bounce = mascot.moving ? -2 : (Math.sin(tSec * 3.2) > 0.7 ? -1 : 0);
+        var tailWag = Math.round(Math.sin(tSec * 4.5) * 2);
+        var blink = (tSec % 4.5) > 4.35;
+
+        // Animated tail
+        px(x + 6, y - 6 + bounce, 3, 3, "#D4732A");
+        px(x + 8, y - 9 + bounce + (tailWag > 0 ? -1 : 0), 3, 4, "#E8873A");
+        px(x + 9 + (tailWag > 0 ? 1 : 0), y - 12 + bounce, 2, 3, "#FCE2B8");
+
+        // Body
+        px(x - 6, y - 9 + bounce, 12, 9, "#E8873A");
+        px(x - 3, y - 6 + bounce, 6, 6, "#FCE2B8");
+        // Paws
+        px(x - 5, y - 2, 3, 2, "#FCE2B8");
+        px(x + 2, y - 2, 3, 2, "#FCE2B8");
+
+        // Head
+        px(x - 6, y - 16 + bounce, 12, 8, "#E8873A");
+        // Tabby forehead stripes
+        px(x - 2, y - 16 + bounce, 1, 2, "#B85D1F");
+        px(x + 1, y - 16 + bounce, 1, 2, "#B85D1F");
+        // Pointy ears
+        px(x - 6, y - 19 + bounce, 3, 3, "#E8873A");
+        px(x - 5, y - 18 + bounce, 1, 2, "#F5B8B0");
+        px(x + 3, y - 19 + bounce, 3, 3, "#E8873A");
+        px(x + 4, y - 18 + bounce, 1, 2, "#F5B8B0");
+
+        // Face details (eyes & nose)
+        if (blink) {
+          px(x - 4, y - 12 + bounce, 2, 1, "#181C30");
+          px(x + 2, y - 12 + bounce, 2, 1, "#181C30");
+        } else {
+          px(x - 4, y - 13 + bounce, 2, 2, "#181C30");
+          px(x + 2, y - 13 + bounce, 2, 2, "#181C30");
+          px(x - 4, y - 13 + bounce, 1, 1, "#FFFFFF");
+          px(x + 2, y - 13 + bounce, 1, 1, "#FFFFFF");
+        }
+        px(x - 1, y - 11 + bounce, 2, 1, "#F28B82");
+
+        // Voice active animated sound waves beside Oren
+        if (voiceActive) {
+          var wave = Math.floor(tSec * 8) % 3;
+          px(x - 11, y - 15 - wave, 2, 4 + wave * 2, "#5FD3C6");
+          px(x + 9, y - 15 - wave, 2, 4 + wave * 2, "#5FD3C6");
+        }
+      }
+
+      function updateAndDrawSparkles(dt) {
+        for (var i = sparkles.length - 1; i >= 0; i--) {
+          var sp = sparkles[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vy += 24 * dt;
+          sp.life -= dt;
+          if (sp.life <= 0) {
+            sparkles.splice(i, 1);
+            continue;
+          }
+          var size = sp.life > 0.4 ? 2 : 1;
+          px(sp.x, sp.y, size, size, sp.color);
+        }
+      }
+
+      function updateMascotMovement(dt, nowMs) {
+        var sleeping = isMascotSleeping(nowMs);
+        if (mascot.moving) {
+          mascot.moveProgress += dt * 1.15;
+          if (mascot.moveProgress >= 1) {
+            mascot.moving = false;
+            mascot.perchIndex = mascot.toIndex;
+            mascot.x = PERCHES[mascot.perchIndex].x;
+            mascot.y = PERCHES[mascot.perchIndex].y;
+            mascot.nextHopAt = nowMs + 16000 + Math.random() * 10000;
+            spawnSparkles(mascot.x, mascot.y);
+          } else {
+            var pA = PERCHES[mascot.fromIndex];
+            var pB = PERCHES[mascot.toIndex];
+            var u = mascot.moveProgress;
+            // Smooth ease-in-out + parabolic jump arc
+            var ease = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+            mascot.x = pA.x + (pB.x - pA.x) * ease;
+            mascot.y = pA.y + (pB.y - pA.y) * ease - Math.sin(u * Math.PI) * 32;
+          }
+          if (mascotBubbleEl.classList.contains("visible")) {
+            positionMascotBubble();
+          }
+        } else if (!sleeping && nowMs >= mascot.nextHopAt) {
+          var nextIdx = (mascot.perchIndex + 1 + Math.floor(Math.random() * 2)) % PERCHES.length;
+          mascot.fromIndex = mascot.perchIndex;
+          mascot.toIndex = nextIdx;
+          mascot.moving = true;
+          mascot.moveProgress = 0;
+        }
+        updateMascotStatusText(nowMs);
+      }
+
+      var lastFrameTime = performance.now();
+
+      var lastAtmoPhase = "";
+      var lastAtmoKind = "";
+
+      function renderScene(nowMs) {
+        var dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameTime) / 1000));
+        lastFrameTime = nowMs;
+        var tSec = nowMs / 1000;
+        var atmo = resolveEffectiveAtmosphere();
+        var lightning = getLightningIntensity(tSec, atmo.weatherKind);
+
+        if (atmo.phase !== lastAtmoPhase || atmo.weatherKind !== lastAtmoKind) {
+          lastAtmoPhase = atmo.phase;
+          lastAtmoKind = atmo.weatherKind;
+          appShellEl.setAttribute("data-day-phase", atmo.phase);
+          appShellEl.setAttribute("data-weather-kind", atmo.weatherKind);
+        }
+
+        syncDynamicCanvasSize();
+        updateMascotMovement(dt, nowMs);
+
+        // Draw layered scene back-to-front centered inside dynamic edge-to-edge canvas
+        ctx.save();
+        ctx.translate(roomOffsetX, roomOffsetY);
+        drawRoomBackground(tSec, atmo);
+        drawSkyAndWindow(tSec, atmo, lightning);
+        drawBookshelf(tSec);
+        drawRightWallPoster();
+        drawDeskAndSetup(tSec);
+        drawCoderCharacter(tSec);
+        drawMascotCat(tSec, nowMs);
+        updateAndDrawSparkles(dt);
+        ctx.restore();
+
+        // Subtle lightning light spill across entire full-bleed room
+        if (lightning > 0) {
+          ctx.fillStyle = "rgba(195, 222, 255, " + (0.09 * lightning).toFixed(3) + ")";
+          ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+        }
+
+        // Cozy ambient dimming across entire full-bleed room when lamp is OFF
+        var isDarkWeather = atmo.phase === "malam" || atmo.weatherKind === "hujan_deras" || atmo.weatherKind === "badai_petir";
+        var isDimmedRoom = !state.lampOn && isDarkWeather;
+        if (isDimmedRoom) {
+          ctx.fillStyle = "rgba(8, 12, 28, 0.24)";
+          ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+        }
+        syncWallFrameOverlay(isDimmedRoom);
+        syncWallNoteBoardOverlay(isDimmedRoom);
+
+        requestAnimationFrame(renderScene);
+      }
+
+      /* =====================================================================
+         8. VOICE COMPANION (100% STANDALONE LOCAL VOICE + OPTIONAL LIVE BRIDGE)
+         ===================================================================== */
+      var voiceToggleBtn = document.getElementById("voiceToggleBtn");
+      var voiceMode = "off"; // "off" | "local" | "live"
+      var voiceWs = null;
+      var inputAudioCtx = null;
+      var outputAudioCtx = null;
+      var micStream = null;
+      var micProcessor = null;
+      var nextPlayTime = 0;
+      var activeOutputSources = [];
+      var liveTranscriptBuffer = "";
+      var speechRec = null;
+      var speechRecRestartTimer = null;
+
+      function playCatChime() {
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          var actx = new AudioCtx();
+          var now = actx.currentTime;
+          [587.33, 880].forEach(function (freq, idx) {
+            var osc = actx.createOscillator();
+            var gain = actx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.06, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.16);
+            osc.connect(gain);
+            gain.connect(actx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.18);
+          });
+          setTimeout(function () {
+            try { actx.close(); } catch (e) {}
+          }, 500);
+        } catch (err) {
+          // Ignore audio fallback failure
+        }
+      }
+
+      function pickIndonesianVoice() {
+        try {
+          if (!window.speechSynthesis || !window.speechSynthesis.getVoices) return null;
+          var voices = window.speechSynthesis.getVoices() || [];
+          var idVoice = voices.find(function (v) {
+            return v.lang && v.lang.toLowerCase().indexOf("id") === 0;
+          });
+          if (idVoice) return idVoice;
+          var msVoice = voices.find(function (v) {
+            return v.lang && v.lang.toLowerCase().indexOf("ms") === 0;
+          });
+          return msVoice || voices[0] || null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function speakLocalIndonesian(text) {
+        if (!text) return;
+        try {
+          if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
+            window.speechSynthesis.cancel();
+            var utter = new SpeechSynthesisUtterance(text);
+            utter.lang = "id-ID";
+            utter.rate = 1.03;
+            utter.pitch = 1.08;
+            var v = pickIndonesianVoice();
+            if (v) utter.voice = v;
+            window.speechSynthesis.speak(utter);
+            return;
+          }
+        } catch (err) {
+          // Fallback to gentle chime
+        }
+        playCatChime();
+      }
+
+      function speakIfLocalVoiceActive(text) {
+        if (voiceActive && voiceMode === "local") {
+          speakLocalIndonesian(text);
+        }
+      }
+
+      function parseLocalVoiceCommand(rawTranscript) {
+        var t = (rawTranscript || "").toLowerCase().trim();
+        if (!t) return { action: "chat" };
+        if (/(mati|padam|tutup).*(lampu)|lampu.*(mati|off|padam)/.test(t)) return { action: "lamp", value: false };
+        if (/(nyala|hidup|buka).*(lampu)|lampu.*(nyala|on|hidup)/.test(t)) return { action: "lamp", value: true };
+        if (/\blampu\b/.test(t)) return { action: "lamp_toggle" };
+        if (/(jeda|pause|hentikan|berhenti|stop).*(pomodoro|timer|fokus|rehat)/.test(t) || /^(jeda|pause)$/.test(t)) {
+          return { action: "pomo_pause" };
+        }
+        if (/(rehat panjang|istirahat panjang|15 menit)/.test(t)) return { action: "pomo_start", mode: "long" };
+        if (/(rehat|istirahat|break)/.test(t)) return { action: "pomo_start", mode: "short" };
+        if (/(mulai|jalan|start).*(fokus|pomodoro|belajar|kerja)|\bpomodoro\b/.test(t)) {
+          return { action: "pomo_start", mode: "focus" };
+        }
+        if (/(langit|mode|suasana).*(siang)/.test(t)) return { action: "sky", value: "siang" };
+        if (/(langit|mode|suasana).*(senja|sore)/.test(t)) return { action: "sky", value: "senja" };
+        if (/(langit|mode|suasana).*(malam)/.test(t)) return { action: "sky", value: "malam" };
+        if (/(langit|mode|suasana).*(hujan)/.test(t)) return { action: "sky", value: "hujan" };
+        if (/(langit|mode|suasana).*(auto|otomatis|asli)/.test(t)) return { action: "sky", value: "auto" };
+        if (/(cuaca|suhu|temperatur|mendung|hujan nggak|panas nggak)/.test(t)) return { action: "weather" };
+        if (/(jam berapa|pukul berapa|tanggal berapa|hari apa|weton|neptu)/.test(t)) return { action: "time" };
+        if (/(agenda|tugas|to-do|todo|kerjaan)/.test(t)) return { action: "agenda" };
+        if (/(catatan|note|bingkai)/.test(t)) return { action: "notes" };
+        return { action: "chat" };
+      }
+
+      function buildLocalBriefing() {
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, "0");
+        var mm = String(now.getMinutes()).padStart(2, "0");
+        var pending = state.todos.filter(function (t) { return !t.done; }).length;
+        var tempLabel = weatherTempEl.textContent && weatherTempEl.textContent !== "--°C"
+          ? "Cuaca " + state.city.name + " " + weatherTempEl.textContent + " " + (liveWeather.text || "") + ". "
+          : "";
+        var taskLabel = pending > 0
+          ? "Masih ada " + pending + " agenda hari ini."
+          : "Semua agenda hari ini sudah beres!";
+        return "Halo " + state.userName + "! Sekarang pukul " + hh + "." + mm + ". " + tempLabel + taskLabel;
+      }
+
+      function handleLocalVoiceCommand(transcript) {
+        var cmd = parseLocalVoiceCommand(transcript);
+        var reply = "";
+        if (cmd.action === "lamp" || cmd.action === "lamp_toggle") {
+          state.lampOn = cmd.action === "lamp" ? cmd.value : !state.lampOn;
+          persistState();
+          syncLampDom();
+          spawnSparkles(238, 108);
+          reply = state.lampOn ? "Siap, lampu meja sudah dinyalakan!" : "Oke, lampu meja sudah dimatikan.";
+        } else if (cmd.action === "pomo_start") {
+          startPomodoroMode(cmd.mode);
+          reply = cmd.mode === "focus"
+            ? "Pomodoro fokus 25 menit dimulai! Semangat ya!"
+            : "Waktu rehat dimulai, regangkan bahu sebentar ya.";
+        } else if (cmd.action === "pomo_pause") {
+          stopPomodoroLoop();
+          renderPomodoro();
+          reply = "Timer Pomodoro dijeda dulu.";
+        } else if (cmd.action === "sky") {
+          state.skyMode = cmd.value;
+          persistState();
+          syncSkyButtons();
+          reply = "Suasana langit diubah ke mode " + cmd.value + ".";
+        } else if (cmd.action === "weather") {
+          reply = "Cuaca di " + state.city.name + " saat ini " + weatherTempEl.textContent + ", " + (liveWeather.text || "terpantau") + ".";
+        } else if (cmd.action === "time") {
+          var now = new Date();
+          var weton = getWetonJawa(now.getFullYear(), now.getMonth(), now.getDate());
+          reply = "Sekarang pukul " + String(now.getHours()).padStart(2, "0") + "." + String(now.getMinutes()).padStart(2, "0") +
+            ", hari " + weton.label + " dengan neptu " + weton.neptuTotal + ".";
+        } else if (cmd.action === "agenda") {
+          var pendingList = state.todos.filter(function (t) { return !t.done; });
+          if (pendingList.length === 0) {
+            reply = "Keren! Semua agenda hari ini sudah selesai.";
+          } else {
+            reply = "Ada " + pendingList.length + " agenda tersisa. Berikutnya: " + pendingList[0].text + ".";
+          }
+        } else if (cmd.action === "notes") {
+          if (state.notes.length === 0) {
+            reply = "Bingkai note dinding masih kosong.";
+          } else {
+            reply = "Ada " + state.notes.length + " catatan di dinding. Pertama: " + state.notes[0].text + ".";
+          }
+        } else {
+          reply = MASCOT_QUOTES[mascot.quoteIndex % MASCOT_QUOTES.length];
+          mascot.quoteIndex += 1;
+        }
+        spawnSparkles(mascot.x, mascot.y);
+        showMascotMessage(reply, "Oren · Suara", 5600);
+        speakLocalIndonesian(reply);
+      }
+
+      function float32ToPcm16Base64(float32Arr) {
+        var buf = new ArrayBuffer(float32Arr.length * 2);
+        var view = new DataView(buf);
+        for (var i = 0; i < float32Arr.length; i++) {
+          var s = Math.max(-1, Math.min(1, float32Arr[i]));
+          view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        }
+        var bytes = new Uint8Array(buf);
+        var bin = "";
+        for (var j = 0; j < bytes.length; j++) {
+          bin += String.fromCharCode(bytes[j]);
+        }
+        return btoa(bin);
+      }
+
+      function playPcm24kBase64(b64) {
+        if (!outputAudioCtx) return;
+        try {
+          var bin = atob(b64);
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          var view = new DataView(bytes.buffer);
+          var samples = Math.floor(bytes.length / 2);
+          var audioBuf = outputAudioCtx.createBuffer(1, samples, 24000);
+          var channel = audioBuf.getChannelData(0);
+          for (var s = 0; s < samples; s++) {
+            channel[s] = view.getInt16(s * 2, true) / 32768;
+          }
+          var src = outputAudioCtx.createBufferSource();
+          src.buffer = audioBuf;
+          src.connect(outputAudioCtx.destination);
+          var now = outputAudioCtx.currentTime;
+          if (nextPlayTime < now) nextPlayTime = now + 0.02;
+          src.start(nextPlayTime);
+          nextPlayTime += audioBuf.duration;
+          activeOutputSources.push(src);
+          src.onended = function () {
+            activeOutputSources = activeOutputSources.filter(function (x) { return x !== src; });
+          };
+        } catch (err) {
+          // Ignore malformed audio chunk
+        }
+      }
+
+      function stopAllOutputAudio() {
+        activeOutputSources.forEach(function (s) {
+          try { s.stop(); } catch (e) {}
+        });
+        activeOutputSources = [];
+        if (outputAudioCtx) nextPlayTime = outputAudioCtx.currentTime;
+      }
+
+      function cleanupLiveWsAudio() {
+        stopAllOutputAudio();
+        if (micProcessor) {
+          try { micProcessor.disconnect(); } catch (e) {}
+          micProcessor = null;
+        }
+        if (micStream) {
+          micStream.getTracks().forEach(function (t) { t.stop(); });
+          micStream = null;
+        }
+        if (inputAudioCtx) {
+          try { inputAudioCtx.close(); } catch (e) {}
+          inputAudioCtx = null;
+        }
+        if (outputAudioCtx) {
+          try { outputAudioCtx.close(); } catch (e) {}
+          outputAudioCtx = null;
+        }
+        if (voiceWs) {
+          try { voiceWs.close(); } catch (e) {}
+          voiceWs = null;
+        }
+      }
+
+      function stopVoiceSession(message) {
+        voiceActive = false;
+        voiceMode = "off";
+        voiceToggleBtn.classList.remove("active");
+        voiceToggleBtn.setAttribute("aria-pressed", "false");
+        voiceToggleBtn.textContent = "Suara";
+        cleanupLiveWsAudio();
+        if (speechRecRestartTimer) {
+          clearTimeout(speechRecRestartTimer);
+          speechRecRestartTimer = null;
+        }
+        if (speechRec) {
+          try { speechRec.onend = null; speechRec.stop(); } catch (e) {}
+          speechRec = null;
+        }
+        try {
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
+        } catch (e) {}
+        if (message) {
+          showMascotMessage(message, "Oren", 4200);
+        }
+      }
+
+      function startLocalVoiceSession() {
+        cleanupLiveWsAudio();
+        voiceActive = true;
+        voiceMode = "local";
+        voiceToggleBtn.classList.add("active");
+        voiceToggleBtn.setAttribute("aria-pressed", "true");
+        voiceToggleBtn.textContent = "Hentikan";
+        spawnSparkles(mascot.x, mascot.y);
+
+        var briefing = buildLocalBriefing();
+        showMascotMessage(briefing, "Oren · Suara", 6000);
+        speakLocalIndonesian(briefing);
+
+        var SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecCtor) {
+          try {
+            speechRec = new SpeechRecCtor();
+            speechRec.lang = "id-ID";
+            speechRec.continuous = true;
+            speechRec.interimResults = false;
+            speechRec.onresult = function (ev) {
+              if (!voiceActive || voiceMode !== "local") return;
+              var lastRes = ev.results[ev.results.length - 1];
+              if (lastRes && lastRes.isFinal && lastRes[0] && lastRes[0].transcript) {
+                handleLocalVoiceCommand(lastRes[0].transcript);
+              }
+            };
+            speechRec.onerror = function () {
+              // Keep local TTS voice active even if wallpaper host blocks mic
+              if (speechRec) {
+                try { speechRec.onend = null; } catch (e) {}
+                speechRec = null;
+              }
+            };
+            speechRec.onend = function () {
+              if (voiceActive && voiceMode === "local" && speechRec) {
+                speechRecRestartTimer = setTimeout(function () {
+                  if (voiceActive && voiceMode === "local" && speechRec) {
+                    try { speechRec.start(); } catch (e) {}
+                  }
+                }, 400);
+              }
+            };
+            speechRec.start();
+          } catch (err) {
+            speechRec = null;
+          }
+        }
+      }
+
+      async function startVoiceSession() {
+        // In standalone wallpaper mode (file:// or offline host), always run 100% local voice companion
+        if (window.location.protocol === "file:" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          startLocalVoiceSession();
+          return;
+        }
+
+        voiceActive = true;
+        voiceMode = "live";
+        liveTranscriptBuffer = "";
+        voiceToggleBtn.classList.add("active");
+        voiceToggleBtn.setAttribute("aria-pressed", "true");
+        voiceToggleBtn.textContent = "Hentikan";
+        showMascotMessage("Menghubungkan suara dengan Oren...", "Oren", 0);
+
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          inputAudioCtx = new AudioCtx({ sampleRate: 16000 });
+          outputAudioCtx = new AudioCtx({ sampleRate: 24000 });
+          nextPlayTime = outputAudioCtx.currentTime;
+
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          var proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+          voiceWs = new WebSocket(proto + "//" + window.location.host + "/live");
+
+          var liveReady = false;
+          voiceWs.onopen = function () {
+            var source = inputAudioCtx.createMediaStreamSource(micStream);
+            micProcessor = inputAudioCtx.createScriptProcessor(4096, 1, 1);
+            source.connect(micProcessor);
+            micProcessor.connect(inputAudioCtx.destination);
+            micProcessor.onaudioprocess = function (ev) {
+              if (!voiceWs || voiceWs.readyState !== WebSocket.OPEN) return;
+              var b64 = float32ToPcm16Base64(ev.inputBuffer.getChannelData(0));
+              voiceWs.send(JSON.stringify({ audio: b64 }));
+            };
+          };
+
+          voiceWs.onmessage = function (ev) {
+            try {
+              var msg = JSON.parse(ev.data);
+              if (msg.ready) {
+                liveReady = true;
+                showMascotMessage("Halo! Oren siap mendengarkan. Bicara saja ya!", "Oren · Live", 0);
+              }
+              if (msg.audio) {
+                playPcm24kBase64(msg.audio);
+              }
+              if (msg.interrupted) {
+                stopAllOutputAudio();
+                liveTranscriptBuffer = "";
+              }
+              if (msg.outputTranscript) {
+                liveTranscriptBuffer += msg.outputTranscript;
+                showMascotMessage(liveTranscriptBuffer.slice(-140), "Oren · Live", 0);
+              }
+              if (msg.turnComplete) {
+                liveTranscriptBuffer = "";
+              }
+              if (msg.error) {
+                startLocalVoiceSession();
+              }
+            } catch (e) {
+              // Ignore non-JSON frame
+            }
+          };
+
+          voiceWs.onerror = function () {
+            if (voiceActive && !liveReady) {
+              startLocalVoiceSession();
+            }
+          };
+
+          voiceWs.onclose = function () {
+            if (voiceActive && voiceMode === "live") {
+              if (!liveReady) {
+                startLocalVoiceSession();
+              } else {
+                stopVoiceSession("Sesi suara selesai.");
+              }
+            }
+          };
+        } catch (err) {
+          startLocalVoiceSession();
+        }
+      }
+
+      voiceToggleBtn.addEventListener("click", function () {
+        if (voiceActive) {
+          stopVoiceSession("Suara Oren dimatikan. Sampai jumpa!");
+        } else {
+          startVoiceSession();
+        }
+      });
+
+      /* =====================================================================
+         9. INITIALIZATION
+         ===================================================================== */
+      renderName();
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      renderCalendar();
+      renderTodos();
+      renderInsight();
+      renderPomodoro();
+      renderCountdown();
+      renderJournal();
+      renderStickyNotes();
+      syncSkyButtons();
+      syncLampDom();
+      syncDynamicCanvasSize();
+      loadActiveFramePhoto(state.framePhoto);
+      window.addEventListener("resize", function () {
+        syncDynamicCanvasSize();
+        lastOverlayGeomKey = "";
+        lastNoteBoardGeomKey = "";
+        syncWallFrameOverlay();
+        syncWallNoteBoardOverlay();
+      });
+      if (typeof ResizeObserver === "function") {
+        try {
+          new ResizeObserver(function () {
+            syncDynamicCanvasSize();
+            lastOverlayGeomKey = "";
+            lastNoteBoardGeomKey = "";
+            syncWallFrameOverlay();
+            syncWallNoteBoardOverlay();
+          }).observe(canvasStage);
+        } catch (err) {
+          // Ignore ResizeObserver fallback
+        }
+      }
+
+      if (state.weatherCache) {
+        applyWeatherData(state.weatherCache);
+      }
+      fetchWeather();
+      setInterval(fetchWeather, 5 * 60 * 1000);
+
+      requestAnimationFrame(renderScene);
+    })();
+  </script>
+</body>
+</html>
