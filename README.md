@@ -89,6 +89,12 @@ Agar bunyi timer tetap terdengar di Windows saat kamu membuka aplikasi lain di a
 1. Buka **Lively Wallpaper** → **Settings (ikon roda gigi)** → tab **Audio**.
 2. Pastikan **Master Volume** di atas `0%` dan atur **Audio Pause / Mute** agar **tidak membisukan wallpaper saat aplikasi lain fokus** (pilih *None* jika ingin alarm Pomodoro tetap terdengar saat sedang membuka Chrome/VS Code).
 
+### 7. Bagaimana agar catatan & perubahan tidak ke-reset saat laptop dinyalakan ulang?
+Wallpaper sudah memakai **penyimpanan ganda otomatis (`localStorage` + `IndexedDB`)** sehingga setiap catatan, agenda, jurnal, kota, countdown, dan foto bingkai tersimpan otomatis. Agar tidak pernah ke-reset saat laptop restart di **Lively Wallpaper**:
+1. Buka **Lively Wallpaper** → **Settings (ikon roda gigi)** → tab **Wallpaper** → **Web Browser**, pastikan memilih **WebView2** (pada Lively versi Microsoft Store, **WebView2** sudah aktif secara default tanpa perlu diubah).
+2. Simpan file `index.html` di **satu folder tetap** (mis. `Documents/Wallpaper/index.html`) dan jangan memindah atau mengimpor ulang file-nya.
+3. Jika cache Lively tetap terbersihkan saat restart, gunakan tombol **`Backup (.json)` / `Muat (.json)`** di menu **`? Pasang`**, atau klik **`Unduh index.html`** untuk menanam semua catatan & foto terakhirmu secara permanen di dalam file wallpaper.
+
 ---
 
 ## Struktur File Utama

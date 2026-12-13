@@ -1661,6 +1661,20 @@
             <li>Aktifkan <strong>Browsing Mode</strong> saat ingin mengetik agenda, membuka bingkai note, atau mengganti kota.</li>
           </ol>
         </div>
+        <div class="guide-block">
+          <h3>Agar Catatan Tidak Reset saat Restart Laptop</h3>
+          <ol>
+            <li>Di <strong>Lively Wallpaper</strong> &rarr; <strong>Settings &rarr; Wallpaper &rarr; Web Browser</strong>, pastikan memakai <strong>WebView2</strong> (di versi Microsoft Store, WebView2 sudah otomatis aktif sebagai default).</li>
+            <li>Simpan file <code>index.html</code> di satu folder tetap (mis. <code>Documents/Wallpaper/</code>) dan jangan dihapus atau di-import ulang.</li>
+            <li>Jika Lively tetap membersihkan cache saat restart, gunakan <strong>Backup (.json)</strong> / <strong>Muat (.json)</strong> di bawah, atau klik <strong>Unduh index.html</strong> untuk menanam semua catatan &amp; foto terbaru secara permanen ke dalam file.</li>
+          </ol>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+            <input type="file" id="importDataInput" accept="application/json,.json" class="hidden" aria-label="Pilih file backup JSON" />
+            <button type="button" class="btn-ghost" id="exportDataBtn">Backup (.json)</button>
+            <button type="button" class="btn-ghost" id="importDataBtn">Muat (.json)</button>
+            <span class="meta-inline" id="backupStatusMsg" style="align-self:center;"></span>
+          </div>
+        </div>
       </div>
       <div class="guide-footer">
         <span class="meta-inline">Semua fitur jalan lokal tanpa server</span>
@@ -1734,8 +1748,53 @@
          1. SAFE STORAGE & DEFAULT STATE
          ===================================================================== */
       var STORAGE_KEY = "ruang_fokus_pixel_wallpaper_v1";
+      var IDB_NAME = "ruang_fokus_wallpaper_db";
+      var IDB_STORE = "kv";
       var EMBEDDED_INITIAL_STATE = null; // __EMBEDDED_STATE_END__
       var EMBEDDED_FRAME_PHOTO = "";
+
+      function openWallpaperDb(cb) {
+        try {
+          if (!window.indexedDB) { cb(null); return; }
+          var req = window.indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = function () {
+            try {
+              var db = req.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE);
+              }
+            } catch (e) {}
+          };
+          req.onsuccess = function () { cb(req.result); };
+          req.onerror = function () { cb(null); };
+        } catch (err) {
+          cb(null);
+        }
+      }
+
+      function writeIndexedDbState(key, value) {
+        openWallpaperDb(function (db) {
+          if (!db) return;
+          try {
+            var tx = db.transaction(IDB_STORE, "readwrite");
+            tx.objectStore(IDB_STORE).put(value, key);
+          } catch (e) {}
+        });
+      }
+
+      function readIndexedDbState(key, cb) {
+        openWallpaperDb(function (db) {
+          if (!db) { cb(null); return; }
+          try {
+            var tx = db.transaction(IDB_STORE, "readonly");
+            var req = tx.objectStore(IDB_STORE).get(key);
+            req.onsuccess = function () { cb(req.result && typeof req.result === "object" ? req.result : null); };
+            req.onerror = function () { cb(null); };
+          } catch (e) {
+            cb(null);
+          }
+        });
+      }
 
       function safeReadStorage(key, fallback) {
         try {
@@ -1749,10 +1808,18 @@
       }
 
       function safeWriteStorage(key, value) {
+        var payload = Object.assign({}, value, { updatedAt: Date.now() });
+        writeIndexedDbState(key, payload);
         try {
-          window.localStorage.setItem(key, JSON.stringify(value));
+          window.localStorage.setItem(key, JSON.stringify(payload));
         } catch (err) {
-          // Ignore quota or private mode storage restrictions
+          // Quota fallback: keep text/notes/todos in localStorage while IndexedDB retains full photo
+          try {
+            var slim = Object.assign({}, payload, { framePhoto: null });
+            window.localStorage.setItem(key, JSON.stringify(slim));
+          } catch (e2) {
+            // Ignore restricted storage mode
+          }
         }
       }
 
@@ -3111,6 +3178,78 @@
             }
           };
           triggerFileDownload(JSON.stringify(propsObj, null, 2), "LivelyProperties.json", "application/json;charset=utf-8");
+        });
+      }
+
+      var exportDataBtn = document.getElementById("exportDataBtn");
+      var importDataBtn = document.getElementById("importDataBtn");
+      var importDataInput = document.getElementById("importDataInput");
+      var backupStatusMsg = document.getElementById("backupStatusMsg");
+
+      function applyImportedStateObject(incoming) {
+        if (!incoming || typeof incoming !== "object") return false;
+        if (typeof incoming.userName === "string" && incoming.userName.trim()) state.userName = incoming.userName.trim().slice(0, 24);
+        if (incoming.city && typeof incoming.city.lat === "number" && typeof incoming.city.lon === "number") state.city = incoming.city;
+        if (["auto", "siang", "senja", "malam", "hujan"].indexOf(incoming.skyMode) >= 0) state.skyMode = incoming.skyMode;
+        if (typeof incoming.lampOn === "boolean") state.lampOn = incoming.lampOn;
+        if (Array.isArray(incoming.todos)) state.todos = incoming.todos;
+        if (Array.isArray(incoming.journal)) state.journal = incoming.journal;
+        if (Array.isArray(incoming.notes)) state.notes = incoming.notes;
+        if (incoming.countdown && incoming.countdown.date) state.countdown = incoming.countdown;
+        if (typeof incoming.pomoSessions === "number") state.pomoSessions = incoming.pomoSessions;
+        if (typeof incoming.insightIndex === "number") state.insightIndex = incoming.insightIndex;
+        if (incoming.weatherCache) state.weatherCache = incoming.weatherCache;
+        if (typeof incoming.framePhoto === "string" && incoming.framePhoto.indexOf("data:image/") === 0) {
+          state.framePhoto = incoming.framePhoto;
+        }
+        if (incoming.framePhotoStyle === "warm" || incoming.framePhotoStyle === "natural") {
+          state.framePhotoStyle = incoming.framePhotoStyle;
+        }
+        renderName();
+        renderTodos();
+        renderInsight();
+        renderPomodoro();
+        renderCountdown();
+        renderJournal();
+        renderStickyNotes();
+        syncSkyButtons();
+        syncLampDom();
+        loadActiveFramePhoto(state.framePhoto);
+        if (state.weatherCache) applyWeatherData(state.weatherCache);
+        fetchWeather();
+        return true;
+      }
+
+      if (exportDataBtn) {
+        exportDataBtn.addEventListener("click", function () {
+          triggerFileDownload(JSON.stringify(state, null, 2), "ruang-fokus-backup.json", "application/json;charset=utf-8");
+          if (backupStatusMsg) backupStatusMsg.textContent = "Backup tersimpan!";
+        });
+      }
+
+      if (importDataBtn && importDataInput) {
+        importDataBtn.addEventListener("click", function () {
+          importDataInput.value = "";
+          importDataInput.click();
+        });
+        importDataInput.addEventListener("change", function () {
+          var file = importDataInput.files && importDataInput.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              var parsed = JSON.parse(String(ev.target.result || ""));
+              if (applyImportedStateObject(parsed)) {
+                persistState();
+                if (backupStatusMsg) backupStatusMsg.textContent = "Data berhasil dimuat!";
+              } else if (backupStatusMsg) {
+                backupStatusMsg.textContent = "Format file backup tidak valid.";
+              }
+            } catch (err) {
+              if (backupStatusMsg) backupStatusMsg.textContent = "Gagal membaca file JSON.";
+            }
+          };
+          reader.readAsText(file);
         });
       }
 
@@ -5175,6 +5314,20 @@
       }
       fetchWeather();
       setInterval(fetchWeather, 5 * 60 * 1000);
+
+      // Hydrate from IndexedDB if localStorage was cleared or quota-trimmed across reboots
+      readIndexedDbState(STORAGE_KEY, function (idbData) {
+        if (!idbData) return;
+        var storedTs = typeof stored.updatedAt === "number" ? stored.updatedAt : 0;
+        var idbTs = typeof idbData.updatedAt === "number" ? idbData.updatedAt : 1;
+        if (idbTs > storedTs) {
+          applyImportedStateObject(idbData);
+          safeWriteStorage(STORAGE_KEY, state);
+        } else if (!state.framePhoto && typeof idbData.framePhoto === "string" && idbData.framePhoto.indexOf("data:image/") === 0) {
+          state.framePhoto = idbData.framePhoto;
+          loadActiveFramePhoto(state.framePhoto);
+        }
+      });
 
       requestAnimationFrame(renderScene);
     })();
