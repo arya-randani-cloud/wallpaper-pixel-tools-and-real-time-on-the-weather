@@ -82,6 +82,13 @@ Saat sudah dipasang melalui **Lively Wallpaper**, ikon desktop Windows berada di
 ### 5. Bagaimana cara mengganti foto bingkai dinding agar tidak menjadi pixel?
 Klik tombol **`Foto`** di bawah kanvas (atau klik langsung bingkai foto di dinding pixel), pilih atau tarik file gambar (`JPG`, `PNG`, atau `WebP`), lalu klik **Simpan ke Bingkai**. Foto ditampilkan jernih sesuai resolusi aslinya di dalam bingkai kayu pixel dan ikut tertanam otomatis saat kamu mengunduh ulang `index.html` lewat menu **`? Pasang`**.
 
+### 6. Apakah timer Pomodoro bisa berbunyi di speaker laptop saat waktu habis?
+**Ya!** Ketika waktu Pomodoro habis, wallpaper otomatis membunyikan **3× nada bel harmonis yang jelas terdengar** (tanpa pengumuman suara). Kamu juga bisa langsung menguji bunyinya lewat tombol **`Bunyi`** di samping tombol *Ulang*.
+
+Agar bunyi timer tetap terdengar di Windows saat kamu membuka aplikasi lain di atas Lively Wallpaper:
+1. Buka **Lively Wallpaper** → **Settings (ikon roda gigi)** → tab **Audio**.
+2. Pastikan **Master Volume** di atas `0%` dan atur **Audio Pause / Mute** agar **tidak membisukan wallpaper saat aplikasi lain fokus** (pilih *None* jika ingin alarm Pomodoro tetap terdengar saat sedang membuka Chrome/VS Code).
+
 ---
 
 ## Struktur File Utama
