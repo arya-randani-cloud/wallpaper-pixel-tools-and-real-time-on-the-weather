@@ -3,17 +3,15 @@ import assert from "node:assert/strict";
 import {
   getWetonJawa,
   clientToCanvasContain,
+  resolveSkyMode,
+  formatCountdownDays,
   classifyWmoWeather,
   resolveDayPhase,
   resolveRealtimeAtmosphere,
-  formatCountdownDays,
-  computeCoverCrop,
-  quantizePixelChannel,
+  computeCityLocalMinutes,
   computeCanvasSubRect,
+  computeDynamicPixelGrid,
   sanitizeShortcutUrl,
-  computeDynamicCanvasLayout,
-  parseLocalVoiceCommand,
-  buildEmbeddedStatePatch,
 } from "./wallpaperLogic";
 
 test("Weton Jawa anchor: 17 Agustus 1945 is Jumat Legi with Neptu 11", () => {
@@ -33,6 +31,7 @@ test("Weton Jawa adjacent dates cycle Pasaran properly before and after anchor",
   assert.equal(next.label, "Sabtu Pahing");
   assert.equal(next.neptuTotal, 18);
 
+  // Full 35-day Selapan cycle returns to Jumat Legi
   const selapan = getWetonJawa(1945, 8, 21);
   assert.equal(selapan.label, "Jumat Legi");
 });
@@ -48,45 +47,93 @@ test("clientToCanvasContain maps pillarboxed and letterboxed coordinates accurat
   assert.deepEqual(topLeft, { x: 0, y: 0 });
 });
 
-test("classifyWmoWeather distinguishes clear, fog, drizzle, rain, heavy rain, snow, and thunderstorm", () => {
-  assert.equal(classifyWmoWeather(0).kind, "cerah");
-  assert.equal(classifyWmoWeather(2).kind, "cerah_berawan");
-  assert.equal(classifyWmoWeather(3).kind, "berawan");
-  assert.equal(classifyWmoWeather(45).kind, "kabut");
-  assert.equal(classifyWmoWeather(53).kind, "gerimis");
-  assert.equal(classifyWmoWeather(61).kind, "hujan");
-  assert.equal(classifyWmoWeather(82).kind, "hujan_deras");
-  assert.equal(classifyWmoWeather(73).kind, "salju");
-  assert.equal(classifyWmoWeather(95).kind, "badai_petir");
+test("resolveSkyMode handles manual overrides, time of day, and live weather", () => {
+  assert.equal(resolveSkyMode("senja", 10, "rain"), "senja");
+  assert.equal(resolveSkyMode("auto", 11, "rain"), "hujan");
+  assert.equal(resolveSkyMode("auto", 11, "cloudy"), "mendung");
+  assert.equal(resolveSkyMode("auto", 11, "clear"), "siang");
+  assert.equal(resolveSkyMode("auto", 17, "clear"), "senja");
+  assert.equal(resolveSkyMode("auto", 22, "clear"), "malam");
+  assert.equal(resolveSkyMode("auto", 3, "clear"), "malam");
 });
 
-test("resolveDayPhase and resolveRealtimeAtmosphere combine real-time phase and weather", () => {
-  assert.equal(resolveDayPhase(340, 345, 1085), "fajar");
-  assert.equal(resolveDayPhase(720, 345, 1085), "siang");
-  assert.equal(resolveDayPhase(1070, 345, 1085), "senja");
-  assert.equal(resolveDayPhase(1320, 345, 1085), "malam");
+test("classifyWmoWeather distinguishes clear, partly cloudy, overcast, fog, drizzle, rain, heavy rain, snow, and thunderstorm", () => {
+  assert.equal(classifyWmoWeather(0).kind, "clear");
+  assert.equal(classifyWmoWeather(2).kind, "partly_cloudy");
+  assert.equal(classifyWmoWeather(3).kind, "overcast");
+  assert.equal(classifyWmoWeather(45).kind, "fog");
+  assert.equal(classifyWmoWeather(53).kind, "drizzle");
+  assert.equal(classifyWmoWeather(61).kind, "rain");
+  assert.equal(classifyWmoWeather(82).kind, "heavy_rain");
+  assert.equal(classifyWmoWeather(73).kind, "snow");
+  assert.equal(classifyWmoWeather(95).kind, "thunderstorm");
+  assert.ok(classifyWmoWeather(95).lightningLevel >= 0.9);
+  assert.ok(classifyWmoWeather(82).rainIntensity > classifyWmoWeather(53).rainIntensity);
+});
 
-  const atmo = resolveRealtimeAtmosphere("auto", 800, {
-    kind: "badai_petir",
-    cloudCover: 95,
-    windSpeed: 22,
-    sunriseMinutes: 345,
-    sunsetMinutes: 1085,
-  });
-  assert.deepEqual(atmo, {
-    phase: "siang",
-    weatherKind: "badai_petir",
-    cloudCover: 95,
-    windSpeed: 22,
-  });
+test("resolveDayPhase computes dawn, day, sunset, night, and sun arc progress", () => {
+  const dawn = resolveDayPhase(6 * 60, 5 * 60 + 50, 18 * 60);
+  assert.equal(dawn.phase, "fajar");
 
-  const manual = resolveRealtimeAtmosphere("senja", 800, {
-    kind: "badai_petir",
-    cloudCover: 95,
-    windSpeed: 22,
+  const noon = resolveDayPhase(12 * 60, 6 * 60, 18 * 60);
+  assert.equal(noon.phase, "siang");
+  assert.equal(noon.sunProgress, 0.5);
+
+  const sunset = resolveDayPhase(17 * 60 + 40, 6 * 60, 18 * 60);
+  assert.equal(sunset.phase, "senja");
+
+  const night = resolveDayPhase(22 * 60, 6 * 60, 18 * 60);
+  assert.equal(night.phase, "malam");
+});
+
+test("resolveRealtimeAtmosphere uses city timezone, real-time cloud cover, wind speed, and precipitation", () => {
+  // 2026-12-13T05:00:00Z -> UTC+7 (Bandung) is 12:00 noon
+  const utcDate = new Date("2026-12-13T05:00:00Z");
+  assert.equal(computeCityLocalMinutes(utcDate, 7 * 3600), 12 * 60);
+
+  const liveStorm = resolveRealtimeAtmosphere("auto", utcDate, {
+    weather_code: 95,
+    wind_speed_10m: 32,
+    cloud_cover: 95,
+    precipitation: 9.5,
+    is_day: 1,
+    utc_offset_seconds: 7 * 3600,
+    sunrise: "2026-12-13T05:35",
+    sunset: "2026-12-13T18:02",
   });
-  assert.equal(manual.phase, "senja");
-  assert.equal(manual.weatherKind, "cerah_berawan");
+  assert.equal(liveStorm.isLive, true);
+  assert.equal(liveStorm.dayPhase, "siang");
+  assert.equal(liveStorm.weatherKind, "thunderstorm");
+  assert.equal(liveStorm.rainIntensity, 1);
+  assert.equal(liveStorm.lightningLevel, 1);
+  assert.ok(liveStorm.windFactor > 2);
+
+  // Same UTC instant in UTC-5 (New York = 00:00 midnight) with snow
+  const nySnow = resolveRealtimeAtmosphere("auto", utcDate, {
+    weather_code: 73,
+    wind_speed_10m: 14,
+    cloud_cover: 88,
+    precipitation: 1.8,
+    is_day: 0,
+    utc_offset_seconds: -5 * 3600,
+    sunrise: "2026-12-13T07:12",
+    sunset: "2026-12-13T16:28",
+  });
+  assert.equal(nySnow.dayPhase, "malam");
+  assert.equal(nySnow.weatherKind, "snow");
+  assert.ok(nySnow.snowIntensity > 0.5);
+
+  // Manual override still works cleanly
+  const manualSunset = resolveRealtimeAtmosphere("senja", utcDate, {
+    weather_code: 95,
+    wind_speed_10m: 30,
+    cloud_cover: 100,
+    is_day: 1,
+    utc_offset_seconds: 7 * 3600,
+  });
+  assert.equal(manualSunset.isLive, false);
+  assert.equal(manualSunset.dayPhase, "senja");
+  assert.equal(manualSunset.weatherKind, "partly_cloudy");
 });
 
 test("formatCountdownDays formats future, today, and past targets", () => {
@@ -95,87 +142,40 @@ test("formatCountdownDays formats future, today, and past targets", () => {
   assert.equal(formatCountdownDays("2026-12-10", "2026-12-13"), "H+3");
 });
 
-test("computeCoverCrop center-crops wide and tall photos into 40x30 pixel frame", () => {
-  // Wide 16:9 image (1600x900) cropped to 4:3 -> sw=1200, sx=200
-  const wide = computeCoverCrop(1600, 900, 40, 30);
-  assert.equal(wide.sx, 200);
-  assert.equal(wide.sy, 0);
-  assert.equal(wide.sw, 1200);
-  assert.equal(wide.sh, 900);
+test("computeCanvasSubRect projects wall photo frame accurately under object-fit contain", () => {
+  // Exact 2x scale in wide pillarboxed stage (1000x432 -> renderW=576, offsetX=212, offsetY=0)
+  const frame = { x: 220, y: 30, w: 40, h: 30 };
+  const wide = computeCanvasSubRect(frame, 1000, 432);
+  assert.deepEqual(wide, { left: 212 + 440, top: 60, width: 80, height: 60 });
 
-  // Portrait 3:4 image (600x800) cropped to 4:3 -> sh=450, sy=175
-  const tall = computeCoverCrop(600, 800, 40, 30);
-  assert.equal(tall.sx, 0);
-  assert.equal(tall.sy, 175);
-  assert.equal(tall.sw, 600);
-  assert.equal(tall.sh, 450);
+  // Exact 2x scale in tall letterboxed stage (576x800 -> renderH=432, offsetX=0, offsetY=184)
+  const tall = computeCanvasSubRect(frame, 576, 800);
+  assert.deepEqual(tall, { left: 440, top: 184 + 60, width: 80, height: 60 });
 });
 
-test("quantizePixelChannel snaps RGB channels cleanly to retro pixel steps", () => {
-  assert.equal(quantizePixelChannel(0, 6), 0);
-  assert.equal(quantizePixelChannel(255, 6), 255);
-  assert.equal(quantizePixelChannel(127, 6), 102);
-  assert.equal(quantizePixelChannel(130, 6), 153);
-});
-
-test("computeCanvasSubRect projects wall photo and note board frames accurately under object-fit contain", () => {
-  const noteRect = computeCanvasSubRect(576, 500, { x: 214, y: 58, w: 54, h: 36 });
-  assert.deepEqual(noteRect, {
-    left: 428,
-    top: 34 + 116,
-    width: 108,
-    height: 72,
-  });
-});
-
-test("sanitizeShortcutUrl allows web and desktop URI protocols while blocking unsafe schemes", () => {
-  assert.equal(sanitizeShortcutUrl("https://github.com"), "https://github.com");
-  assert.equal(sanitizeShortcutUrl("vscode://"), "vscode://");
-  assert.equal(sanitizeShortcutUrl("spotify://"), "spotify://");
-  assert.equal(sanitizeShortcutUrl("notion.so"), "https://notion.so");
+test("sanitizeShortcutUrl accepts web and desktop app URI schemes while blocking unsafe schemes", () => {
+  assert.equal(sanitizeShortcutUrl("github.com"), "https://github.com/");
+  assert.equal(sanitizeShortcutUrl("https://youtube.com"), "https://youtube.com/");
+  assert.equal(sanitizeShortcutUrl("vscode://file/C:/projects"), "vscode://file/C:/projects");
+  assert.equal(sanitizeShortcutUrl("spotify:"), "spotify:");
+  assert.equal(sanitizeShortcutUrl("ms-settings:display"), "ms-settings:display");
   assert.equal(sanitizeShortcutUrl("javascript:alert(1)"), null);
-  assert.equal(sanitizeShortcutUrl("data:text/html,hi"), null);
+  assert.equal(sanitizeShortcutUrl("data:text/html,<script>alert(1)</script>"), null);
+  assert.equal(sanitizeShortcutUrl("   "), null);
 });
 
-test("computeDynamicCanvasLayout expands widescreen and tall stages edge-to-edge without cropping core room", () => {
-  // Widescreen 1920x1080 center stage (~1250x750, ratio 1.67 > 4:3)
-  const wide = computeDynamicCanvasLayout(1250, 750);
-  assert.equal(wide.canvasH, 216);
-  assert.equal(wide.canvasW, 360);
-  assert.equal(wide.offsetX, 36);
-  assert.equal(wide.offsetY, 0);
+test("computeDynamicPixelGrid expands pixel canvas edge-to-edge while preserving full core room", () => {
+  // Widescreen stage (1428x838) extends horizontally and centers the 288px core room
+  const wide = computeDynamicPixelGrid(1428, 838);
+  assert.equal(wide.gridH, 230);
+  assert.ok(wide.gridW > 380 && wide.gridW < 400);
+  assert.ok(wide.offsetX >= 46);
+  assert.ok(wide.gridH - (wide.offsetY + 216) >= 12);
 
-  // Taller stage (600x600, ratio 1.0 < 4:3)
-  const tall = computeDynamicCanvasLayout(600, 600);
-  assert.equal(tall.canvasW, 288);
-  assert.equal(tall.canvasH, 288);
+  // Narrower/taller stage (1028x838) keeps core width 288 and extends vertically with floor pad
+  const tall = computeDynamicPixelGrid(1028, 838);
+  assert.equal(tall.gridW, 288);
   assert.equal(tall.offsetX, 0);
-  assert.ok(tall.offsetY > 0 && tall.offsetY < 72);
+  assert.ok(tall.gridH >= 234);
+  assert.ok(tall.gridH - (tall.offsetY + 216) >= 12);
 });
-
-test("parseLocalVoiceCommand recognizes Indonesian wallpaper voice commands accurately", () => {
-  assert.deepEqual(parseLocalVoiceCommand("matikan lampu meja"), { action: "lamp", value: false });
-  assert.deepEqual(parseLocalVoiceCommand("nyalakan lampu"), { action: "lamp", value: true });
-  assert.deepEqual(parseLocalVoiceCommand("mulai fokus sekarang"), { action: "pomo_start", mode: "focus" });
-  assert.deepEqual(parseLocalVoiceCommand("istirahat sebentar"), { action: "pomo_start", mode: "short" });
-  assert.deepEqual(parseLocalVoiceCommand("jeda timer"), { action: "pomo_pause" });
-  assert.deepEqual(parseLocalVoiceCommand("mode langit senja"), { action: "sky", value: "senja" });
-  assert.deepEqual(parseLocalVoiceCommand("bagaimana cuaca hari ini"), { action: "weather" });
-  assert.deepEqual(parseLocalVoiceCommand("sekarang jam berapa dan weton apa"), { action: "time" });
-  assert.deepEqual(parseLocalVoiceCommand("bacakan agenda hari ini"), { action: "agenda" });
-  assert.deepEqual(parseLocalVoiceCommand("halo oren semangat ya"), { action: "chat" });
-});
-
-test("buildEmbeddedStatePatch embeds full user state safely and escapes closing script tags", () => {
-  const html = `var EMBEDDED_INITIAL_STATE = null; // __EMBEDDED_STATE_END__\nvar EMBEDDED_FRAME_PHOTO = "";`;
-  const patched = buildEmbeddedStatePatch(
-    html,
-    { userName: "Budi", notes: [{ id: "1", text: "</script>aman", color: "gold" }] },
-    "data:image/jpeg;base64,ABC"
-  );
-  assert.ok(patched.includes('"userName":"Budi"'));
-  assert.ok(patched.includes("<\\/script>aman"));
-  assert.ok(!patched.includes("</script>aman"));
-  assert.ok(patched.includes('var EMBEDDED_FRAME_PHOTO = "data:image/jpeg;base64,ABC";'));
-});
-

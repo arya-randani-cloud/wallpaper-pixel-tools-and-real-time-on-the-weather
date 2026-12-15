@@ -8,6 +8,9 @@
   <meta property="og:title" content="Ruang Fokus — Pixel Art Live Wallpaper" />
   <meta property="og:description" content="Live wallpaper desktop interaktif bergaya pixel art cozy dalam satu file index.html lengkap dengan kalender Weton Jawa, cuaca Open-Meteo, Pomodoro, agenda, sticky notes, dan teman suara Gemini Live." />
   <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" />
   <style>
     :root {
       --bg-void: #0B0F1F;
@@ -28,6 +31,7 @@
       --text-dim: #6F7BA3;
       --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, ui-monospace, monospace;
+      --font-pixel: "Silkscreen", var(--font-mono);
       --radius: 6px;
       --radius-sm: 4px;
       --taskbar-height: 50px;
@@ -88,10 +92,18 @@
       min-height: 0;
       height: 100%;
       display: grid;
-      grid-template-columns: clamp(276px, 21.5vw, 348px) minmax(0, 1fr) clamp(276px, 21.5vw, 348px);
-      gap: 12px;
-      padding: 12px 14px 10px;
+      grid-template-columns: clamp(186px, 13.6vw, 224px) minmax(0, 1fr) clamp(186px, 13.6vw, 224px);
+      gap: 6px;
+      padding: 6px 6px 4px;
       overflow: hidden;
+    }
+
+    .workspace-grid.scene-expanded {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .workspace-grid.scene-expanded .side-panel {
+      display: none;
     }
 
     /* Taskbar safe strip at bottom */
@@ -121,7 +133,7 @@
     }
 
     .panel-section {
-      padding: 12px 14px;
+      padding: 8px 9px;
       border-bottom: 1px solid var(--border-subtle);
       flex-shrink: 0;
     }
@@ -142,28 +154,30 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
+      gap: 4px;
+      margin-bottom: 6px;
     }
 
     .section-title {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--text-muted);
       letter-spacing: 0.01em;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .meta-inline {
-      font-size: 11.5px;
+      font-size: 10.5px;
       color: var(--text-dim);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
 
     .btn-ghost {
-      padding: 4px 8px;
-      font-size: 11.5px;
+      padding: 3px 6px;
+      font-size: 10.5px;
       font-weight: 500;
       color: var(--text-muted);
       border: 1px solid var(--border-subtle);
@@ -178,6 +192,13 @@
       background: var(--bg-elevated);
       color: var(--text-main);
       border-color: var(--border-strong);
+    }
+
+    .btn-ghost.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
     }
 
     .btn-accent {
@@ -242,31 +263,35 @@
     }
 
     .clock-display {
-      font-family: var(--font-mono);
+      font-family: var(--font-pixel);
       font-variant-numeric: tabular-nums;
-      font-size: 28px;
+      font-size: 18px;
       font-weight: 700;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       color: var(--text-main);
       line-height: 1.15;
+      -webkit-font-smoothing: none;
     }
 
     .date-line {
-      font-size: 12px;
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      letter-spacing: 0.01em;
       color: var(--text-muted);
-      margin-top: 2px;
+      margin-top: 3px;
+      -webkit-font-smoothing: none;
     }
 
     /* Calendar + Weton Jawa */
     .cal-controls {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
     }
 
     .cal-icon-btn {
-      width: 24px;
-      height: 24px;
+      width: 20px;
+      height: 20px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -274,7 +299,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       color: var(--text-muted);
-      font-size: 13px;
+      font-size: 12px;
       transition: background 140ms ease, color 140ms ease;
     }
 
@@ -286,10 +311,10 @@
     .cal-weekdays {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 2px;
-      margin-bottom: 3px;
+      gap: 1px;
+      margin-bottom: 2px;
       text-align: center;
-      font-size: 10.5px;
+      font-size: 9.5px;
       font-weight: 600;
       color: var(--text-dim);
     }
@@ -297,18 +322,18 @@
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 2px;
+      gap: 1px;
     }
 
     .cal-cell {
-      height: 24px;
+      height: 22px;
       border-radius: var(--radius-sm);
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      font-size: 11.5px;
+      font-size: 10.5px;
       color: var(--text-main);
       border: 1px solid transparent;
       transition: background 120ms ease, border-color 120ms ease;
@@ -342,14 +367,15 @@
     }
 
     .weton-strip {
-      margin-top: 8px;
-      padding-top: 7px;
+      margin-top: 6px;
+      padding-top: 5px;
       border-top: 1px solid var(--border-subtle);
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 11.5px;
+      gap: 2px 6px;
+      font-size: 10px;
     }
 
     .weton-main {
@@ -478,34 +504,35 @@
     }
 
     .insight-text {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--text-main);
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
     .insight-formula {
       margin-top: 4px;
       font-family: var(--font-mono);
-      font-size: 11.5px;
+      font-size: 10.5px;
       color: var(--gold);
     }
 
-    /* Center Panel: Pixel Art Canvas + Bottom Control Bar */
+    /* Center Panel: Full-Bleed Pixel Art Canvas + Floating Bottom Control Bar */
     .center-panel {
       min-width: 0;
       min-height: 0;
       height: 100%;
       display: flex;
       flex-direction: column;
-      gap: 10px;
       overflow: hidden;
     }
 
     .canvas-stage {
       position: relative;
       flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
       min-height: 0;
-      background: radial-gradient(circle at 50% 45%, #131830 0%, #0A0D1C 85%);
+      background: #151A33;
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius);
       display: flex;
@@ -517,149 +544,68 @@
     #sceneCanvas {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: fill;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
       display: block;
     }
 
-    .wall-frame-photo {
+    .wall-photo-overlay {
       position: absolute;
       left: 0;
       top: 0;
       width: 0;
       height: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
       overflow: hidden;
-      pointer-events: none;
-      z-index: 6;
-      opacity: 0;
-      transition: opacity 160ms ease, filter 220ms ease;
+      cursor: pointer;
+      z-index: 12;
+      box-shadow: inset 0 0 0 1px rgba(24, 15, 10, 0.45);
+      transition: box-shadow 140ms ease;
     }
 
-    .wall-frame-photo.active {
-      opacity: 1;
+    .wall-photo-overlay:hover,
+    .wall-photo-overlay:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--gold), 0 0 12px rgba(242, 201, 76, 0.32);
     }
 
-    .wall-frame-photo img {
+    .wall-photo-overlay img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
+      object-position: center;
+      display: none;
       image-rendering: auto;
-    }
-
-    .wall-frame-photo::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 26%, rgba(0, 0, 0, 0) 48%, rgba(8, 12, 28, 0.1) 100%);
       pointer-events: none;
     }
 
-    .wall-frame-photo.style-warm img {
-      filter: sepia(0.14) saturate(1.06) brightness(0.96);
+    .wall-photo-overlay.has-photo img {
+      display: block;
     }
 
-    .wall-frame-photo.dimmed {
-      filter: brightness(0.76);
-    }
-
-    .wall-note-board {
+    .wall-photo-hint {
       position: absolute;
-      left: 0;
-      top: 0;
-      width: 0;
-      height: 0;
-      padding: 3px;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: repeat(2, minmax(0, 1fr));
-      gap: 3px;
-      z-index: 7;
-      cursor: pointer;
-      overflow: hidden;
-      transition: filter 220ms ease;
-    }
-
-    .wall-note-board.dimmed {
-      filter: brightness(0.76);
-    }
-
-    .wall-mini-note {
-      position: relative;
-      border-radius: 2px;
-      padding: 7px 4px 3px;
-      font-size: clamp(7.5px, 0.58vw, 9.5px);
-      line-height: 1.18;
-      font-weight: 600;
-      color: #211B10;
-      overflow: hidden;
-      display: flex;
-      align-items: flex-start;
-      text-align: left;
-      border: none;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.32);
-      transition: transform 120ms ease;
-    }
-
-    .wall-mini-note-text {
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      max-height: 100%;
-      word-break: break-word;
-    }
-
-    .wall-mini-note:hover {
-      transform: scale(1.04);
-      z-index: 2;
-    }
-
-    .wall-mini-note::before {
-      content: "";
-      position: absolute;
-      top: 2px;
-      left: 50%;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      transform: translateX(-50%);
-      background: #D94B4B;
-      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
-    }
-
-    .wall-mini-note[data-color="gold"] { background: #F5D77A; color: #261E0A; }
-    .wall-mini-note[data-color="sage"] { background: #A4E2BC; color: #102B1D; }
-    .wall-mini-note[data-color="sky"]  { background: #9FD9F2; color: #0F2736; }
-    .wall-mini-note[data-color="rose"] { background: #F4B5C2; color: #36121C; }
-
-    .wall-mini-more {
-      position: absolute;
-      right: 2px;
-      bottom: 1px;
-      font-size: 7.5px;
-      font-weight: 700;
-      padding: 0 3px;
-      border-radius: 2px;
-      background: rgba(17, 21, 40, 0.85);
-      color: var(--gold);
-    }
-
-    .wall-note-empty {
-      grid-column: 1 / -1;
-      grid-row: 1 / -1;
-      border: 1px dashed rgba(242, 201, 76, 0.55);
-      border-radius: 3px;
-      background: rgba(20, 14, 10, 0.28);
-      color: #F6E6C2;
-      font-size: 9px;
-      font-weight: 600;
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      background: rgba(11, 15, 31, 0.62);
+      color: var(--gold);
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      letter-spacing: 0.03em;
       text-align: center;
       padding: 4px;
+      opacity: 0;
+      transition: opacity 150ms ease;
+      pointer-events: none;
+    }
+
+    .wall-photo-overlay:hover .wall-photo-hint,
+    .wall-photo-overlay:focus-visible .wall-photo-hint {
+      opacity: 1;
     }
 
     .mascot-bubble {
@@ -709,102 +655,23 @@
     }
 
     .canvas-bar {
-      flex-shrink: 0;
-      min-height: 40px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 7px;
+      z-index: 20;
+      min-height: 34px;
+      background: rgba(13, 17, 34, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: var(--radius);
-      padding: 5px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      overflow: hidden;
-    }
-
-    /* Dashboard Tambahan: Area Kosong Shortcut Desktop Laptop */
-    .shortcut-dock {
-      flex-shrink: 0;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius);
-      padding: 8px 10px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .shortcut-dock-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .shortcut-dock-sub {
-      font-size: 11px;
-      color: var(--text-dim);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .shortcut-empty-area {
-      height: 82px;
-      border-radius: var(--radius-sm);
-      border: 1px dashed rgba(145, 162, 212, 0.24);
-      background: rgba(11, 15, 31, 0.56);
-    }
-
-    /* Modal Bingkai Note Dinding */
-    .note-board-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      max-height: 310px;
-      overflow-y: auto;
-      padding: 2px 2px 6px;
-      margin-bottom: 10px;
-    }
-
-    .board-note-card {
-      border-radius: var(--radius-sm);
-      padding: 8px 9px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      border: 1px solid rgba(0, 0, 0, 0.16);
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
-    }
-
-    .board-note-card[data-color="gold"] { background: #F5D77A; color: #261E0A; }
-    .board-note-card[data-color="sage"] { background: #A4E2BC; color: #102B1D; }
-    .board-note-card[data-color="sky"]  { background: #9FD9F2; color: #0F2736; }
-    .board-note-card[data-color="rose"] { background: #F4B5C2; color: #36121C; }
-
-    .board-note-head {
+      padding: 4px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-    }
-
-    .board-note-ta {
-      width: 100%;
-      min-height: 76px;
-      resize: none;
-      border: none;
-      outline: none;
-      background: rgba(255, 255, 255, 0.24);
-      border-radius: 4px;
-      padding: 6px;
-      font-size: 12.5px;
-      line-height: 1.4;
-      color: inherit;
-    }
-
-    .board-note-ta::placeholder {
-      color: rgba(20, 20, 20, 0.45);
+      overflow: hidden;
     }
 
     .mascot-status-text {
@@ -881,24 +748,90 @@
       border-color: var(--teal);
     }
 
+    /* Wall Photo Upload Modal */
+    .photo-preview-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 240px;
+      border-radius: var(--radius-sm);
+      border: 1.5px dashed var(--border-strong);
+      background: var(--bg-card);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .photo-preview-box.drag-over {
+      border-color: var(--gold);
+      background: rgba(246, 196, 83, 0.08);
+    }
+
+    .photo-preview-box img {
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: auto;
+    }
+
+    .photo-preview-box.has-photo {
+      border-style: solid;
+      border-color: rgba(246, 196, 83, 0.45);
+    }
+
+    .photo-preview-box.has-photo img {
+      display: block;
+    }
+
+    .photo-preview-empty {
+      padding: 16px;
+      text-align: center;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .photo-preview-box.has-photo .photo-preview-empty {
+      display: none;
+    }
+
+    .photo-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-error-msg {
+      min-height: 16px;
+      font-size: 11.5px;
+      color: var(--danger);
+      margin-top: 4px;
+    }
+
     /* Right Panel: Weather */
     .weather-main {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px;
     }
 
     .weather-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 7px;
       min-width: 0;
     }
 
     .weather-icon-box {
-      width: 38px;
-      height: 38px;
+      width: 28px;
+      height: 28px;
       border-radius: var(--radius-sm);
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -909,49 +842,62 @@
     }
 
     .weather-temp {
-      font-family: var(--font-mono);
+      font-family: var(--font-pixel);
       font-variant-numeric: tabular-nums;
-      font-size: 24px;
+      font-size: 16px;
       font-weight: 700;
+      letter-spacing: 0.01em;
       color: var(--text-main);
       line-height: 1.1;
+      -webkit-font-smoothing: none;
     }
 
     .weather-desc {
-      font-size: 12px;
+      font-family: var(--font-pixel);
+      font-size: 8px;
       color: var(--text-muted);
+      margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      -webkit-font-smoothing: none;
     }
 
     .weather-meta {
-      margin-top: 7px;
+      margin-top: 5px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      font-size: 11.5px;
+      gap: 2px 6px;
+      font-family: var(--font-pixel);
+      font-size: 7.5px;
       color: var(--text-dim);
       font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: none;
     }
 
     /* Pomodoro */
     .pomo-modes {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      margin-bottom: 8px;
+      gap: 3px;
+      margin-bottom: 6px;
     }
 
     .pomo-mode-btn {
-      padding: 4px 4px;
-      font-size: 11px;
-      font-weight: 500;
+      padding: 4px 1px;
+      font-family: var(--font-pixel);
+      font-size: 7.5px;
+      font-weight: 400;
       color: var(--text-muted);
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      -webkit-font-smoothing: none;
       transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
     }
 
@@ -959,24 +905,32 @@
       background: var(--gold-soft);
       border-color: var(--gold);
       color: var(--gold);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .pomo-time-row {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      margin-bottom: 6px;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+
+    .pomo-time-row .meta-inline {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      -webkit-font-smoothing: none;
     }
 
     .pomo-clock {
-      font-family: var(--font-mono);
+      font-family: var(--font-pixel);
       font-variant-numeric: tabular-nums;
-      font-size: 30px;
+      font-size: 19px;
       font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       color: var(--text-main);
       line-height: 1.05;
+      -webkit-font-smoothing: none;
     }
 
     .pomo-progress-track {
@@ -985,7 +939,7 @@
       background: var(--bg-void);
       border-radius: 3px;
       overflow: hidden;
-      margin-bottom: 9px;
+      margin-bottom: 7px;
     }
 
     .pomo-progress-fill {
@@ -997,8 +951,8 @@
 
     .pomo-actions {
       display: grid;
-      grid-template-columns: 1fr auto auto;
-      gap: 6px;
+      grid-template-columns: 1fr auto;
+      gap: 5px;
     }
 
     /* Countdown */
@@ -1006,11 +960,11 @@
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
     .countdown-title {
-      font-size: 13px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--text-main);
       overflow: hidden;
@@ -1019,12 +973,13 @@
     }
 
     .countdown-value {
-      font-family: var(--font-mono);
+      font-family: var(--font-pixel);
       font-variant-numeric: tabular-nums;
-      font-size: 20px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--gold);
       white-space: nowrap;
+      -webkit-font-smoothing: none;
     }
 
     .countdown-sub {
@@ -1291,106 +1246,6 @@
       gap: 10px;
     }
 
-    .photo-modal-body {
-      display: flex;
-      gap: 16px;
-      align-items: flex-start;
-      margin-bottom: 14px;
-    }
-
-    .photo-preview-frame {
-      flex-shrink: 0;
-      padding: 6px;
-      background: #4A3123;
-      border: 2px solid #6E4B37;
-      border-radius: var(--radius-sm);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-    }
-
-    #photoPreviewCanvas {
-      width: 160px;
-      height: 120px;
-      display: block;
-      image-rendering: auto;
-      background: #1A2347;
-    }
-
-    #photoPreviewCanvas.is-default-pixel {
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-    }
-
-    .photo-upload-col {
-      flex: 1 1 auto;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .photo-dropzone {
-      padding: 12px 10px;
-      background: var(--bg-card);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-sm);
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 140ms ease, background 140ms ease;
-    }
-
-    .photo-dropzone:hover,
-    .photo-dropzone.dragover {
-      border-color: var(--gold);
-      background: var(--bg-elevated);
-    }
-
-    .photo-dropzone-title {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-main);
-      margin-bottom: 2px;
-    }
-
-    .photo-dropzone-sub {
-      font-size: 11px;
-      color: var(--text-dim);
-    }
-
-    .photo-style-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    #photoStatusMsg,
-    #shortcutFormStatus,
-    #noteBoardCountMsg {
-      white-space: normal;
-      line-height: 1.4;
-      overflow-wrap: anywhere;
-    }
-
-    .photo-modal-note {
-      font-size: 11.5px;
-      color: var(--text-dim);
-      line-height: 1.45;
-      padding: 8px 10px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-    }
-
-    .photo-modal-footer {
-      margin-top: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
     .hidden {
       display: none !important;
     }
@@ -1439,7 +1294,7 @@
           <div class="section-head">
             <h2 class="section-title" id="calMonthLabel">Desember 2026</h2>
             <div class="cal-controls">
-              <button type="button" class="btn-ghost" id="calTodayBtn" aria-label="Kembali ke hari ini">Hari Ini</button>
+              <button type="button" class="btn-ghost" id="calTodayBtn" aria-label="Kembali ke hari ini">Kini</button>
               <button type="button" class="cal-icon-btn" id="calPrevBtn" aria-label="Bulan sebelumnya">&lsaquo;</button>
               <button type="button" class="cal-icon-btn" id="calNextBtn" aria-label="Bulan berikutnya">&rsaquo;</button>
             </div>
@@ -1479,47 +1334,39 @@
         </section>
       </aside>
 
-      <!-- PANEL TENGAH (CANVAS UTAMA + AREA SHORTCUT DESKTOP) -->
+      <!-- PANEL TENGAH (CANVAS PIXEL ART PENUH) -->
       <section class="center-panel" aria-label="Adegan Pixel Art Ruang Belajar">
         <div class="canvas-stage" id="canvasStage">
-          <canvas id="sceneCanvas" width="288" height="216" data-testid="pixel-canvas" aria-label="Ilustrasi pixel art ruang belajar malam interaktif"></canvas>
-          <div class="wall-frame-photo" id="wallFramePhoto" aria-hidden="true">
-            <img id="wallFramePhotoImg" alt="Foto kustom di bingkai dinding" />
-          </div>
-          <div class="wall-note-board" id="wallNoteBoard" role="region" aria-label="Bingkai catatan dinding di dalam ruangan pixel"></div>
+          <canvas id="sceneCanvas" width="288" height="230" data-testid="pixel-canvas" aria-label="Ilustrasi pixel art ruang belajar malam interaktif"></canvas>
+          <button type="button" class="wall-photo-overlay" id="wallPhotoOverlay" data-testid="wall-photo-overlay" aria-label="Bingkai foto dinding — klik untuk unggah atau ganti foto" title="Klik bingkai untuk unggah atau ganti foto">
+            <img id="wallPhotoImg" alt="Foto pada bingkai dinding ruangan" />
+            <span class="wall-photo-hint">Ganti Foto</span>
+          </button>
           <div class="mascot-bubble" id="mascotBubble" role="status" aria-live="polite">
             <div class="bubble-speaker" id="bubbleSpeaker">Oren</div>
             <div id="bubbleText">Semangat ngoding hari ini!</div>
           </div>
+
+          <div class="canvas-bar" aria-label="Kontrol adegan dan alat cepat">
+            <div class="mascot-status-text" id="mascotStatus"><strong>Oren</strong> di Rak Kosong · Klik lampu, bingkai foto, atau Oren</div>
+
+            <div class="segmented-group" role="group" aria-label="Preview suasana langit">
+              <button type="button" class="seg-btn" data-sky-mode="auto" aria-pressed="true">Auto</button>
+              <button type="button" class="seg-btn" data-sky-mode="siang" aria-pressed="false">Siang</button>
+              <button type="button" class="seg-btn" data-sky-mode="senja" aria-pressed="false">Senja</button>
+              <button type="button" class="seg-btn" data-sky-mode="malam" aria-pressed="false">Malam</button>
+              <button type="button" class="seg-btn" data-sky-mode="hujan" aria-pressed="false">Hujan</button>
+            </div>
+
+            <div class="bar-actions">
+              <button type="button" class="btn-ghost" id="expandSceneBtn" aria-pressed="false" aria-label="Perluas animasi pixel art layar penuh">Luas</button>
+              <button type="button" class="btn-ghost" id="openPhotoModalBtn" aria-label="Unggah foto ke bingkai dinding">Foto</button>
+              <button type="button" class="btn-voice" id="voiceToggleBtn" aria-pressed="false" aria-label="Mulai obrolan suara dengan Oren">Suara</button>
+              <button type="button" class="btn-ghost" id="addNoteBtn">+ Note</button>
+              <button type="button" class="btn-ghost" id="guideBtn">? Pasang</button>
+            </div>
+          </div>
         </div>
-
-        <div class="canvas-bar" aria-label="Kontrol adegan dan alat cepat">
-          <div class="mascot-status-text" id="mascotStatus"><strong>Oren</strong> di Rak Buku · Klik lampu atau Oren</div>
-
-          <div class="segmented-group" role="group" aria-label="Preview suasana langit">
-            <button type="button" class="seg-btn" data-sky-mode="auto" aria-pressed="true">Auto</button>
-            <button type="button" class="seg-btn" data-sky-mode="siang" aria-pressed="false">Siang</button>
-            <button type="button" class="seg-btn" data-sky-mode="senja" aria-pressed="false">Senja</button>
-            <button type="button" class="seg-btn" data-sky-mode="malam" aria-pressed="false">Malam</button>
-            <button type="button" class="seg-btn" data-sky-mode="hujan" aria-pressed="false">Hujan</button>
-          </div>
-
-          <div class="bar-actions">
-            <button type="button" class="btn-voice" id="voiceToggleBtn" aria-pressed="false" aria-label="Mulai obrolan suara dengan Oren">Suara</button>
-            <button type="button" class="btn-ghost" id="openPhotoModalBtn" aria-label="Unggah foto ke bingkai dinding">Foto</button>
-            <button type="button" class="btn-ghost" id="addNoteBtn" aria-label="Buka bingkai note dinding">+ Note</button>
-            <button type="button" class="btn-ghost" id="guideBtn">? Pasang</button>
-          </div>
-        </div>
-
-        <!-- Dashboard Tambahan: Area Kosong Shortcut Desktop Laptop -->
-        <section class="shortcut-dock" id="shortcutDock" aria-label="Area Shortcut Desktop Laptop">
-          <div class="shortcut-dock-head">
-            <h2 class="section-title">Area Shortcut Desktop</h2>
-            <span class="shortcut-dock-sub">Area khusus ikon shortcut desktop</span>
-          </div>
-          <div class="shortcut-empty-area" aria-hidden="true"></div>
-        </section>
       </section>
 
       <!-- PANEL KANAN -->
@@ -1567,7 +1414,6 @@
           <div class="pomo-actions">
             <button type="button" class="btn-accent" id="pomoStartBtn">Mulai</button>
             <button type="button" class="btn-ghost" id="pomoResetBtn">Ulang</button>
-            <button type="button" class="btn-ghost" id="pomoSoundTestBtn" title="Tes bunyi alarm di speaker laptop" aria-label="Tes bunyi alarm Pomodoro">Bunyi</button>
           </div>
         </section>
 
@@ -1647,10 +1493,10 @@
         <div class="guide-block">
           <h3>Windows — Lively Wallpaper</h3>
           <ol>
-            <li>Atur nama, kota, foto bingkai, agenda, dan catatanmu dulu jika mau, lalu klik <strong>Unduh index.html</strong> (semua pengaturan &amp; fotomu otomatis tertanam di file).</li>
-            <li>Buka aplikasi <strong>Lively Wallpaper</strong>, klik ikon <strong>+ (Add Wallpaper)</strong>, lalu tarik dan lepas file <code>index.html</code>.</li>
-            <li>Aktifkan interaksi mouse di Lively agar lampu, Oren, tombol <strong>Suara</strong>, Pomodoro, dan Bingkai Note bisa diklik langsung dari desktop.</li>
-            <li>Opsional: simpan juga <code>LivelyProperties.json</code> di folder yang sama jika ingin mengubah pengaturan lewat menu klik kanan <em>Customize Wallpaper</em> di Lively.</li>
+            <li>Unduh file tunggal <strong>index.html</strong> lewat tombol di bawah dan simpan di folder permanen (mis. <code>Documents/Wallpaper/index.html</code>).</li>
+            <li>Buka aplikasi <strong>Lively Wallpaper</strong>, klik ikon <strong>+ (Add Wallpaper)</strong>.</li>
+            <li>Tarik dan lepas file <code>index.html</code> ke Lively, lalu klik <strong>OK</strong>.</li>
+            <li>Aktifkan opsi interaksi mouse di Lively agar lampu, Oren, Pomodoro, dan Sticky Notes dapat diklik langsung dari desktop.</li>
           </ol>
         </div>
         <div class="guide-block">
@@ -1658,85 +1504,40 @@
           <ol>
             <li>Instal <strong>Plash</strong> dari Mac App Store lalu simpan file <code>index.html</code> secara lokal.</li>
             <li>Klik ikon Plash di menu bar &rarr; <strong>Add Website</strong> &rarr; pilih tab <strong>Local File</strong> dan arahkan ke <code>index.html</code>.</li>
-            <li>Aktifkan <strong>Browsing Mode</strong> saat ingin mengetik agenda, membuka bingkai note, atau mengganti kota.</li>
+            <li>Aktifkan <strong>Browsing Mode</strong> saat ingin mengetik agenda, menggeser catatan, atau mengganti kota.</li>
           </ol>
-        </div>
-        <div class="guide-block">
-          <h3>Agar Catatan Tidak Reset saat Restart Laptop</h3>
-          <ol>
-            <li>Di <strong>Lively Wallpaper</strong> &rarr; <strong>Settings &rarr; Wallpaper &rarr; Web Browser</strong>, pastikan memakai <strong>WebView2</strong> (di versi Microsoft Store, WebView2 sudah otomatis aktif sebagai default).</li>
-            <li>Simpan file <code>index.html</code> di satu folder tetap (mis. <code>Documents/Wallpaper/</code>) dan jangan dihapus atau di-import ulang.</li>
-            <li>Jika Lively tetap membersihkan cache saat restart, gunakan <strong>Backup (.json)</strong> / <strong>Muat (.json)</strong> di bawah, atau klik <strong>Unduh index.html</strong> untuk menanam semua catatan &amp; foto terbaru secara permanen ke dalam file.</li>
-          </ol>
-          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
-            <input type="file" id="importDataInput" accept="application/json,.json" class="hidden" aria-label="Pilih file backup JSON" />
-            <button type="button" class="btn-ghost" id="exportDataBtn">Backup (.json)</button>
-            <button type="button" class="btn-ghost" id="importDataBtn">Muat (.json)</button>
-            <span class="meta-inline" id="backupStatusMsg" style="align-self:center;"></span>
-          </div>
         </div>
       </div>
       <div class="guide-footer">
-        <span class="meta-inline">Semua fitur jalan lokal tanpa server</span>
-        <div style="display:flex;gap:6px;flex-shrink:0;">
-          <button type="button" class="btn-ghost" id="downloadLivelyPropsBtn">LivelyProperties.json</button>
-          <button type="button" class="btn-accent" id="downloadHtmlBtn">Unduh index.html</button>
-        </div>
+        <span class="meta-inline">Foto &amp; pengaturan saat ini ikut tersimpan saat unduh</span>
+        <button type="button" class="btn-accent" id="downloadHtmlBtn">Unduh index.html</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Unggah Foto Bingkai Dinding -->
+  <!-- Modal Unggah Foto Bingkai Dinding (Jernih Asli, Tidak Dipikselkan) -->
   <div class="modal-backdrop" id="photoModal" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
     <div class="modal-card">
       <div class="modal-head">
-        <h2 class="modal-title" id="photoModalTitle">Foto Bingkai Dinding</h2>
-        <button type="button" class="btn-ghost" id="closePhotoModalBtn" aria-label="Tutup modal bingkai foto">Tutup</button>
+        <h2 class="modal-title" id="photoModalTitle">Bingkai Foto Dinding</h2>
+        <button type="button" class="btn-ghost" id="closePhotoModalBtn" aria-label="Tutup modal foto">Tutup</button>
       </div>
-      <div class="photo-modal-body">
-        <div class="photo-preview-frame">
-          <canvas id="photoPreviewCanvas" width="480" height="360" aria-label="Pratinjau foto bingkai dinding"></canvas>
-        </div>
-        <div class="photo-upload-col">
-          <input type="file" id="photoFileInput" accept="image/*" class="hidden" aria-label="Pilih file foto untuk bingkai dinding" />
-          <button type="button" class="photo-dropzone" id="photoDropzone">
-            <div class="photo-dropzone-title">Pilih atau Tarik Foto ke Sini</div>
-            <div class="photo-dropzone-sub">JPG, PNG, WebP · Tampil tajam sesuai foto asli (rasio 4:3)</div>
-          </button>
-          <div class="photo-style-row">
-            <span>Pencahayaan</span>
-            <div class="segmented-group" role="group" aria-label="Pencahayaan foto bingkai">
-              <button type="button" class="seg-btn" data-photo-style="natural" aria-pressed="true">Asli Tajam</button>
-              <button type="button" class="seg-btn" data-photo-style="warm" aria-pressed="false">Hangat Ruang</button>
-            </div>
-          </div>
-          <div class="meta-inline" id="photoStatusMsg">Klik bingkai di dinding atau tombol Foto untuk mengganti.</div>
+      <div class="photo-preview-box" id="photoPreviewBox">
+        <img id="photoModalPreviewImg" alt="Preview foto bingkai dinding" />
+        <div class="photo-preview-empty">
+          Belum ada foto diunggah.<br />
+          Pilih atau seret foto ke sini — tampil jernih sesuai aslinya di bingkai dinding ruangan.
         </div>
       </div>
-      <div class="photo-modal-note">
-        Foto tersimpan otomatis di browser (Lively Wallpaper / Plash). Jika kamu mengunduh <strong>index.html</strong> lewat menu <strong>? Pasang</strong>, foto ini ikut tertanam otomatis di dalam file wallpaper!
+      <input type="file" id="wallPhotoFileInput" accept="image/*" class="hidden" aria-label="Pilih file foto dari perangkat" />
+      <div class="photo-actions-row">
+        <button type="button" class="btn-accent" id="choosePhotoBtn">Pilih Foto dari Perangkat</button>
+        <button type="button" class="btn-ghost" id="resetPhotoBtn">Pakai Ilustrasi Bawaan</button>
       </div>
-      <div class="photo-modal-footer">
-        <button type="button" class="btn-ghost" id="resetPhotoBtn">Reset Default</button>
-        <div style="display:flex;gap:8px;">
-          <button type="button" class="btn-accent" id="savePhotoBtn">Simpan ke Bingkai</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Editor Bingkai Note Dinding -->
-  <div class="modal-backdrop" id="noteBoardModal" role="dialog" aria-modal="true" aria-labelledby="noteBoardModalTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2 class="modal-title" id="noteBoardModalTitle">Bingkai Note Dinding</h2>
-        <button type="button" class="btn-ghost" id="closeNoteBoardModalBtn" aria-label="Tutup bingkai note">Tutup</button>
-      </div>
-      <div class="note-board-grid" id="noteBoardEditorList"></div>
-      <div class="photo-modal-footer">
-        <span class="meta-inline" id="noteBoardCountMsg">Catatan tampil otomatis di bingkai dinding ruangan pixel.</span>
-        <button type="button" class="btn-accent" id="addWallNoteBtn">+ Tambah Note</button>
-      </div>
+      <div class="form-error-msg" id="photoErrorMsg" role="alert"></div>
+      <p class="meta-inline" style="margin-top:6px;line-height:1.45;">
+        Tips Lively Wallpaper: unggah foto saat preview sebelum memasang ke desktop (atau unduh <code>index.html</code> setelah unggah agar foto tertanam permanen).
+      </p>
     </div>
   </div>
 
@@ -1748,53 +1549,6 @@
          1. SAFE STORAGE & DEFAULT STATE
          ===================================================================== */
       var STORAGE_KEY = "ruang_fokus_pixel_wallpaper_v1";
-      var IDB_NAME = "ruang_fokus_wallpaper_db";
-      var IDB_STORE = "kv";
-      var EMBEDDED_INITIAL_STATE = null; // __EMBEDDED_STATE_END__
-      var EMBEDDED_FRAME_PHOTO = "";
-
-      function openWallpaperDb(cb) {
-        try {
-          if (!window.indexedDB) { cb(null); return; }
-          var req = window.indexedDB.open(IDB_NAME, 1);
-          req.onupgradeneeded = function () {
-            try {
-              var db = req.result;
-              if (!db.objectStoreNames.contains(IDB_STORE)) {
-                db.createObjectStore(IDB_STORE);
-              }
-            } catch (e) {}
-          };
-          req.onsuccess = function () { cb(req.result); };
-          req.onerror = function () { cb(null); };
-        } catch (err) {
-          cb(null);
-        }
-      }
-
-      function writeIndexedDbState(key, value) {
-        openWallpaperDb(function (db) {
-          if (!db) return;
-          try {
-            var tx = db.transaction(IDB_STORE, "readwrite");
-            tx.objectStore(IDB_STORE).put(value, key);
-          } catch (e) {}
-        });
-      }
-
-      function readIndexedDbState(key, cb) {
-        openWallpaperDb(function (db) {
-          if (!db) { cb(null); return; }
-          try {
-            var tx = db.transaction(IDB_STORE, "readonly");
-            var req = tx.objectStore(IDB_STORE).get(key);
-            req.onsuccess = function () { cb(req.result && typeof req.result === "object" ? req.result : null); };
-            req.onerror = function () { cb(null); };
-          } catch (e) {
-            cb(null);
-          }
-        });
-      }
 
       function safeReadStorage(key, fallback) {
         try {
@@ -1808,18 +1562,10 @@
       }
 
       function safeWriteStorage(key, value) {
-        var payload = Object.assign({}, value, { updatedAt: Date.now() });
-        writeIndexedDbState(key, payload);
         try {
-          window.localStorage.setItem(key, JSON.stringify(payload));
+          window.localStorage.setItem(key, JSON.stringify(value));
         } catch (err) {
-          // Quota fallback: keep text/notes/todos in localStorage while IndexedDB retains full photo
-          try {
-            var slim = Object.assign({}, payload, { framePhoto: null });
-            window.localStorage.setItem(key, JSON.stringify(slim));
-          } catch (e2) {
-            // Ignore restricted storage mode
-          }
+          // Ignore quota or private mode storage restrictions
         }
       }
 
@@ -1850,10 +1596,7 @@
         journal: [
           { id: "j1", text: "Mulai ruang belajar baru dengan tema navy & emas.", date: "Hari ini" }
         ],
-        notes: [
-          { id: "n_init_1", text: "Fokus 25 menit sebelum cek HP", color: "gold" },
-          { id: "n_init_2", text: "Minum air & istirahat mata", color: "sage" }
-        ],
+        notes: [],
         countdown: {
           title: "Target Rilis Proyek",
           date: getDefaultTargetDate()
@@ -1862,44 +1605,29 @@
         pomoDate: getTodayKey(),
         insightIndex: 0,
         weatherCache: null,
-        framePhoto: EMBEDDED_FRAME_PHOTO || null,
-        framePhotoStyle: "natural"
+        wallPhoto: null,
+        sceneExpanded: false
       };
 
-      var seed = EMBEDDED_INITIAL_STATE && typeof EMBEDDED_INITIAL_STATE === "object" ? EMBEDDED_INITIAL_STATE : {};
-      var stored = safeReadStorage(STORAGE_KEY, {});
-      function pickVal(primary, secondary, fallback) {
-        if (typeof primary !== "undefined" && primary !== null) return primary;
-        if (typeof secondary !== "undefined" && secondary !== null) return secondary;
-        return fallback;
-      }
-      var storedPhoto = typeof stored.framePhoto === "string" && stored.framePhoto.indexOf("data:image/") === 0 ? stored.framePhoto : null;
-      var seededPhoto = typeof seed.framePhoto === "string" && seed.framePhoto.indexOf("data:image/") === 0 ? seed.framePhoto : null;
-      var rawUserName = pickVal(stored.userName, seed.userName, DEFAULT_STATE.userName);
-      var rawCity = pickVal(stored.city, seed.city, DEFAULT_STATE.city);
-      var rawSky = pickVal(stored.skyMode, seed.skyMode, "auto");
-      var rawLamp = pickVal(stored.lampOn, seed.lampOn, true);
-      var rawTodos = Array.isArray(stored.todos) ? stored.todos : (Array.isArray(seed.todos) ? seed.todos : DEFAULT_STATE.todos.slice());
-      var rawJournal = Array.isArray(stored.journal) ? stored.journal : (Array.isArray(seed.journal) ? seed.journal : DEFAULT_STATE.journal.slice());
-      var rawNotes = Array.isArray(stored.notes) ? stored.notes : (Array.isArray(seed.notes) ? seed.notes : DEFAULT_STATE.notes.slice());
-      var rawCountdown = pickVal(stored.countdown, seed.countdown, DEFAULT_STATE.countdown);
-      var rawPhotoStyle = pickVal(stored.framePhotoStyle, seed.framePhotoStyle, "natural");
-
+      var embeddedSeed = (window.__INITIAL_WALLPAPER_STATE__ && typeof window.__INITIAL_WALLPAPER_STATE__ === "object")
+        ? window.__INITIAL_WALLPAPER_STATE__
+        : {};
+      var stored = safeReadStorage(STORAGE_KEY, embeddedSeed);
       var state = {
-        userName: typeof rawUserName === "string" && rawUserName.trim() ? rawUserName : DEFAULT_STATE.userName,
-        city: rawCity && typeof rawCity.lat === "number" ? rawCity : DEFAULT_STATE.city,
-        skyMode: ["auto", "siang", "senja", "malam", "hujan"].indexOf(rawSky) >= 0 ? rawSky : "auto",
-        lampOn: typeof rawLamp === "boolean" ? rawLamp : true,
-        todos: rawTodos,
-        journal: rawJournal,
-        notes: rawNotes,
-        countdown: rawCountdown && rawCountdown.date ? rawCountdown : DEFAULT_STATE.countdown,
-        pomoSessions: typeof stored.pomoSessions === "number" ? stored.pomoSessions : (typeof seed.pomoSessions === "number" ? seed.pomoSessions : 0),
+        userName: typeof stored.userName === "string" && stored.userName.trim() ? stored.userName : DEFAULT_STATE.userName,
+        city: stored.city && typeof stored.city.lat === "number" ? stored.city : DEFAULT_STATE.city,
+        skyMode: ["auto", "siang", "senja", "malam", "hujan"].indexOf(stored.skyMode) >= 0 ? stored.skyMode : "auto",
+        lampOn: typeof stored.lampOn === "boolean" ? stored.lampOn : true,
+        todos: Array.isArray(stored.todos) ? stored.todos : DEFAULT_STATE.todos.slice(),
+        journal: Array.isArray(stored.journal) ? stored.journal : DEFAULT_STATE.journal.slice(),
+        notes: Array.isArray(stored.notes) ? stored.notes : [],
+        countdown: stored.countdown && stored.countdown.date ? stored.countdown : DEFAULT_STATE.countdown,
+        pomoSessions: typeof stored.pomoSessions === "number" ? stored.pomoSessions : 0,
         pomoDate: typeof stored.pomoDate === "string" ? stored.pomoDate : getTodayKey(),
-        insightIndex: typeof stored.insightIndex === "number" ? stored.insightIndex : (typeof seed.insightIndex === "number" ? seed.insightIndex : 0),
-        weatherCache: stored.weatherCache || seed.weatherCache || null,
-        framePhoto: storedPhoto || seededPhoto || EMBEDDED_FRAME_PHOTO || null,
-        framePhotoStyle: rawPhotoStyle === "warm" ? "warm" : "natural"
+        insightIndex: typeof stored.insightIndex === "number" ? stored.insightIndex : 0,
+        weatherCache: stored.weatherCache || null,
+        wallPhoto: typeof stored.wallPhoto === "string" && stored.wallPhoto.indexOf("data:image/") === 0 ? stored.wallPhoto : null,
+        sceneExpanded: Boolean(stored.sceneExpanded)
       };
 
       if (state.pomoDate !== getTodayKey()) {
@@ -2263,17 +1991,8 @@
       /* =====================================================================
          4. RIGHT PANEL: WEATHER (OPEN-METEO), POMODORO, COUNTDOWN, JOURNAL
          ===================================================================== */
-      var liveWeather = {
-        kind: "cerah_berawan",
-        text: "Memuat cuaca...",
-        cloudCover: 35,
-        windSpeed: 8,
-        precipitation: 0,
-        isDay: 1,
-        utcOffsetSeconds: null,
-        sunriseMinutes: null,
-        sunsetMinutes: null
-      };
+      var liveWeatherCondition = "clear"; // "clear" | "cloudy" | "rain"
+      var liveWeatherData = null;
       var weatherCityLabel = document.getElementById("weatherCityLabel");
       var weatherTempEl = document.getElementById("weatherTemp");
       var weatherDescEl = document.getElementById("weatherDesc");
@@ -2281,29 +2000,17 @@
       var weatherUpdatedEl = document.getElementById("weatherUpdated");
       var weatherIconBox = document.getElementById("weatherIconBox");
 
-      function parseIsoMinutes(isoStr) {
-        if (typeof isoStr !== "string") return null;
-        var idx = isoStr.indexOf("T");
-        if (idx < 0) return null;
-        var parts = isoStr.slice(idx + 1).split(":");
-        if (parts.length < 2) return null;
-        var hh = Number(parts[0]);
-        var mm = Number(parts[1]);
-        if (isNaN(hh) || isNaN(mm)) return null;
-        return hh * 60 + mm;
-      }
-
       function describeWmoCode(code) {
-        if (code === 0) return { text: "Cerah", kind: "cerah", icon: "sun" };
-        if (code >= 1 && code <= 2) return { text: "Cerah Berawan", kind: "cerah_berawan", icon: "partly" };
-        if (code === 3) return { text: "Mendung", kind: "berawan", icon: "cloud" };
-        if (code === 45 || code === 48) return { text: "Berkabut", kind: "kabut", icon: "fog" };
-        if (code >= 51 && code <= 57) return { text: "Gerimis", kind: "gerimis", icon: "rain" };
-        if (code === 61 || code === 63 || code === 80 || code === 81) return { text: "Hujan", kind: "hujan", icon: "rain" };
-        if (code === 65 || code === 66 || code === 67 || code === 82) return { text: "Hujan Deras", kind: "hujan_deras", icon: "rain" };
-        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { text: "Salju", kind: "salju", icon: "snow" };
-        if (code >= 95) return { text: "Badai Petir", kind: "badai_petir", icon: "storm" };
-        return { text: "Berawan", kind: "berawan", icon: "cloud" };
+        if (code === 0) return { text: "Cerah", kind: "clear", cond: "clear", icon: "sun", defaultCloudCover: 0.08, rainIntensity: 0, snowIntensity: 0, fogDensity: 0, lightningLevel: 0 };
+        if (code === 1 || code === 2) return { text: code === 1 ? "Sebagian Cerah" : "Cerah Berawan", kind: "partly_cloudy", cond: "clear", icon: "partly", defaultCloudCover: code === 1 ? 0.3 : 0.55, rainIntensity: 0, snowIntensity: 0, fogDensity: 0, lightningLevel: 0 };
+        if (code === 3) return { text: "Berawan Tebal", kind: "overcast", cond: "cloudy", icon: "cloud", defaultCloudCover: 0.92, rainIntensity: 0, snowIntensity: 0, fogDensity: 0.12, lightningLevel: 0 };
+        if (code === 45 || code === 48) return { text: code === 48 ? "Kabut Tebal" : "Berkabut", kind: "fog", cond: "cloudy", icon: "fog", defaultCloudCover: 0.78, rainIntensity: 0, snowIntensity: 0, fogDensity: code === 48 ? 0.92 : 0.72, lightningLevel: 0 };
+        if (code >= 51 && code <= 57) return { text: "Gerimis", kind: "drizzle", cond: "rain", icon: "drizzle", defaultCloudCover: 0.85, rainIntensity: code >= 55 ? 0.42 : 0.28, snowIntensity: 0, fogDensity: 0.22, lightningLevel: 0 };
+        if (code === 65 || code === 67 || code === 82) return { text: "Hujan Deras", kind: "heavy_rain", cond: "rain", icon: "rain", defaultCloudCover: 0.98, rainIntensity: 0.92, snowIntensity: 0, fogDensity: 0.34, lightningLevel: 0.15 };
+        if ((code >= 61 && code <= 66) || code === 80 || code === 81) return { text: (code === 61 || code === 80) ? "Hujan Ringan" : "Hujan Sedang", kind: "rain", cond: "rain", icon: "rain", defaultCloudCover: 0.9, rainIntensity: (code === 61 || code === 80) ? 0.55 : 0.72, snowIntensity: 0, fogDensity: 0.22, lightningLevel: 0 };
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { text: (code === 75 || code === 86) ? "Salju Lebat" : "Bersalju", kind: "snow", cond: "cloudy", icon: "snow", defaultCloudCover: 0.85, rainIntensity: 0, snowIntensity: (code === 75 || code === 86) ? 0.9 : 0.58, fogDensity: 0.28, lightningLevel: 0 };
+        if (code >= 95) return { text: code >= 96 ? "Badai Petir Hebat" : "Badai Petir", kind: "thunderstorm", cond: "rain", icon: "storm", defaultCloudCover: 1, rainIntensity: 1, snowIntensity: 0, fogDensity: 0.38, lightningLevel: 1 };
+        return { text: "Berawan", kind: "overcast", cond: "cloudy", icon: "cloud", defaultCloudCover: 0.7, rainIntensity: 0, snowIntensity: 0, fogDensity: 0.08, lightningLevel: 0 };
       }
 
       function renderWeatherIconSvg(iconKind, isDay) {
@@ -2314,19 +2021,19 @@
           return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="4" y="4" width="4" height="4" fill="#F2C94C"/><rect x="5" y="1" width="2" height="2" fill="#F2C94C"/><rect x="5" y="9" width="2" height="2" fill="#F2C94C"/><rect x="1" y="5" width="2" height="2" fill="#F2C94C"/><rect x="9" y="5" width="2" height="2" fill="#F2C94C"/><rect x="2" y="2" width="1" height="1" fill="#F2C94C"/><rect x="9" y="2" width="1" height="1" fill="#F2C94C"/><rect x="2" y="9" width="1" height="1" fill="#F2C94C"/><rect x="9" y="9" width="1" height="1" fill="#F2C94C"/></svg>';
         }
         if (iconKind === "storm") {
-          return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="3" y="2" width="5" height="2" fill="#8B97BC"/><rect x="2" y="4" width="8" height="3" fill="#A5B1D4"/><rect x="6" y="7" width="2" height="2" fill="#F2C94C"/><rect x="5" y="9" width="2" height="2" fill="#F2C94C"/><rect x="3" y="8" width="1" height="2" fill="#5FD3C6"/><rect x="9" y="8" width="1" height="2" fill="#5FD3C6"/></svg>';
+          return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="3" y="1" width="5" height="2" fill="#7D8BB3"/><rect x="2" y="3" width="8" height="3" fill="#9AA6CC"/><rect x="5" y="6" width="2" height="2" fill="#F2C94C"/><rect x="4" y="8" width="2" height="1" fill="#F2C94C"/><rect x="5" y="9" width="1" height="2" fill="#FFF1A8"/><rect x="2" y="7" width="1" height="2" fill="#5FD3C6"/><rect x="8" y="7" width="1" height="2" fill="#5FD3C6"/></svg>';
         }
-        if (iconKind === "rain") {
+        if (iconKind === "rain" || iconKind === "drizzle") {
           return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="3" y="2" width="5" height="2" fill="#9AA6CC"/><rect x="2" y="4" width="8" height="3" fill="#B5C0E0"/><rect x="3" y="8" width="1" height="2" fill="#5FD3C6"/><rect x="6" y="8" width="1" height="3" fill="#5FD3C6"/><rect x="8" y="8" width="1" height="2" fill="#5FD3C6"/></svg>';
         }
         if (iconKind === "snow") {
-          return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="3" y="2" width="5" height="2" fill="#B5C0E0"/><rect x="2" y="4" width="8" height="3" fill="#DCE3F7"/><rect x="3" y="8" width="1" height="1" fill="#FFFFFF"/><rect x="6" y="9" width="1" height="1" fill="#FFFFFF"/><rect x="8" y="8" width="1" height="1" fill="#FFFFFF"/></svg>';
+          return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="3" y="2" width="5" height="2" fill="#9AA6CC"/><rect x="2" y="4" width="8" height="3" fill="#DCE3F7"/><rect x="3" y="8" width="1" height="1" fill="#FFFFFF"/><rect x="6" y="9" width="1" height="1" fill="#FFFFFF"/><rect x="8" y="8" width="1" height="1" fill="#FFFFFF"/><rect x="5" y="10" width="1" height="1" fill="#B8D8FA"/></svg>';
         }
         if (iconKind === "fog") {
-          return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="2" y="3" width="8" height="1" fill="#B5C0E0"/><rect x="1" y="5" width="9" height="1" fill="#DCE3F7"/><rect x="3" y="7" width="7" height="1" fill="#9AA6CC"/><rect x="2" y="9" width="6" height="1" fill="#8B97BC"/></svg>';
+          return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="2" y="3" width="8" height="2" fill="#B5C0E0"/><rect x="1" y="6" width="9" height="1" fill="#9AA6CC"/><rect x="2" y="8" width="8" height="1" fill="#DCE3F7"/><rect x="3" y="10" width="6" height="1" fill="#8B98BD"/></svg>';
         }
         if (iconKind === "partly") {
-          return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="6" y="2" width="3" height="3" fill="#F2C94C"/><rect x="3" y="4" width="4" height="2" fill="#B5C0E0"/><rect x="2" y="6" width="8" height="3" fill="#DCE3F7"/></svg>';
+          return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="6" y="2" width="3" height="3" fill="' + (isDay ? '#F2C94C' : '#D9C884') + '"/><rect x="3" y="4" width="4" height="2" fill="#B5C0E0"/><rect x="2" y="6" width="8" height="3" fill="#DCE3F7"/></svg>';
         }
         return '<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="4" y="3" width="4" height="2" fill="#9AA6CC"/><rect x="2" y="5" width="8" height="3" fill="#C4CEE8"/></svg>';
       }
@@ -2334,6 +2041,7 @@
       function applyWeatherData(data, offlineNote) {
         weatherCityLabel.textContent = "Cuaca · " + state.city.name;
         if (!data) {
+          liveWeatherData = null;
           weatherTempEl.textContent = "--°C";
           weatherDescEl.textContent = offlineNote || "Mode offline";
           weatherHumidityEl.textContent = "Lembap --% · Angin -- km/j";
@@ -2341,26 +2049,14 @@
           weatherIconBox.innerHTML = renderWeatherIconSvg("cloud", true);
           return;
         }
+        liveWeatherData = data;
         var info = describeWmoCode(data.weather_code);
-        var cloudsPct = typeof data.cloud_cover === "number" ? Math.round(data.cloud_cover) : 40;
-        var windKmh = typeof data.wind_speed_10m === "number" ? Math.round(data.wind_speed_10m) : 8;
-
-        liveWeather = {
-          kind: info.kind,
-          text: info.text,
-          cloudCover: cloudsPct,
-          windSpeed: windKmh,
-          precipitation: typeof data.precipitation === "number" ? data.precipitation : 0,
-          isDay: data.is_day !== 0 ? 1 : 0,
-          utcOffsetSeconds: typeof data.utc_offset_seconds === "number" ? data.utc_offset_seconds : null,
-          sunriseMinutes: typeof data.sunriseMinutes === "number" ? data.sunriseMinutes : null,
-          sunsetMinutes: typeof data.sunsetMinutes === "number" ? data.sunsetMinutes : null
-        };
-
+        liveWeatherCondition = info.cond;
         weatherTempEl.textContent = Math.round(data.temperature_2m) + "°C";
         weatherDescEl.textContent = info.text;
+        var cloudStr = typeof data.cloud_cover === "number" ? (" · Awan " + Math.round(data.cloud_cover) + "%") : "";
         weatherHumidityEl.textContent =
-          "Lembap " + Math.round(data.relative_humidity_2m) + "% · Angin " + windKmh + " km/j · Awan " + cloudsPct + "%";
+          "Lembap " + Math.round(data.relative_humidity_2m) + "% · Angin " + Math.round(data.wind_speed_10m) + " km/j" + cloudStr;
         weatherUpdatedEl.textContent = offlineNote || data.updatedAt || "Open-Meteo";
         weatherIconBox.innerHTML = renderWeatherIconSvg(info.icon, data.is_day !== 0);
       }
@@ -2373,26 +2069,25 @@
             encodeURIComponent(state.city.lat) +
             "&longitude=" +
             encodeURIComponent(state.city.lon) +
-            "&current=temperature_2m,relative_humidity_2m,weather_code,cloud_cover,precipitation,wind_speed_10m,is_day&daily=sunrise,sunset&forecast_days=1&timezone=auto";
+            "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,cloud_cover,precipitation,is_day" +
+            "&daily=sunrise,sunset&forecast_days=1&timezone=auto";
           var res = await fetch(url);
           if (!res.ok) throw new Error("HTTP " + res.status);
           var json = await res.json();
           if (!json || !json.current) throw new Error("Data cuaca kosong");
           var now = new Date();
           var stamp = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-          var srStr = json.daily && Array.isArray(json.daily.sunrise) ? json.daily.sunrise[0] : null;
-          var ssStr = json.daily && Array.isArray(json.daily.sunset) ? json.daily.sunset[0] : null;
           var payload = {
             temperature_2m: json.current.temperature_2m,
             relative_humidity_2m: json.current.relative_humidity_2m,
             weather_code: json.current.weather_code,
-            cloud_cover: typeof json.current.cloud_cover === "number" ? json.current.cloud_cover : 40,
-            precipitation: typeof json.current.precipitation === "number" ? json.current.precipitation : 0,
             wind_speed_10m: json.current.wind_speed_10m,
+            cloud_cover: typeof json.current.cloud_cover === "number" ? json.current.cloud_cover : undefined,
+            precipitation: typeof json.current.precipitation === "number" ? json.current.precipitation : 0,
             is_day: json.current.is_day,
-            utc_offset_seconds: typeof json.utc_offset_seconds === "number" ? json.utc_offset_seconds : null,
-            sunriseMinutes: parseIsoMinutes(srStr),
-            sunsetMinutes: parseIsoMinutes(ssStr),
+            utc_offset_seconds: typeof json.utc_offset_seconds === "number" ? json.utc_offset_seconds : undefined,
+            sunrise: json.daily && Array.isArray(json.daily.sunrise) ? json.daily.sunrise[0] : null,
+            sunset: json.daily && Array.isArray(json.daily.sunset) ? json.daily.sunset[0] : null,
             updatedAt: "Live " + stamp
           };
           state.weatherCache = payload;
@@ -2497,123 +2192,46 @@
         }
       });
 
-      /* Pomodoro Timer + Audible Laptop Alarm (Unlocked Web Audio + WAV Fallback + Voice) */
+      /* Pomodoro Timer + Gentle Web Audio Chime */
       var POMO_DURATIONS = { focus: 25 * 60, short: 5 * 60, long: 15 * 60 };
       var pomoMode = "focus";
       var pomoRemaining = POMO_DURATIONS.focus;
       var pomoRunning = false;
       var pomoInterval = null;
-      var pomoEndTime = 0;
-      var pomoAudioCtx = null;
 
       var pomoClockEl = document.getElementById("pomoClock");
       var pomoStateTextEl = document.getElementById("pomoStateText");
       var pomoProgressFillEl = document.getElementById("pomoProgressFill");
       var pomoStartBtn = document.getElementById("pomoStartBtn");
       var pomoResetBtn = document.getElementById("pomoResetBtn");
-      var pomoSoundTestBtn = document.getElementById("pomoSoundTestBtn");
       var pomoSessionCountEl = document.getElementById("pomoSessionCount");
       var pomoModeButtons = document.querySelectorAll("[data-pomo-mode]");
 
-      function unlockPomoAudio() {
+      function playGentleChime() {
         try {
           var AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return null;
-          if (!pomoAudioCtx || pomoAudioCtx.state === "closed") {
-            pomoAudioCtx = new AudioCtx();
-          }
-          if (pomoAudioCtx.state === "suspended" && typeof pomoAudioCtx.resume === "function") {
-            pomoAudioCtx.resume().catch(function () {});
-          }
-          return pomoAudioCtx;
+          if (!AudioCtx) return;
+          var ctx = new AudioCtx();
+          var notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach(function (freq, idx) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.value = freq;
+            var start = ctx.currentTime + idx * 0.14;
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(0.11, start + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.65);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.7);
+          });
+          setTimeout(function () {
+            try { ctx.close(); } catch (e) {}
+          }, 1500);
         } catch (err) {
-          return null;
-        }
-      }
-
-      function playAlarmWavFallback(repeats) {
-        try {
-          var sampleRate = 22050;
-          var count = repeats || 1;
-          var durationSec = count === 1 ? 0.9 : 2.5;
-          var numSamples = Math.floor(sampleRate * durationSec);
-          var buffer = new ArrayBuffer(44 + numSamples * 2);
-          var view = new DataView(buffer);
-          function writeStr(off, str) {
-            for (var i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
-          }
-          writeStr(0, "RIFF");
-          view.setUint32(4, 36 + numSamples * 2, true);
-          writeStr(8, "WAVE");
-          writeStr(12, "fmt ");
-          view.setUint32(16, 16, true);
-          view.setUint16(20, 1, true);
-          view.setUint16(22, 1, true);
-          view.setUint32(24, sampleRate, true);
-          view.setUint32(28, sampleRate * 2, true);
-          view.setUint16(32, 2, true);
-          view.setUint16(34, 16, true);
-          writeStr(36, "data");
-          view.setUint32(40, numSamples * 2, true);
-          var chord = [587.33, 880, 1174.66];
-          for (var s = 0; s < numSamples; s++) {
-            var t = s / sampleRate;
-            var cycleT = t % 0.85;
-            var env = Math.exp(-cycleT * 4.5);
-            var val = 0;
-            for (var c = 0; c < chord.length; c++) {
-              val += Math.sin(2 * Math.PI * chord[c] * t) * (c === 0 ? 0.45 : 0.25);
-            }
-            var sample = Math.max(-1, Math.min(1, val * env * 0.55));
-            view.setInt16(44 + s * 2, sample * 0x7fff, true);
-          }
-          var blob = new Blob([buffer], { type: "audio/wav" });
-          var url = URL.createObjectURL(blob);
-          var audio = new Audio(url);
-          audio.volume = 0.85;
-          audio.onended = function () { URL.revokeObjectURL(url); };
-          audio.onerror = function () { URL.revokeObjectURL(url); };
-          audio.play().catch(function () { URL.revokeObjectURL(url); });
-        } catch (err) {
-          // Ignore fallback failure
-        }
-      }
-
-      function playGentleChime(isTest) {
-        var repeats = isTest ? 1 : 3;
-        try {
-          var ctx = unlockPomoAudio();
-          if (!ctx) {
-            playAlarmWavFallback(repeats);
-            return;
-          }
-          var notes = [587.33, 739.99, 880.0, 1174.66];
-          var baseNow = ctx.currentTime + 0.02;
-          for (var r = 0; r < repeats; r++) {
-            var ringStart = baseNow + r * 0.92;
-            notes.forEach(function (freq, idx) {
-              var start = ringStart + idx * 0.13;
-              var osc = ctx.createOscillator();
-              var overtone = ctx.createOscillator();
-              var gain = ctx.createGain();
-              osc.type = "triangle";
-              osc.frequency.setValueAtTime(freq, start);
-              overtone.type = "sine";
-              overtone.frequency.setValueAtTime(freq * 2, start);
-              gain.gain.setValueAtTime(0.0008, start);
-              gain.gain.exponentialRampToValueAtTime(0.28, start + 0.025);
-              gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.72);
-              osc.connect(gain);
-              overtone.connect(gain);
-              gain.connect(ctx.destination);
-              osc.start(start);
-              overtone.start(start);
-              osc.stop(start + 0.76);
-              overtone.stop(start + 0.76);
-            });
-          }
-        } catch (err) {
-          playAlarmWavFallback(repeats);
+          // Audio playback blocked or unavailable
         }
       }
 
@@ -2644,53 +2262,10 @@
 
       function stopPomodoroLoop() {
         pomoRunning = false;
-        pomoEndTime = 0;
         if (pomoInterval) {
           clearInterval(pomoInterval);
           pomoInterval = null;
         }
-      }
-
-      function handlePomodoroFinished() {
-        stopPomodoroLoop();
-        playGentleChime(false);
-        var doneMsg;
-        if (pomoMode === "focus") {
-          state.pomoSessions += 1;
-          state.pomoDate = getTodayKey();
-          persistState();
-          doneMsg = "Waktu fokus selesai! Keren, saatnya rehat sebentar ya.";
-        } else {
-          doneMsg = "Waktu rehat selesai! Siap lanjut fokus lagi?";
-        }
-        showMascotMessage(doneMsg, "Oren · Alarm", 6500);
-        pomoRemaining = POMO_DURATIONS[pomoMode];
-        renderPomodoro();
-      }
-
-      function startPomodoroLoop() {
-        if (pomoRunning) return;
-        unlockPomoAudio();
-        pomoRunning = true;
-        pomoEndTime = Date.now() + pomoRemaining * 1000;
-        renderPomodoro();
-        pomoInterval = setInterval(function () {
-          var leftSec = Math.max(0, Math.ceil((pomoEndTime - Date.now()) / 1000));
-          if (leftSec !== pomoRemaining) {
-            pomoRemaining = leftSec;
-            renderPomodoro();
-          }
-          if (leftSec <= 0) {
-            handlePomodoroFinished();
-          }
-        }, 500);
-      }
-
-      function startPomodoroMode(mode) {
-        stopPomodoroLoop();
-        pomoMode = POMO_DURATIONS[mode] ? mode : "focus";
-        pomoRemaining = POMO_DURATIONS[pomoMode];
-        startPomodoroLoop();
       }
 
       pomoModeButtons.forEach(function (btn) {
@@ -2708,7 +2283,28 @@
           renderPomodoro();
           return;
         }
-        startPomodoroLoop();
+        pomoRunning = true;
+        renderPomodoro();
+        pomoInterval = setInterval(function () {
+          if (pomoRemaining > 0) {
+            pomoRemaining -= 1;
+            renderPomodoro();
+          }
+          if (pomoRemaining <= 0) {
+            stopPomodoroLoop();
+            playGentleChime();
+            if (pomoMode === "focus") {
+              state.pomoSessions += 1;
+              state.pomoDate = getTodayKey();
+              persistState();
+              showMascotMessage("Sesi fokus selesai! Keren, waktunya rehat sebentar ya.");
+            } else {
+              showMascotMessage("Waktu rehat selesai! Siap lanjut fokus lagi?");
+            }
+            pomoRemaining = POMO_DURATIONS[pomoMode];
+            renderPomodoro();
+          }
+        }, 1000);
       });
 
       pomoResetBtn.addEventListener("click", function () {
@@ -2716,13 +2312,6 @@
         pomoRemaining = POMO_DURATIONS[pomoMode];
         renderPomodoro();
       });
-
-      if (pomoSoundTestBtn) {
-        pomoSoundTestBtn.addEventListener("click", function () {
-          playGentleChime(true);
-          showMascotMessage("Ting! Bunyi alarm Pomodoro aktif di speaker laptopmu.", "Oren · Alarm", 3200);
-        });
-      }
 
       /* Countdown Jadwal Target */
       var countdownTitleEl = document.getElementById("countdownTitle");
@@ -2853,105 +2442,28 @@
       });
 
       /* =====================================================================
-         5. BINGKAI NOTE DINDING (DI DALAM ANIMASI PIXEL) + AREA SHORTCUT DESKTOP
+         5. FLOATING STICKY NOTES (DRAG & DROP WITH POINTER EVENTS)
          ===================================================================== */
       var notesLayer = document.getElementById("notesLayer");
-      var wallNoteBoardEl = document.getElementById("wallNoteBoard");
-      var noteBoardModal = document.getElementById("noteBoardModal");
-      var noteBoardEditorList = document.getElementById("noteBoardEditorList");
-      var noteBoardCountMsg = document.getElementById("noteBoardCountMsg");
       var NOTE_COLORS = ["gold", "sage", "sky", "rose"];
-      var NOTE_BOARD_INNER_RECT = { x: 214, y: 58, w: 54, h: 36 };
-      var lastNoteBoardGeomKey = "";
-
-      function openNoteBoardModal(focusNoteId) {
-        renderNoteBoardEditor(focusNoteId);
-        noteBoardModal.classList.add("open");
-      }
-
-      function addWallNoteAndFocus() {
-        var newNote = {
-          id: "n_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-          text: "",
-          color: NOTE_COLORS[state.notes.length % NOTE_COLORS.length]
-        };
-        state.notes.push(newNote);
-        persistState();
-        renderStickyNotes();
-        openNoteBoardModal(newNote.id);
-      }
+      var topNoteZ = 31;
 
       function renderStickyNotes() {
-        // Keep floating layer clear — all notes now live cleanly inside the Pixel Wall Note Frame
         notesLayer.innerHTML = "";
-        wallNoteBoardEl.innerHTML = "";
-        appShellEl.setAttribute("data-wall-notes", String(state.notes.length));
+        state.notes.forEach(function (note) {
+          var el = document.createElement("div");
+          el.className = "sticky-note";
+          el.setAttribute("data-color", note.color || "gold");
+          el.style.left = Math.max(10, Math.min(window.innerWidth - 220, note.x)) + "px";
+          el.style.top = Math.max(10, Math.min(window.innerHeight - 210, note.y)) + "px";
+          el.style.zIndex = String(note.z || 31);
 
-        if (!state.notes.length) {
-          var empty = document.createElement("button");
-          empty.type = "button";
-          empty.className = "wall-note-empty";
-          empty.textContent = "+ Catatan";
-          empty.setAttribute("aria-label", "Tambah catatan ke bingkai dinding");
-          empty.addEventListener("click", function (ev) {
-            ev.stopPropagation();
-            addWallNoteAndFocus();
-          });
-          wallNoteBoardEl.appendChild(empty);
-        } else {
-          var visibleNotes = state.notes.slice(0, 4);
-          visibleNotes.forEach(function (note, idx) {
-            var card = document.createElement("button");
-            card.type = "button";
-            card.className = "wall-mini-note";
-            card.setAttribute("data-color", note.color || "gold");
-            card.setAttribute("aria-label", "Edit catatan dinding: " + (note.text || "Kosong"));
-            var textSpan = document.createElement("span");
-            textSpan.className = "wall-mini-note-text";
-            textSpan.textContent = (note.text && note.text.trim()) ? note.text.trim() : "Catatan baru...";
-            card.appendChild(textSpan);
-            if (idx === 3 && state.notes.length > 4) {
-              var badge = document.createElement("span");
-              badge.className = "wall-mini-more";
-              badge.textContent = "+" + (state.notes.length - 3);
-              card.appendChild(badge);
-            }
-            card.addEventListener("click", function (ev) {
-              ev.stopPropagation();
-              openNoteBoardModal(note.id);
-            });
-            wallNoteBoardEl.appendChild(card);
-          });
-        }
-        syncWallNoteBoardOverlay();
-      }
+          var header = document.createElement("div");
+          header.className = "sticky-header";
 
-      function renderNoteBoardEditor(focusNoteId) {
-        noteBoardEditorList.innerHTML = "";
-        noteBoardCountMsg.textContent = state.notes.length + " catatan tertempel di bingkai dinding pixel.";
-
-        if (!state.notes.length) {
-          var emptyMsg = document.createElement("div");
-          emptyMsg.className = "meta-inline";
-          emptyMsg.style.gridColumn = "1 / -1";
-          emptyMsg.style.padding = "18px 8px";
-          emptyMsg.style.textAlign = "center";
-          emptyMsg.textContent = "Belum ada catatan di bingkai dinding. Klik + Tambah Note untuk menempel catatan baru.";
-          noteBoardEditorList.appendChild(emptyMsg);
-          return;
-        }
-
-        state.notes.forEach(function (note, idx) {
-          var card = document.createElement("div");
-          card.className = "board-note-card";
-          card.setAttribute("data-color", note.color || "gold");
-
-          var head = document.createElement("div");
-          head.className = "board-note-head";
-
-          var lbl = document.createElement("span");
-          lbl.className = "sticky-drag-label";
-          lbl.textContent = "Note #" + (idx + 1);
+          var dragLbl = document.createElement("span");
+          dragLbl.className = "sticky-drag-label";
+          dragLbl.textContent = "Catatan";
 
           var tools = document.createElement("div");
           tools.className = "sticky-tools";
@@ -2962,67 +2474,111 @@
             sw.className = "sticky-color-btn";
             sw.setAttribute("data-swatch", clr);
             sw.setAttribute("aria-label", "Warna catatan " + clr);
-            sw.addEventListener("click", function () {
+            sw.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+            sw.addEventListener("click", function (ev) {
+              ev.stopPropagation();
               note.color = clr;
-              card.setAttribute("data-color", clr);
+              el.setAttribute("data-color", clr);
               persistState();
-              renderStickyNotes();
             });
             tools.appendChild(sw);
           });
 
-          var delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "sticky-close-btn";
-          delBtn.textContent = "×";
-          delBtn.setAttribute("aria-label", "Hapus catatan dinding");
-          delBtn.addEventListener("click", function () {
+          var closeBtn = document.createElement("button");
+          closeBtn.type = "button";
+          closeBtn.className = "sticky-close-btn";
+          closeBtn.textContent = "×";
+          closeBtn.setAttribute("aria-label", "Hapus catatan tempel");
+          closeBtn.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+          closeBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
             state.notes = state.notes.filter(function (n) { return n.id !== note.id; });
             persistState();
             renderStickyNotes();
-            renderNoteBoardEditor();
           });
-          tools.appendChild(delBtn);
+          tools.appendChild(closeBtn);
 
-          head.appendChild(lbl);
-          head.appendChild(tools);
+          header.appendChild(dragLbl);
+          header.appendChild(tools);
 
           var ta = document.createElement("textarea");
-          ta.className = "board-note-ta";
+          ta.className = "sticky-textarea";
           ta.placeholder = "Tulis catatan cepat...";
           ta.value = note.text || "";
-          ta.setAttribute("aria-label", "Isi catatan dinding #" + (idx + 1));
+          ta.setAttribute("aria-label", "Isi catatan tempel");
           ta.addEventListener("input", function () {
             note.text = ta.value;
             persistState();
-            renderStickyNotes();
           });
 
-          card.appendChild(head);
-          card.appendChild(ta);
-          noteBoardEditorList.appendChild(card);
+          var dragging = false;
+          var startX = 0;
+          var startY = 0;
+          var origX = 0;
+          var origY = 0;
 
-          if (focusNoteId && note.id === focusNoteId) {
-            setTimeout(function () { ta.focus(); }, 30);
+          el.addEventListener("pointerdown", function () {
+            topNoteZ += 1;
+            note.z = topNoteZ;
+            el.style.zIndex = String(topNoteZ);
+          });
+
+          header.addEventListener("pointerdown", function (ev) {
+            dragging = true;
+            startX = ev.clientX;
+            startY = ev.clientY;
+            origX = note.x;
+            origY = note.y;
+            if (header.setPointerCapture) {
+              try { header.setPointerCapture(ev.pointerId); } catch (e) {}
+            }
+          });
+
+          header.addEventListener("pointermove", function (ev) {
+            if (!dragging) return;
+            var nx = origX + (ev.clientX - startX);
+            var ny = origY + (ev.clientY - startY);
+            var maxX = Math.max(12, window.innerWidth - 220);
+            var maxY = Math.max(12, window.innerHeight - 205);
+            note.x = Math.max(10, Math.min(maxX, nx));
+            note.y = Math.max(10, Math.min(maxY, ny));
+            el.style.left = note.x + "px";
+            el.style.top = note.y + "px";
+          });
+
+          function endDrag(ev) {
+            if (!dragging) return;
+            dragging = false;
+            if (header.releasePointerCapture) {
+              try { header.releasePointerCapture(ev.pointerId); } catch (e) {}
+            }
+            persistState();
           }
+
+          header.addEventListener("pointerup", endDrag);
+          header.addEventListener("pointercancel", endDrag);
+
+          el.appendChild(header);
+          el.appendChild(ta);
+          notesLayer.appendChild(el);
         });
       }
 
-      wallNoteBoardEl.addEventListener("mouseenter", function () { hoveringNoteBoard = true; });
-      wallNoteBoardEl.addEventListener("mouseleave", function () { hoveringNoteBoard = false; });
-      wallNoteBoardEl.addEventListener("click", function () { openNoteBoardModal(); });
-
       document.getElementById("addNoteBtn").addEventListener("click", function () {
-        addWallNoteAndFocus();
-      });
-      document.getElementById("addWallNoteBtn").addEventListener("click", function () {
-        addWallNoteAndFocus();
-      });
-      document.getElementById("closeNoteBoardModalBtn").addEventListener("click", function () {
-        noteBoardModal.classList.remove("open");
-      });
-      noteBoardModal.addEventListener("click", function (e) {
-        if (e.target === noteBoardModal) noteBoardModal.classList.remove("open");
+        topNoteZ += 1;
+        var offset = (state.notes.length % 5) * 26;
+        var startX = Math.round(window.innerWidth * 0.54) + offset;
+        var startY = 82 + offset;
+        state.notes.push({
+          id: "n_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          text: "",
+          color: NOTE_COLORS[state.notes.length % NOTE_COLORS.length],
+          x: Math.min(window.innerWidth - 230, startX),
+          y: Math.min(window.innerHeight - 220, startY),
+          z: topNoteZ
+        });
+        persistState();
+        renderStickyNotes();
       });
 
       /* =====================================================================
@@ -3039,74 +2595,37 @@
         if (e.target === guideModal) guideModal.classList.remove("open");
       });
 
-      function safeSerializeForScript(obj) {
-        return JSON.stringify(obj).replace(/<\//g, "<\\/");
+      function embedStateInStandaloneHtml(htmlText) {
+        var safeJson = JSON.stringify(state).replace(/<\//g, "<\\/");
+        var closeScript = "</scr" + "ipt>";
+        var seedTag = "<script>window.__INITIAL_WALLPAPER_STATE__=" + safeJson + ";" + closeScript;
+        if (htmlText.indexOf("</head>") >= 0) {
+          return htmlText.replace("</head>", "  " + seedTag + "\n</head>");
+        }
+        return htmlText;
       }
 
-      function injectEmbeddedSnapshot(htmlString) {
-        var snapshot = {
-          userName: state.userName,
-          city: state.city,
-          skyMode: state.skyMode,
-          lampOn: state.lampOn,
-          todos: state.todos,
-          journal: state.journal,
-          notes: state.notes,
-          countdown: state.countdown,
-          insightIndex: state.insightIndex,
-          weatherCache: state.weatherCache,
-          framePhotoStyle: state.framePhotoStyle
-        };
-        var patched = htmlString.replace(
-          /var EMBEDDED_INITIAL_STATE = [\s\S]*?;\s*\/\/\s*__EMBEDDED_STATE_END__/,
-          "var EMBEDDED_INITIAL_STATE = " + safeSerializeForScript(snapshot) + "; // __EMBEDDED_STATE_END__"
-        );
-        patched = patched.replace(
-          /var EMBEDDED_FRAME_PHOTO = "[^"]*";/,
-          "var EMBEDDED_FRAME_PHOTO = " + safeSerializeForScript(state.framePhoto || "") + ";"
-        );
-        return patched;
-      }
-
-      function buildCleanOfflineHtml() {
-        var clone = document.documentElement.cloneNode(true);
-        clone.querySelectorAll(".modal-backdrop.open").forEach(function (el) {
-          el.classList.remove("open");
-        });
-        ["calendarGrid", "todoList", "journalList", "wallNoteBoard", "notesLayer", "cityPresetGrid", "citySearchResults"].forEach(function (id) {
-          var node = clone.querySelector("#" + id);
-          if (node) node.innerHTML = "";
-        });
-        var frameWrap = clone.querySelector("#wallFramePhoto");
-        if (frameWrap) {
-          frameWrap.classList.remove("active", "dimmed", "style-warm");
-          frameWrap.removeAttribute("style");
-        }
-        var frameImg = clone.querySelector("#wallFramePhotoImg");
-        if (frameImg) frameImg.removeAttribute("src");
-        var noteBoard = clone.querySelector("#wallNoteBoard");
-        if (noteBoard) noteBoard.removeAttribute("style");
-        var bubble = clone.querySelector("#mascotBubble");
-        if (bubble) {
-          bubble.classList.remove("visible");
-          bubble.removeAttribute("style");
-        }
-        var voiceBtn = clone.querySelector("#voiceToggleBtn");
-        if (voiceBtn) {
-          voiceBtn.classList.remove("active");
-          voiceBtn.setAttribute("aria-pressed", "false");
-          voiceBtn.textContent = "Suara";
-        }
-        return "<!DOCTYPE html>\n" + clone.outerHTML;
-      }
-
-      function triggerFileDownload(content, filename, mimeType) {
+      document.getElementById("downloadHtmlBtn").addEventListener("click", async function () {
         try {
-          var blob = new Blob([content], { type: mimeType });
+          var res = await fetch("/api/standalone-html");
+          if (res.ok) {
+            var htmlText = await res.text();
+            triggerHtmlDownload(embedStateInStandaloneHtml(htmlText));
+            return;
+          }
+        } catch (err) {
+          // Offline / file:// fallback
+        }
+        triggerHtmlDownload(embedStateInStandaloneHtml("<!DOCTYPE html>\n" + document.documentElement.outerHTML));
+      });
+
+      function triggerHtmlDownload(content) {
+        try {
+          var blob = new Blob([content], { type: "text/html;charset=utf-8" });
           var url = URL.createObjectURL(blob);
           var a = document.createElement("a");
           a.href = url;
-          a.download = filename;
+          a.download = "index.html";
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
@@ -3116,523 +2635,168 @@
         }
       }
 
-      document.getElementById("downloadHtmlBtn").addEventListener("click", async function () {
-        try {
-          if (window.location.protocol !== "file:") {
-            var res = await fetch("/api/standalone-html");
-            if (res.ok) {
-              var htmlText = await res.text();
-              triggerFileDownload(injectEmbeddedSnapshot(htmlText), "index.html", "text/html;charset=utf-8");
-              return;
-            }
-          }
-        } catch (err) {
-          // Offline / file:// fallback
-        }
-        triggerFileDownload(injectEmbeddedSnapshot(buildCleanOfflineHtml()), "index.html", "text/html;charset=utf-8");
-      });
-
-      var downloadLivelyPropsBtn = document.getElementById("downloadLivelyPropsBtn");
-      if (downloadLivelyPropsBtn) {
-        downloadLivelyPropsBtn.addEventListener("click", function () {
-          var skyList = ["auto", "siang", "senja", "malam", "hujan"];
-          var propsObj = {
-            userName: {
-              type: "textbox",
-              text: "Nama Sapaan",
-              value: state.userName || "Kawan"
-            },
-            cityName: {
-              type: "textbox",
-              text: "Kota Cuaca (mis. Bandung, Jakarta)",
-              value: (state.city && state.city.name) || "Bandung"
-            },
-            skyMode: {
-              type: "dropdown",
-              text: "Mode Langit",
-              value: Math.max(0, skyList.indexOf(state.skyMode)),
-              items: ["Auto (Cuaca Asli)", "Siang", "Senja", "Malam", "Hujan"]
-            },
-            lampOn: {
-              type: "checkbox",
-              text: "Lampu Meja Menyala",
-              value: Boolean(state.lampOn)
-            },
-            framePhoto: {
-              type: "fileDropdown",
-              text: "Foto Bingkai Dinding",
-              value: "",
-              filter: "*.jpg;*.jpeg;*.png;*.webp",
-              folder: "photos"
-            },
-            framePhotoStyle: {
-              type: "dropdown",
-              text: "Pencahayaan Foto Bingkai",
-              value: state.framePhotoStyle === "warm" ? 1 : 0,
-              items: ["Asli Tajam", "Hangat Ruang"]
-            },
-            voiceEnabled: {
-              type: "checkbox",
-              text: "Aktifkan Suara Oren (Lokal)",
-              value: Boolean(voiceActive)
-            }
-          };
-          triggerFileDownload(JSON.stringify(propsObj, null, 2), "LivelyProperties.json", "application/json;charset=utf-8");
-        });
-      }
-
-      var exportDataBtn = document.getElementById("exportDataBtn");
-      var importDataBtn = document.getElementById("importDataBtn");
-      var importDataInput = document.getElementById("importDataInput");
-      var backupStatusMsg = document.getElementById("backupStatusMsg");
-
-      function applyImportedStateObject(incoming) {
-        if (!incoming || typeof incoming !== "object") return false;
-        if (typeof incoming.userName === "string" && incoming.userName.trim()) state.userName = incoming.userName.trim().slice(0, 24);
-        if (incoming.city && typeof incoming.city.lat === "number" && typeof incoming.city.lon === "number") state.city = incoming.city;
-        if (["auto", "siang", "senja", "malam", "hujan"].indexOf(incoming.skyMode) >= 0) state.skyMode = incoming.skyMode;
-        if (typeof incoming.lampOn === "boolean") state.lampOn = incoming.lampOn;
-        if (Array.isArray(incoming.todos)) state.todos = incoming.todos;
-        if (Array.isArray(incoming.journal)) state.journal = incoming.journal;
-        if (Array.isArray(incoming.notes)) state.notes = incoming.notes;
-        if (incoming.countdown && incoming.countdown.date) state.countdown = incoming.countdown;
-        if (typeof incoming.pomoSessions === "number") state.pomoSessions = incoming.pomoSessions;
-        if (typeof incoming.insightIndex === "number") state.insightIndex = incoming.insightIndex;
-        if (incoming.weatherCache) state.weatherCache = incoming.weatherCache;
-        if (typeof incoming.framePhoto === "string" && incoming.framePhoto.indexOf("data:image/") === 0) {
-          state.framePhoto = incoming.framePhoto;
-        }
-        if (incoming.framePhotoStyle === "warm" || incoming.framePhotoStyle === "natural") {
-          state.framePhotoStyle = incoming.framePhotoStyle;
-        }
-        renderName();
-        renderTodos();
-        renderInsight();
-        renderPomodoro();
-        renderCountdown();
-        renderJournal();
-        renderStickyNotes();
-        syncSkyButtons();
-        syncLampDom();
-        loadActiveFramePhoto(state.framePhoto);
-        if (state.weatherCache) applyWeatherData(state.weatherCache);
-        fetchWeather();
-        return true;
-      }
-
-      if (exportDataBtn) {
-        exportDataBtn.addEventListener("click", function () {
-          triggerFileDownload(JSON.stringify(state, null, 2), "ruang-fokus-backup.json", "application/json;charset=utf-8");
-          if (backupStatusMsg) backupStatusMsg.textContent = "Backup tersimpan!";
-        });
-      }
-
-      if (importDataBtn && importDataInput) {
-        importDataBtn.addEventListener("click", function () {
-          importDataInput.value = "";
-          importDataInput.click();
-        });
-        importDataInput.addEventListener("change", function () {
-          var file = importDataInput.files && importDataInput.files[0];
-          if (!file) return;
-          var reader = new FileReader();
-          reader.onload = function (ev) {
-            try {
-              var parsed = JSON.parse(String(ev.target.result || ""));
-              if (applyImportedStateObject(parsed)) {
-                persistState();
-                if (backupStatusMsg) backupStatusMsg.textContent = "Data berhasil dimuat!";
-              } else if (backupStatusMsg) {
-                backupStatusMsg.textContent = "Format file backup tidak valid.";
-              }
-            } catch (err) {
-              if (backupStatusMsg) backupStatusMsg.textContent = "Gagal membaca file JSON.";
-            }
-          };
-          reader.readAsText(file);
-        });
-      }
-
       /* =====================================================================
-         6B. CRISP WALL PHOTO FRAME UPLOADER & LIVELY PROPERTY SUPPORT
+         6B. CRISP WALL PHOTO UPLOAD (NON-PIXELATED) & DESKTOP SHORTCUT DASHBOARD
          ===================================================================== */
-      var FRAME_PHOTO_W = 480;
-      var FRAME_PHOTO_H = 360;
-      var FRAME_INNER_RECT = { x: 220, y: 20, w: 40, h: 30 };
-      var photoModal = document.getElementById("photoModal");
-      var photoPreviewCanvas = document.getElementById("photoPreviewCanvas");
-      var photoPreviewCtx = photoPreviewCanvas.getContext("2d");
-      var photoFileInput = document.getElementById("photoFileInput");
-      var photoDropzone = document.getElementById("photoDropzone");
-      var photoStatusMsg = document.getElementById("photoStatusMsg");
-      var photoStyleBtns = document.querySelectorAll("[data-photo-style]");
-      var wallFramePhotoEl = document.getElementById("wallFramePhoto");
-      var wallFramePhotoImgEl = document.getElementById("wallFramePhotoImg");
+      var wallPhotoOverlayEl = document.getElementById("wallPhotoOverlay");
+      var wallPhotoImgEl = document.getElementById("wallPhotoImg");
+      var photoModalEl = document.getElementById("photoModal");
+      var photoPreviewBoxEl = document.getElementById("photoPreviewBox");
+      var photoModalPreviewImgEl = document.getElementById("photoModalPreviewImg");
+      var wallPhotoFileInputEl = document.getElementById("wallPhotoFileInput");
+      var photoErrorMsgEl = document.getElementById("photoErrorMsg");
 
-      var framePhotoImage = null;
-      var draftSourceImage = null;
-      var draftDataUrl = null;
-      var draftStyle = state.framePhotoStyle === "warm" ? "warm" : "natural";
-      var lastOverlayGeomKey = "";
-      var lastOverlayDimmed = false;
-
-      function computeCoverCrop(srcW, srcH, dstW, dstH) {
-        if (srcW <= 0 || srcH <= 0 || dstW <= 0 || dstH <= 0) {
-          return { sx: 0, sy: 0, sw: Math.max(0, srcW), sh: Math.max(0, srcH) };
-        }
-        var srcRatio = srcW / srcH;
-        var dstRatio = dstW / dstH;
-        if (srcRatio > dstRatio) {
-          var sw = srcH * dstRatio;
-          return { sx: (srcW - sw) / 2, sy: 0, sw: sw, sh: srcH };
-        }
-        var sh = srcW / dstRatio;
-        return { sx: 0, sy: (srcH - sh) / 2, sw: srcW, sh: sh };
-      }
-
-      function drawDefaultPosterInto(targetCtx, ox, oy, scale) {
-        var s = scale || 1;
-        targetCtx.fillStyle = "#1A2347";
-        targetCtx.fillRect(ox, oy, 40 * s, 30 * s);
-        targetCtx.fillStyle = "#F2C94C";
-        targetCtx.fillRect(ox + 26 * s, oy + 5 * s, 5 * s, 5 * s);
-        for (var m = 0; m < 12; m++) {
-          targetCtx.fillStyle = "#2F3D73";
-          targetCtx.fillRect(ox + (4 + m) * s, oy + (26 - m) * s, (24 - m * 2) * s, s);
-        }
-        for (var m2 = 0; m2 < 8; m2++) {
-          targetCtx.fillStyle = "#455894";
-          targetCtx.fillRect(ox + (16 + m2) * s, oy + (26 - m2) * s, (16 - m2 * 2) * s, s);
+      function renderWallPhotoUi() {
+        var hasPhoto = Boolean(state.wallPhoto);
+        wallPhotoOverlayEl.classList.toggle("has-photo", hasPhoto);
+        photoPreviewBoxEl.classList.toggle("has-photo", hasPhoto);
+        if (hasPhoto) {
+          wallPhotoImgEl.src = state.wallPhoto;
+          photoModalPreviewImgEl.src = state.wallPhoto;
+        } else {
+          wallPhotoImgEl.removeAttribute("src");
+          photoModalPreviewImgEl.removeAttribute("src");
         }
       }
 
-      function renderCrispPhotoToCanvas(img, targetCtx, styleMode) {
-        var crop = computeCoverCrop(img.naturalWidth || img.width, img.naturalHeight || img.height, FRAME_PHOTO_W, FRAME_PHOTO_H);
-        targetCtx.imageSmoothingEnabled = true;
-        targetCtx.imageSmoothingQuality = "high";
-        targetCtx.clearRect(0, 0, FRAME_PHOTO_W, FRAME_PHOTO_H);
-        targetCtx.drawImage(img, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, FRAME_PHOTO_W, FRAME_PHOTO_H);
-
-        if (styleMode === "warm") {
-          targetCtx.save();
-          targetCtx.fillStyle = "rgba(255, 206, 138, 0.11)";
-          targetCtx.fillRect(0, 0, FRAME_PHOTO_W, FRAME_PHOTO_H);
-          targetCtx.restore();
-        }
-      }
-
-      function syncPhotoStyleButtons() {
-        photoStyleBtns.forEach(function (btn) {
-          btn.setAttribute("aria-pressed", btn.getAttribute("data-photo-style") === draftStyle ? "true" : "false");
-        });
-      }
-
-      function renderPhotoPreview() {
-        if (draftSourceImage) {
-          photoPreviewCanvas.classList.remove("is-default-pixel");
-          renderCrispPhotoToCanvas(draftSourceImage, photoPreviewCtx, draftStyle);
-          try {
-            draftDataUrl = photoPreviewCanvas.toDataURL("image/jpeg", 0.92);
-          } catch (err) {
-            draftDataUrl = null;
-          }
-          return;
-        }
-        if (draftDataUrl && framePhotoImage && draftDataUrl === state.framePhoto) {
-          photoPreviewCanvas.classList.remove("is-default-pixel");
-          renderCrispPhotoToCanvas(framePhotoImage, photoPreviewCtx, draftStyle);
-          return;
-        }
-        photoPreviewCanvas.classList.add("is-default-pixel");
-        photoPreviewCtx.imageSmoothingEnabled = false;
-        photoPreviewCtx.clearRect(0, 0, FRAME_PHOTO_W, FRAME_PHOTO_H);
-        drawDefaultPosterInto(photoPreviewCtx, 0, 0, FRAME_PHOTO_W / 40);
-      }
-
-      function syncWallFrameOverlay(isDimmed) {
-        if (!wallFramePhotoEl) return;
-        var hasPhoto = Boolean(framePhotoImage && wallFramePhotoImgEl.getAttribute("src"));
-        wallFramePhotoEl.classList.toggle("active", hasPhoto);
-        wallFramePhotoEl.classList.toggle("style-warm", state.framePhotoStyle === "warm");
-        if (typeof isDimmed === "boolean" && isDimmed !== lastOverlayDimmed) {
-          lastOverlayDimmed = isDimmed;
-          wallFramePhotoEl.classList.toggle("dimmed", isDimmed);
-        }
-        if (!hasPhoto) return;
-
-        var m = getContainMetrics();
-        if (m.scale <= 0) return;
-        var stageRect = canvasStage.getBoundingClientRect();
-        var left = (m.rect.left - stageRect.left) + m.offsetX + (FRAME_INNER_RECT.x + roomOffsetX) * m.scale;
-        var top = (m.rect.top - stageRect.top) + m.offsetY + (FRAME_INNER_RECT.y + roomOffsetY) * m.scale;
-        var width = FRAME_INNER_RECT.w * m.scale;
-        var height = FRAME_INNER_RECT.h * m.scale;
-        var geomKey = left.toFixed(1) + "|" + top.toFixed(1) + "|" + width.toFixed(1) + "|" + height.toFixed(1);
-        if (geomKey !== lastOverlayGeomKey) {
-          lastOverlayGeomKey = geomKey;
-          wallFramePhotoEl.style.left = left.toFixed(2) + "px";
-          wallFramePhotoEl.style.top = top.toFixed(2) + "px";
-          wallFramePhotoEl.style.width = width.toFixed(2) + "px";
-          wallFramePhotoEl.style.height = height.toFixed(2) + "px";
-        }
-      }
-
-      function syncWallNoteBoardOverlay(isDimmed) {
-        if (!wallNoteBoardEl) return;
-        if (typeof isDimmed === "boolean") {
-          wallNoteBoardEl.classList.toggle("dimmed", isDimmed);
-        }
-        var m = getContainMetrics();
-        if (m.scale <= 0) return;
-        var stageRect = canvasStage.getBoundingClientRect();
-        var left = (m.rect.left - stageRect.left) + m.offsetX + (NOTE_BOARD_INNER_RECT.x + roomOffsetX) * m.scale;
-        var top = (m.rect.top - stageRect.top) + m.offsetY + (NOTE_BOARD_INNER_RECT.y + roomOffsetY) * m.scale;
-        var width = NOTE_BOARD_INNER_RECT.w * m.scale;
-        var height = NOTE_BOARD_INNER_RECT.h * m.scale;
-        var geomKey = left.toFixed(1) + "|" + top.toFixed(1) + "|" + width.toFixed(1) + "|" + height.toFixed(1);
-        if (geomKey !== lastNoteBoardGeomKey) {
-          lastNoteBoardGeomKey = geomKey;
-          wallNoteBoardEl.style.left = left.toFixed(2) + "px";
-          wallNoteBoardEl.style.top = top.toFixed(2) + "px";
-          wallNoteBoardEl.style.width = width.toFixed(2) + "px";
-          wallNoteBoardEl.style.height = height.toFixed(2) + "px";
-        }
-      }
-
-      function loadActiveFramePhoto(dataUrl) {
-        if (!dataUrl) {
-          framePhotoImage = null;
-          wallFramePhotoImgEl.removeAttribute("src");
-          appShellEl.setAttribute("data-frame-photo", "default");
-          syncWallFrameOverlay();
-          return;
-        }
-        var img = new Image();
-        img.onload = function () {
-          framePhotoImage = img;
-          wallFramePhotoImgEl.src = dataUrl;
-          appShellEl.setAttribute("data-frame-photo", "custom");
-          lastOverlayGeomKey = "";
-          syncWallFrameOverlay();
-        };
-        img.onerror = function () {
-          framePhotoImage = null;
-          wallFramePhotoImgEl.removeAttribute("src");
-          appShellEl.setAttribute("data-frame-photo", "default");
-          syncWallFrameOverlay();
-        };
-        img.src = dataUrl;
-      }
-
-      function openPhotoModal() {
-        draftSourceImage = null;
-        draftDataUrl = state.framePhoto || null;
-        draftStyle = state.framePhotoStyle === "warm" ? "warm" : "natural";
-        syncPhotoStyleButtons();
-        photoStatusMsg.textContent = state.framePhoto
-          ? "Foto asli aktif di bingkai dinding (tajam, tanpa pixelasi)."
-          : "Menggunakan ilustrasi gunung pixel default.";
-        renderPhotoPreview();
-        photoModal.classList.add("open");
-      }
-
-      function handleSelectedPhotoFile(file) {
+      function processUploadedPhotoFile(file) {
+        photoErrorMsgEl.textContent = "";
         if (!file || !file.type || file.type.indexOf("image/") !== 0) {
-          photoStatusMsg.textContent = "Pilih file gambar (JPG, PNG, atau WebP).";
+          photoErrorMsgEl.textContent = "Pilih file gambar yang valid (JPG, PNG, atau WebP).";
           return;
         }
         var reader = new FileReader();
-        reader.onload = function (ev) {
+        reader.onload = function () {
+          var dataUrl = typeof reader.result === "string" ? reader.result : "";
+          if (!dataUrl) {
+            photoErrorMsgEl.textContent = "Gagal membaca file gambar.";
+            return;
+          }
           var img = new Image();
           img.onload = function () {
-            draftSourceImage = img;
-            renderPhotoPreview();
-            photoStatusMsg.textContent = "Foto siap dipasang (" + file.name.slice(0, 26) + "). Klik Simpan ke Bingkai.";
+            try {
+              var maxSide = 640;
+              var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+              var outW = Math.max(1, Math.round(img.width * scale));
+              var outH = Math.max(1, Math.round(img.height * scale));
+              var off = document.createElement("canvas");
+              off.width = outW;
+              off.height = outH;
+              var octx = off.getContext("2d");
+              octx.imageSmoothingEnabled = true;
+              octx.imageSmoothingQuality = "high";
+              octx.drawImage(img, 0, 0, outW, outH);
+              var compressed = off.toDataURL("image/jpeg", 0.9);
+              state.wallPhoto = compressed;
+              persistState();
+              renderWallPhotoUi();
+              photoErrorMsgEl.textContent = "";
+            } catch (err) {
+              state.wallPhoto = dataUrl;
+              persistState();
+              renderWallPhotoUi();
+            }
           };
           img.onerror = function () {
-            photoStatusMsg.textContent = "Gagal membaca gambar. Coba file lain.";
+            photoErrorMsgEl.textContent = "File gambar tidak dapat dimuat.";
           };
-          img.src = String(ev.target.result || "");
+          img.src = dataUrl;
+        };
+        reader.onerror = function () {
+          photoErrorMsgEl.textContent = "Gagal membaca file gambar.";
         };
         reader.readAsDataURL(file);
       }
 
+      function openPhotoModal() {
+        photoErrorMsgEl.textContent = "";
+        renderWallPhotoUi();
+        photoModalEl.classList.add("open");
+      }
+
       document.getElementById("openPhotoModalBtn").addEventListener("click", openPhotoModal);
+      wallPhotoOverlayEl.addEventListener("click", openPhotoModal);
       document.getElementById("closePhotoModalBtn").addEventListener("click", function () {
-        photoModal.classList.remove("open");
+        photoModalEl.classList.remove("open");
       });
-      photoModal.addEventListener("click", function (e) {
-        if (e.target === photoModal) photoModal.classList.remove("open");
+      photoModalEl.addEventListener("click", function (e) {
+        if (e.target === photoModalEl) photoModalEl.classList.remove("open");
       });
-
-      photoDropzone.addEventListener("click", function () {
-        photoFileInput.value = "";
-        photoFileInput.click();
+      document.getElementById("choosePhotoBtn").addEventListener("click", function () {
+        wallPhotoFileInputEl.value = "";
+        wallPhotoFileInputEl.click();
       });
-      photoFileInput.addEventListener("change", function () {
-        if (photoFileInput.files && photoFileInput.files[0]) {
-          handleSelectedPhotoFile(photoFileInput.files[0]);
+      wallPhotoFileInputEl.addEventListener("change", function () {
+        if (wallPhotoFileInputEl.files && wallPhotoFileInputEl.files[0]) {
+          processUploadedPhotoFile(wallPhotoFileInputEl.files[0]);
         }
       });
-
-      photoDropzone.addEventListener("dragover", function (e) {
-        e.preventDefault();
-        photoDropzone.classList.add("dragover");
-      });
-      photoDropzone.addEventListener("dragleave", function () {
-        photoDropzone.classList.remove("dragover");
-      });
-      photoDropzone.addEventListener("drop", function (e) {
-        e.preventDefault();
-        photoDropzone.classList.remove("dragover");
-        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-          handleSelectedPhotoFile(e.dataTransfer.files[0]);
-        }
-      });
-
-      photoStyleBtns.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          draftStyle = btn.getAttribute("data-photo-style") === "warm" ? "warm" : "natural";
-          syncPhotoStyleButtons();
-          renderPhotoPreview();
-        });
-      });
-
-      document.getElementById("savePhotoBtn").addEventListener("click", function () {
-        state.framePhotoStyle = draftStyle;
-        if (draftSourceImage) {
-          // Save crisp un-tinted source crop; warm lighting is applied cleanly via CSS overlay filter
-          renderCrispPhotoToCanvas(draftSourceImage, photoPreviewCtx, "natural");
-          try {
-            draftDataUrl = photoPreviewCanvas.toDataURL("image/jpeg", 0.92);
-          } catch (err) {
-            // Keep existing draftDataUrl
-          }
-        }
-        if (draftDataUrl) {
-          state.framePhoto = draftDataUrl;
-          loadActiveFramePhoto(state.framePhoto);
-          spawnSparkles(240, 45);
-          showMascotMessage("Wah, foto di bingkai dindingnya kelihatan jernih banget!", "Oren", 3800);
-        } else {
-          syncWallFrameOverlay();
-        }
-        persistState();
-        photoModal.classList.remove("open");
-      });
-
       document.getElementById("resetPhotoBtn").addEventListener("click", function () {
-        draftSourceImage = null;
-        draftDataUrl = null;
-        state.framePhoto = null;
-        loadActiveFramePhoto(null);
+        state.wallPhoto = null;
         persistState();
-        renderPhotoPreview();
-        photoStatusMsg.textContent = "Dikembalikan ke ilustrasi pixel default.";
+        renderWallPhotoUi();
+        photoErrorMsgEl.textContent = "";
+      });
+      photoPreviewBoxEl.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        photoPreviewBoxEl.classList.add("drag-over");
+      });
+      photoPreviewBoxEl.addEventListener("dragleave", function () {
+        photoPreviewBoxEl.classList.remove("drag-over");
+      });
+      photoPreviewBoxEl.addEventListener("drop", function (e) {
+        e.preventDefault();
+        photoPreviewBoxEl.classList.remove("drag-over");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          processUploadedPhotoFile(e.dataTransfer.files[0]);
+        }
       });
 
-      // Support Lively Wallpaper customizer properties (LivelyProperties.json) directly inside desktop wallpaper
-      window.livelyPropertyListener = function (name, val) {
-        try {
-          if (name === "userName" && typeof val === "string" && val.trim()) {
-            state.userName = val.trim().slice(0, 24);
-            persistState();
-            renderName();
-            return;
-          }
-          if (name === "cityName" && typeof val === "string" && val.trim()) {
-            var q = val.trim();
-            var matchedPreset = PRESET_CITIES.find(function (c) {
-              return c.name.toLowerCase() === q.toLowerCase();
-            });
-            if (matchedPreset) {
-              selectCity(matchedPreset);
-            } else {
-              fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) + "&count=1&language=id&format=json")
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (data) {
-                  if (data && Array.isArray(data.results) && data.results[0]) {
-                    var item = data.results[0];
-                    selectCity({ name: item.name, country: item.country || "", lat: item.latitude, lon: item.longitude });
-                  }
-                })
-                .catch(function () {});
-            }
-            return;
-          }
-          if (name === "skyMode") {
-            var skyModes = ["auto", "siang", "senja", "malam", "hujan"];
-            var nextSky = typeof val === "number" ? skyModes[val] : String(val || "").toLowerCase();
-            if (skyModes.indexOf(nextSky) >= 0) {
-              state.skyMode = nextSky;
-              persistState();
-              syncSkyButtons();
-            }
-            return;
-          }
-          if (name === "lampOn") {
-            state.lampOn = Boolean(val);
-            persistState();
-            syncLampDom();
-            return;
-          }
-          if (name === "framePhotoStyle") {
-            var nextStyle = (val === 1 || val === "warm") ? "warm" : "natural";
-            state.framePhotoStyle = nextStyle;
-            persistState();
-            syncWallFrameOverlay();
-            return;
-          }
-          if (name === "voiceEnabled") {
-            var wantVoice = Boolean(val);
-            if (wantVoice && !voiceActive) startLocalVoiceSession();
-            if (!wantVoice && voiceActive) stopVoiceSession();
-            return;
-          }
-          if (name === "framePhoto" && typeof val === "string" && val.trim()) {
-            var img = new Image();
-            img.onload = function () {
-              var tmp = document.createElement("canvas");
-              tmp.width = FRAME_PHOTO_W;
-              tmp.height = FRAME_PHOTO_H;
-              var tctx = tmp.getContext("2d");
-              renderCrispPhotoToCanvas(img, tctx, "natural");
-              try {
-                state.framePhoto = tmp.toDataURL("image/jpeg", 0.92);
-                persistState();
-                loadActiveFramePhoto(state.framePhoto);
-              } catch (e) {
-                framePhotoImage = img;
-                wallFramePhotoImgEl.src = val;
-                appShellEl.setAttribute("data-frame-photo", "custom");
-                syncWallFrameOverlay();
-              }
-            };
-            img.src = val;
-          }
-        } catch (err) {
-          // Ignore invalid Lively property payload
+      var workspaceGridEl = document.querySelector(".workspace-grid");
+      var expandSceneBtnEl = document.getElementById("expandSceneBtn");
+
+      function syncSceneExpanded() {
+        var expanded = Boolean(state.sceneExpanded);
+        workspaceGridEl.classList.toggle("scene-expanded", expanded);
+        expandSceneBtnEl.classList.toggle("active", expanded);
+        expandSceneBtnEl.setAttribute("aria-pressed", expanded ? "true" : "false");
+        expandSceneBtnEl.textContent = expanded ? "Panel" : "Luas";
+        expandSceneBtnEl.setAttribute("aria-label", expanded ? "Tampilkan kembali panel widget kiri dan kanan" : "Perluas animasi pixel art layar penuh");
+        if (typeof syncDynamicCanvasGrid === "function") {
+          requestAnimationFrame(syncDynamicCanvasGrid);
         }
-      };
+      }
+
+      expandSceneBtnEl.addEventListener("click", function () {
+        state.sceneExpanded = !state.sceneExpanded;
+        persistState();
+        syncSceneExpanded();
+      });
 
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") {
+          var hadModal = cityModal.classList.contains("open") || guideModal.classList.contains("open") || photoModalEl.classList.contains("open");
           cityModal.classList.remove("open");
           guideModal.classList.remove("open");
-          photoModal.classList.remove("open");
-          noteBoardModal.classList.remove("open");
+          photoModalEl.classList.remove("open");
+          if (!hadModal && state.sceneExpanded) {
+            state.sceneExpanded = false;
+            persistState();
+            syncSceneExpanded();
+          }
         }
       });
 
       /* =====================================================================
-         7. PIXEL ART HTML5 CANVAS ENGINE (FULL-BLEED DYNAMIC ASPECT ROOM)
+         7. PIXEL ART HTML5 CANVAS ENGINE (Dynamic Full-Bleed Grid over 288x216 Core)
          ===================================================================== */
-      var CORE_W = 288;
-      var CORE_H = 216;
-      var CANVAS_W = CORE_W;
-      var CANVAS_H = CORE_H;
-      var roomOffsetX = 0;
-      var roomOffsetY = 0;
+      var CANVAS_W = 288;
+      var CANVAS_H = 216;
+      var MIN_BOTTOM_FLOOR_PAD = 14;
+      var gridW = CANVAS_W;
+      var gridH = CANVAS_H + MIN_BOTTOM_FLOOR_PAD;
+      var sceneOffsetX = 0;
+      var sceneOffsetY = 2;
       var canvas = document.getElementById("sceneCanvas");
       var ctx = canvas.getContext("2d");
       var canvasStage = document.getElementById("canvasStage");
@@ -3645,108 +2809,168 @@
 
       ctx.imageSmoothingEnabled = false;
 
-      // Expand pixel canvas logical resolution to match stage aspect ratio edge-to-edge
-      function syncDynamicCanvasSize() {
-        var stageW = canvasStage.clientWidth;
-        var stageH = canvasStage.clientHeight;
-        if (stageW <= 0 || stageH <= 0) return;
-        var stageRatio = stageW / stageH;
-        var coreRatio = CORE_W / CORE_H;
-        var nextW, nextH, nextOffX, nextOffY;
-        if (stageRatio >= coreRatio) {
-          nextH = CORE_H;
-          nextW = Math.max(CORE_W, Math.round(CORE_H * stageRatio));
-          nextOffX = Math.floor((nextW - CORE_W) / 2);
-          nextOffY = 0;
+      function syncDynamicCanvasGrid() {
+        var rect = canvasStage.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        var needH = CANVAS_H + MIN_BOTTOM_FLOOR_PAD;
+        var stageRatio = rect.width / rect.height;
+        var needRatio = CANVAS_W / needH;
+        var nextW, nextH, nextOx, nextOy;
+
+        if (stageRatio >= needRatio) {
+          nextH = needH;
+          nextW = Math.max(CANVAS_W, Math.round(nextH * stageRatio));
+          nextOx = Math.floor((nextW - CANVAS_W) / 2);
+          nextOy = 2;
         } else {
-          nextW = CORE_W;
-          nextH = Math.max(CORE_H, Math.round(CORE_W / stageRatio));
-          nextOffX = 0;
-          nextOffY = Math.floor((nextH - CORE_H) * 0.55);
+          nextW = CANVAS_W;
+          nextH = Math.max(needH, Math.round(nextW / stageRatio));
+          var extraY = nextH - CANVAS_H - MIN_BOTTOM_FLOOR_PAD;
+          nextOy = Math.max(2, Math.floor(extraY * 0.45) + 2);
+          nextOx = 0;
         }
-        if (nextW !== CANVAS_W || nextH !== CANVAS_H || nextOffX !== roomOffsetX || nextOffY !== roomOffsetY) {
-          CANVAS_W = nextW;
-          CANVAS_H = nextH;
-          roomOffsetX = nextOffX;
-          roomOffsetY = nextOffY;
-          canvas.width = CANVAS_W;
-          canvas.height = CANVAS_H;
+
+        if (nextW !== gridW || nextH !== gridH || canvas.width !== nextW || canvas.height !== nextH) {
+          gridW = nextW;
+          gridH = nextH;
+          canvas.width = gridW;
+          canvas.height = gridH;
           ctx.imageSmoothingEnabled = false;
-          lastOverlayGeomKey = "";
-          lastNoteBoardGeomKey = "";
+        }
+        sceneOffsetX = nextOx;
+        sceneOffsetY = nextOy;
+        syncWallPhotoOverlay();
+        if (mascotBubbleEl.classList.contains("visible")) {
+          positionMascotBubble();
         }
       }
 
-      // Exact object-fit: cover coordinate mapping (aspect matches stage to <0.3%, zero black bars)
+      // Dynamic full-bleed coordinate mapping (core 288x216 centered inside edge-to-edge gridW x gridH)
       function getContainMetrics() {
         var rect = canvas.getBoundingClientRect();
-        var scale = Math.max(rect.width / CANVAS_W, rect.height / CANVAS_H);
-        var renderW = CANVAS_W * scale;
-        var renderH = CANVAS_H * scale;
-        var offsetX = (rect.width - renderW) / 2;
-        var offsetY = (rect.height - renderH) / 2;
-        return { rect: rect, scale: scale, renderW: renderW, renderH: renderH, offsetX: offsetX, offsetY: offsetY };
+        var scaleX = gridW > 0 ? rect.width / gridW : 0;
+        var scaleY = gridH > 0 ? rect.height / gridH : 0;
+        var scale = (scaleX + scaleY) / 2;
+        return {
+          rect: rect,
+          scale: scale,
+          scaleX: scaleX,
+          scaleY: scaleY,
+          renderW: CANVAS_W * scaleX,
+          renderH: CANVAS_H * scaleY,
+          offsetX: sceneOffsetX * scaleX,
+          offsetY: sceneOffsetY * scaleY
+        };
       }
 
       function clientToCanvas(clientX, clientY) {
         var m = getContainMetrics();
-        if (m.scale <= 0) return null;
-        var rawX = (clientX - m.rect.left - m.offsetX) / m.scale;
-        var rawY = (clientY - m.rect.top - m.offsetY) / m.scale;
-        if (rawX < 0 || rawX > CANVAS_W || rawY < 0 || rawY > CANVAS_H) return null;
-        return { x: rawX - roomOffsetX, y: rawY - roomOffsetY };
+        if (m.scaleX <= 0 || m.scaleY <= 0) return null;
+        var cx = (clientX - m.rect.left - m.offsetX) / m.scaleX;
+        var cy = (clientY - m.rect.top - m.offsetY) / m.scaleY;
+        if (cx < 0 || cx > CANVAS_W || cy < 0 || cy > CANVAS_H) return null;
+        return { x: cx, y: cy };
       }
 
       function canvasToStagePixels(cx, cy) {
         var m = getContainMetrics();
         var stageRect = canvasStage.getBoundingClientRect();
-        var left = (m.rect.left - stageRect.left) + m.offsetX + (cx + roomOffsetX) * m.scale;
-        var top = (m.rect.top - stageRect.top) + m.offsetY + (cy + roomOffsetY) * m.scale;
+        var left = (m.rect.left - stageRect.left) + m.offsetX + cx * m.scaleX;
+        var top = (m.rect.top - stageRect.top) + m.offsetY + cy * m.scaleY;
         return { x: left, y: top, stageW: stageRect.width, stageH: stageRect.height };
       }
 
-      // Real-time atmosphere resolution combining selected city's real clock/sunrise/sunset + live Open-Meteo weather
+      // Real-time Atmosphere & Sky resolution (synced with Open-Meteo weather + city local time)
       var skyButtons = document.querySelectorAll("[data-sky-mode]");
 
-      function getCityMinutesOfDay() {
-        var now = new Date();
-        if (typeof liveWeather.utcOffsetSeconds === "number") {
-          var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
-          var cityDate = new Date(utcMs + liveWeather.utcOffsetSeconds * 1000);
-          return cityDate.getHours() * 60 + cityDate.getMinutes();
+      function parseIsoLocalMinutes(isoLike) {
+        if (!isoLike || typeof isoLike !== "string") return null;
+        var m = isoLike.match(/T(\d{2}):(\d{2})/);
+        if (!m) return null;
+        var hh = Number(m[1]);
+        var mm = Number(m[2]);
+        if (!isFinite(hh) || !isFinite(mm)) return null;
+        return hh * 60 + mm;
+      }
+
+      function computeCityLocalMinutes(now, utcOffsetSeconds) {
+        if (typeof utcOffsetSeconds === "number" && isFinite(utcOffsetSeconds)) {
+          var shifted = new Date(now.getTime() + utcOffsetSeconds * 1000);
+          return shifted.getUTCHours() * 60 + shifted.getUTCMinutes();
         }
         return now.getHours() * 60 + now.getMinutes();
       }
 
-      function resolveDayPhase(minutesOfDay) {
-        var sr = typeof liveWeather.sunriseMinutes === "number" ? liveWeather.sunriseMinutes : 6 * 60;
-        var ss = typeof liveWeather.sunsetMinutes === "number" ? liveWeather.sunsetMinutes : 18 * 60;
-        if (minutesOfDay >= sr - 35 && minutesOfDay <= sr + 40) return "fajar";
-        if (minutesOfDay >= ss - 45 && minutesOfDay <= ss + 35) return "senja";
-        if (minutesOfDay > sr + 40 && minutesOfDay < ss - 45) return "siang";
-        return "malam";
+      function resolveDayPhase(localMins, srMins, ssMins, isDayFlag) {
+        var sr = (typeof srMins === "number" && isFinite(srMins)) ? srMins : 355;
+        var ss = (typeof ssMins === "number" && isFinite(ssMins)) ? ssMins : 1075;
+        var span = Math.max(60, ss - sr);
+        var sunProgress = Math.max(0, Math.min(1, (localMins - sr) / span));
+        if (localMins >= sr - 35 && localMins <= sr + 45) return { phase: "fajar", sunProgress: sunProgress };
+        if (localMins >= ss - 55 && localMins <= ss + 35) return { phase: "senja", sunProgress: sunProgress };
+        if (localMins > sr + 45 && localMins < ss - 55) return { phase: "siang", sunProgress: sunProgress };
+        if (isDayFlag === 1 && localMins >= sr - 60 && localMins <= ss + 60) return { phase: "siang", sunProgress: sunProgress };
+        return { phase: "malam", sunProgress: sunProgress };
       }
 
       function resolveEffectiveAtmosphere() {
-        if (state.skyMode === "siang") {
-          return { phase: "siang", weatherKind: "cerah_berawan", cloudCover: 28, windSpeed: 8, isManual: true };
+        if (state.skyMode !== "auto") {
+          if (state.skyMode === "siang") {
+            return { dayPhase: "siang", weatherKind: "clear", cloudCover: 0.22, rainIntensity: 0, snowIntensity: 0, fogDensity: 0, lightningLevel: 0, windFactor: 1, sunProgress: 0.55, isLive: false, label: "Preview Siang" };
+          }
+          if (state.skyMode === "senja") {
+            return { dayPhase: "senja", weatherKind: "partly_cloudy", cloudCover: 0.42, rainIntensity: 0, snowIntensity: 0, fogDensity: 0.08, lightningLevel: 0, windFactor: 1.05, sunProgress: 0.94, isLive: false, label: "Preview Senja" };
+          }
+          if (state.skyMode === "malam") {
+            return { dayPhase: "malam", weatherKind: "clear", cloudCover: 0.16, rainIntensity: 0, snowIntensity: 0, fogDensity: 0, lightningLevel: 0, windFactor: 0.8, sunProgress: 0, isLive: false, label: "Preview Malam" };
+          }
+          return { dayPhase: "malam", weatherKind: "thunderstorm", cloudCover: 0.98, rainIntensity: 0.92, snowIntensity: 0, fogDensity: 0.28, lightningLevel: 0.85, windFactor: 1.75, sunProgress: 0, isLive: false, label: "Preview Hujan" };
         }
-        if (state.skyMode === "senja") {
-          return { phase: "senja", weatherKind: "cerah_berawan", cloudCover: 40, windSpeed: 10, isManual: true };
+
+        var now = new Date();
+        var w = liveWeatherData;
+        var localMins = computeCityLocalMinutes(now, w ? w.utc_offset_seconds : undefined);
+        var srMins = parseIsoLocalMinutes(w ? w.sunrise : null);
+        var ssMins = parseIsoLocalMinutes(w ? w.sunset : null);
+        var dp = resolveDayPhase(localMins, srMins, ssMins, w ? w.is_day : null);
+        var cls = describeWmoCode(w ? w.weather_code : 0);
+
+        var liveCloud = (w && typeof w.cloud_cover === "number" && isFinite(w.cloud_cover))
+          ? Math.max(0, Math.min(1, w.cloud_cover / 100))
+          : cls.defaultCloudCover;
+        var cloudCover = Math.max(cls.defaultCloudCover * 0.5, liveCloud);
+
+        var rainIntensity = cls.rainIntensity;
+        if (w && typeof w.precipitation === "number" && w.precipitation > 0 && cls.snowIntensity === 0) {
+          rainIntensity = Math.max(rainIntensity, Math.min(1, 0.25 + w.precipitation / 8));
         }
-        if (state.skyMode === "malam") {
-          return { phase: "malam", weatherKind: "cerah", cloudCover: 18, windSpeed: 6, isManual: true };
-        }
-        if (state.skyMode === "hujan") {
-          return { phase: "malam", weatherKind: "hujan_deras", cloudCover: 92, windSpeed: 18, isManual: true };
-        }
+
+        var windKmh = (w && typeof w.wind_speed_10m === "number" && isFinite(w.wind_speed_10m)) ? w.wind_speed_10m : 8;
+        var windFactor = Math.max(0.45, Math.min(2.8, 0.55 + windKmh / 18));
+
         return {
-          phase: resolveDayPhase(getCityMinutesOfDay()),
-          weatherKind: liveWeather.kind || "cerah_berawan",
-          cloudCover: Math.max(0, Math.min(100, liveWeather.cloudCover)),
-          windSpeed: Math.max(0, liveWeather.windSpeed),
-          isManual: false
+          dayPhase: dp.phase,
+          weatherKind: cls.kind,
+          cloudCover: cloudCover,
+          rainIntensity: rainIntensity,
+          snowIntensity: cls.snowIntensity,
+          fogDensity: cls.fogDensity,
+          lightningLevel: cls.lightningLevel,
+          windFactor: windFactor,
+          sunProgress: dp.sunProgress,
+          isLive: true,
+          label: cls.text
         };
+      }
+
+      function getLightningIntensity(tSec, lightningLevel) {
+        if (lightningLevel <= 0) return 0;
+        var period = lightningLevel >= 0.7 ? 5.6 : 11.2;
+        var phase = (tSec % period) / period;
+        // Double-flicker realistic lightning burst
+        if (phase > 0.76 && phase < 0.785) return lightningLevel * 0.95;
+        if (phase > 0.798 && phase < 0.818) return lightningLevel * 0.65;
+        return 0;
       }
 
       function syncSkyButtons() {
@@ -3766,21 +2990,28 @@
 
       function syncLampDom() {
         appShellEl.setAttribute("data-lamp", state.lampOn ? "on" : "off");
-        if (lampStatusFooterEl) {
-          lampStatusFooterEl.textContent = state.lampOn ? "Lampu meja menyala" : "Lampu meja dimatikan";
-        }
+        lampStatusFooterEl.textContent = state.lampOn ? "Lampu meja menyala" : "Lampu meja dimatikan";
       }
 
-      // Hitboxes in 288x216 canvas space
-      var LAMP_HITBOX = { x: 214, y: 98, w: 56, h: 54 };
-      var FRAME_HITBOX = { x: 218, y: 18, w: 44, h: 34 };
-      var NOTE_BOARD_HITBOX = { x: 212, y: 56, w: 58, h: 40 };
-      var hoveringFrame = false;
-      var hoveringNoteBoard = false;
+      // Hitboxes & overlays in 288x216 canvas space
+      var LAMP_HITBOX = { x: 214, y: 88, w: 56, h: 64 };
+      var WALL_PHOTO_FRAME = { x: 214, y: 23, w: 62, h: 50 };
+
+      function syncWallPhotoOverlay() {
+        var m = getContainMetrics();
+        if (m.scaleX <= 0 || m.scaleY <= 0) return;
+        var stageRect = canvasStage.getBoundingClientRect();
+        var left = (m.rect.left - stageRect.left) + m.offsetX + WALL_PHOTO_FRAME.x * m.scaleX;
+        var top = (m.rect.top - stageRect.top) + m.offsetY + WALL_PHOTO_FRAME.y * m.scaleY;
+        wallPhotoOverlayEl.style.left = left.toFixed(2) + "px";
+        wallPhotoOverlayEl.style.top = top.toFixed(2) + "px";
+        wallPhotoOverlayEl.style.width = (WALL_PHOTO_FRAME.w * m.scaleX).toFixed(2) + "px";
+        wallPhotoOverlayEl.style.height = (WALL_PHOTO_FRAME.h * m.scaleY).toFixed(2) + "px";
+      }
 
       // Mascot ("Oren" the pixel orange cat) perches & animation state
       var PERCHES = [
-        { name: "Rak Buku", x: 43, y: 26 },
+        { name: "Rak Kosong", x: 43, y: 26 },
         { name: "Monitor", x: 144, y: 105 },
         { name: "Lampu Belajar", x: 229, y: 147 }
       ];
@@ -3820,8 +3051,10 @@
           mascotStatusEl.innerHTML = "<strong>Oren</strong> tidur (Zzz) di " + perchName;
         } else if (mascot.moving) {
           mascotStatusEl.innerHTML = "<strong>Oren</strong> melompat ke " + PERCHES[mascot.toIndex].name;
-        } else if (state.skyMode === "auto" && liveWeather.text) {
-          mascotStatusEl.innerHTML = "<strong>Oren</strong> di " + perchName + " · Live " + state.city.name + ": " + liveWeather.text;
+        } else if (state.skyMode === "auto" && liveWeatherData) {
+          var wInfo = describeWmoCode(liveWeatherData.weather_code);
+          mascotStatusEl.innerHTML =
+            "<strong>Oren</strong> di " + perchName + " · Live " + state.city.name + ": " + wInfo.text + " " + Math.round(liveWeatherData.temperature_2m) + "°C";
         } else {
           mascotStatusEl.innerHTML = "<strong>Oren</strong> di " + perchName + " · Klik lampu atau Oren";
         }
@@ -3881,38 +3114,13 @@
         );
       }
 
-      function hitFrame(pt) {
-        return (
-          pt.x >= FRAME_HITBOX.x &&
-          pt.x <= FRAME_HITBOX.x + FRAME_HITBOX.w &&
-          pt.y >= FRAME_HITBOX.y &&
-          pt.y <= FRAME_HITBOX.y + FRAME_HITBOX.h
-        );
-      }
-
-      function hitNoteBoard(pt) {
-        return (
-          pt.x >= NOTE_BOARD_HITBOX.x &&
-          pt.x <= NOTE_BOARD_HITBOX.x + NOTE_BOARD_HITBOX.w &&
-          pt.y >= NOTE_BOARD_HITBOX.y &&
-          pt.y <= NOTE_BOARD_HITBOX.y + NOTE_BOARD_HITBOX.h
-        );
-      }
-
       canvas.addEventListener("mousemove", function (e) {
         var pt = clientToCanvas(e.clientX, e.clientY);
-        hoveringFrame = !!(pt && hitFrame(pt));
-        hoveringNoteBoard = !!(pt && hitNoteBoard(pt));
-        if (pt && (hitMascot(pt) || hitLamp(pt) || hoveringFrame || hoveringNoteBoard)) {
+        if (pt && (hitMascot(pt) || hitLamp(pt))) {
           canvas.style.cursor = "pointer";
         } else {
           canvas.style.cursor = "default";
         }
-      });
-
-      canvas.addEventListener("mouseleave", function () {
-        hoveringFrame = false;
-        hoveringNoteBoard = false;
       });
 
       canvas.addEventListener("click", function (e) {
@@ -3931,20 +3139,7 @@
             msg = MASCOT_QUOTES[mascot.quoteIndex % MASCOT_QUOTES.length];
           }
           mascot.quoteIndex += 1;
-          showMascotMessage(msg, voiceActive && voiceMode === "local" ? "Oren · Suara" : "Oren", 4800);
-          if (typeof speakIfLocalVoiceActive === "function") {
-            speakIfLocalVoiceActive(msg);
-          }
-          return;
-        }
-
-        if (hitFrame(pt)) {
-          openPhotoModal();
-          return;
-        }
-
-        if (hitNoteBoard(pt)) {
-          openNoteBoardModal();
+          showMascotMessage(msg, "Oren", 4800);
           return;
         }
 
@@ -3953,17 +3148,19 @@
           persistState();
           syncLampDom();
           spawnSparkles(238, 108);
-          if (typeof speakIfLocalVoiceActive === "function") {
-            speakIfLocalVoiceActive(state.lampOn ? "Lampu meja dinyalakan." : "Lampu meja dimatikan.");
-          }
         }
       });
 
       window.addEventListener("resize", function () {
-        if (mascotBubbleEl.classList.contains("visible")) {
-          positionMascotBubble();
-        }
+        syncDynamicCanvasGrid();
       });
+
+      if (typeof ResizeObserver !== "undefined") {
+        var stageObserver = new ResizeObserver(function () {
+          syncDynamicCanvasGrid();
+        });
+        stageObserver.observe(canvasStage);
+      }
 
       /* Pre-seeded atmospheric scene entities */
       var stars = [];
@@ -3976,12 +3173,13 @@
       }
 
       var clouds = [
-        { x: 92, y: 24, w: 24, speed: 2.0 },
-        { x: 140, y: 34, w: 30, speed: 1.5 },
-        { x: 176, y: 22, w: 20, speed: 2.6 },
-        { x: 112, y: 39, w: 26, speed: 1.8 },
-        { x: 158, y: 27, w: 32, speed: 1.3 },
-        { x: 196, y: 36, w: 28, speed: 2.1 }
+        { x: 92, y: 24, w: 22, h: 6, speed: 2.2, minCover: 0.08 },
+        { x: 145, y: 34, w: 28, h: 7, speed: 1.6, minCover: 0.22 },
+        { x: 180, y: 22, w: 20, h: 6, speed: 2.7, minCover: 0.35 },
+        { x: 112, y: 40, w: 32, h: 8, speed: 1.3, minCover: 0.50 },
+        { x: 162, y: 29, w: 30, h: 7, speed: 1.9, minCover: 0.65 },
+        { x: 96, y: 19, w: 36, h: 8, speed: 1.5, minCover: 0.78 },
+        { x: 148, y: 20, w: 38, h: 9, speed: 1.2, minCover: 0.88 }
       ];
 
       var raindrops = [];
@@ -3990,26 +3188,30 @@
           x: 88 + (rIdx * 17) % 112,
           y: 18 + (rIdx * 23) % 80,
           len: 3 + (rIdx % 5),
-          speed: 68 + (rIdx % 6) * 14
+          speed: 70 + (rIdx % 6) * 15,
+          layer: rIdx % 2
         });
       }
 
-      var windowDrops = [];
-      for (var wd = 0; wd < 12; wd++) {
-        windowDrops.push({
-          x: 92 + (wd * 19) % 104,
-          y: 20 + (wd * 13) % 68,
-          speed: 3 + (wd % 3) * 1.6
+      var glassDrops = [];
+      for (var gd = 0; gd < 14; gd++) {
+        glassDrops.push({
+          x: 92 + ((gd * 29 + 7) % 104),
+          y: 22 + ((gd * 19 + 5) % 68),
+          speed: 5 + (gd % 4) * 2.5,
+          phase: gd * 0.7
         });
       }
 
       var snowflakes = [];
-      for (var sf = 0; sf < 36; sf++) {
+      for (var sn = 0; sn < 52; sn++) {
         snowflakes.push({
-          x: 88 + (sf * 29) % 112,
-          y: 18 + (sf * 19) % 80,
-          speed: 10 + (sf % 4) * 4,
-          phase: sf * 0.9
+          x: 88 + (sn * 21 + 5) % 112,
+          y: 18 + (sn * 17 + 3) % 80,
+          speed: 14 + (sn % 5) * 4,
+          sway: 1.5 + (sn % 3) * 1.2,
+          phase: sn * 0.85,
+          size: sn % 4 === 0 ? 2 : 1
         });
       }
 
@@ -4064,171 +3266,206 @@
         ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
       }
 
-      function getLightningIntensity(tSec, weatherKind) {
-        if (weatherKind !== "badai_petir") return 0;
-        // Irregular realistic storm lightning cycle every ~6.5 seconds
-        var cycle = tSec % 6.7;
-        if (cycle > 0.12 && cycle < 0.24) return 1;
-        if (cycle > 0.30 && cycle < 0.39) return 0.7;
-        if (cycle > 4.20 && cycle < 4.29) return 0.85;
-        return 0;
+      function getSkyPalette(atmo) {
+        var dp = atmo.dayPhase;
+        var wk = atmo.weatherKind;
+        var isStormy = wk === "heavy_rain" || wk === "thunderstorm";
+        var isWet = wk === "drizzle" || wk === "rain" || isStormy;
+        var isGloomy = wk === "overcast" || wk === "fog" || wk === "snow";
+
+        if (dp === "malam") {
+          if (isStormy) return ["#070B1A", "#0D1329", "#131C38", "#1A2647", "#213057", "#293B66"];
+          if (isWet || isGloomy) return ["#0B1024", "#111833", "#182142", "#202B52", "#293663", "#324173"];
+          return ["#0A0E24", "#0F1533", "#151D42", "#1B2552", "#222E63", "#2A3873"];
+        }
+        if (dp === "fajar") {
+          if (isWet || isStormy) return ["#262C47", "#3A3E5C", "#54526E", "#6F647B", "#887686", "#A38A92"];
+          if (isGloomy) return ["#384261", "#545978", "#736F8C", "#94849B", "#B39BA6", "#CFB5B5"];
+          return ["#232E5C", "#424678", "#7B5B87", "#BF7684", "#E89B7C", "#F7CA8D"];
+        }
+        if (dp === "senja") {
+          if (isStormy) return ["#1B1C36", "#2B2647", "#423357", "#5C405F", "#784E61", "#946166"];
+          if (isWet || isGloomy) return ["#2B2A4A", "#46385C", "#664969", "#875B70", "#A67375", "#C28F82"];
+          return ["#2C2354", "#59306B", "#9A436B", "#D4655D", "#EB9254", "#F5C26B"];
+        }
+        // siang (daytime)
+        if (isStormy) return ["#212D45", "#2C3B57", "#374969", "#44587B", "#52678D", "#63789E"];
+        if (isWet) return ["#304261", "#3D5275", "#4D648A", "#5F769C", "#7389AD", "#899EBF"];
+        if (wk === "fog") return ["#65758E", "#7888A1", "#8C9CB3", "#A1B0C4", "#B6C3D4", "#CAD5E3"];
+        if (wk === "snow") return ["#4F6482", "#627896", "#788EAB", "#90A5BF", "#AAC0D6", "#C4D6E8"];
+        if (wk === "overcast") return ["#3D4E6E", "#4D6082", "#607496", "#7589AB", "#8B9EBD", "#A3B4CF"];
+        if (wk === "partly_cloudy") return ["#3B76BF", "#4E8DD4", "#68A7E3", "#88C0F0", "#AAD5F7", "#CBE6FC"];
+        return ["#3473C4", "#4A8CE0", "#63A7EE", "#82C2F7", "#A4DBFC", "#C9ECFF"];
       }
 
       function drawSkyAndWindow(tSec, atmo, lightning) {
         var wx = 88, wy = 18, ww = 112, wh = 80;
-        var phase = atmo.phase;
-        var kind = atmo.weatherKind;
-        var isRainy = kind === "gerimis" || kind === "hujan" || kind === "hujan_deras" || kind === "badai_petir";
-        var isStormy = kind === "hujan_deras" || kind === "badai_petir";
-        var isOvercast = isRainy || kind === "berawan" || kind === "kabut" || kind === "salju" || atmo.cloudCover >= 75;
-        var windFactor = Math.max(0.55, Math.min(3.0, 0.55 + atmo.windSpeed / 14));
+        var dp = atmo.dayPhase;
+        var wk = atmo.weatherKind;
+        var isWet = atmo.rainIntensity > 0;
+        var isSnow = atmo.snowIntensity > 0;
 
         ctx.save();
         ctx.beginPath();
         ctx.rect(wx, wy, ww, wh);
         ctx.clip();
 
-        // Banded pixel sky gradients reflecting BOTH real-time time of day AND live weather overcast/storminess
-        var bands;
-        if (phase === "siang") {
-          if (isStormy) {
-            bands = ["#2C3852", "#374666", "#445578", "#53658A", "#64769C", "#7689AD"];
-          } else if (isOvercast) {
-            bands = ["#4A5C7A", "#5B6F8F", "#6F83A3", "#8396B5", "#99ABC7", "#B0C0D9"];
-          } else {
-            bands = ["#3E78C2", "#4F8ED6", "#66A7E6", "#83C0F2", "#A5D6FA", "#C4E6FC"];
-          }
-        } else if (phase === "fajar") {
-          if (isStormy) {
-            bands = ["#272847", "#3D3859", "#5B4A69", "#7A5E73", "#94747D", "#A68A8B"];
-          } else {
-            bands = ["#282E5C", "#4A4278", "#845882", "#C4747A", "#E89F7B", "#F7CE94"];
-          }
-        } else if (phase === "senja") {
-          if (isStormy) {
-            bands = ["#1F1D3A", "#36274A", "#573357", "#7A4559", "#965D5C", "#AD7963"];
-          } else {
-            bands = ["#2C2354", "#59306B", "#9A436B", "#D4655D", "#EB9254", "#F5C26B"];
-          }
-        } else {
-          // malam
-          if (isStormy) {
-            bands = ["#0A0E1E", "#10162B", "#161F3B", "#1E294A", "#263359", "#2F3E69"];
-          } else {
-            bands = ["#0A0E24", "#0F1533", "#151D42", "#1B2552", "#222E63", "#2A3873"];
-          }
-        }
-
+        // Real-time banded pixel sky gradient reflecting BOTH local time-of-day AND live weather
+        var bands = getSkyPalette(atmo);
         var bandH = Math.ceil(wh / bands.length);
         for (var b = 0; b < bands.length; b++) {
           px(wx, wy + b * bandH, ww, bandH + 1, bands[b]);
         }
 
-        // Celestial bodies (hidden naturally behind thick overcast/storms just like real weather!)
-        var skyClearEnough = !isRainy && kind !== "kabut" && kind !== "salju" && atmo.cloudCover < 80;
-        if (skyClearEnough) {
-          if (phase === "siang") {
-            px(176, 26, 10, 10, "#FFF1A8");
-            px(178, 28, 6, 6, "#FFE066");
-            px(175, 29, 1, 4, "#FFF1A8");
-            px(186, 29, 1, 4, "#FFF1A8");
-            px(179, 25, 4, 1, "#FFF1A8");
-            px(179, 36, 4, 1, "#FFF1A8");
-          } else if (phase === "fajar") {
-            px(108, 56, 14, 14, "#FFD58A");
-            px(110, 58, 10, 10, "#FFF2C2");
-          } else if (phase === "senja") {
-            px(136, 56, 16, 16, "#FFE07D");
-            px(138, 54, 12, 2, "#FFE07D");
-            px(134, 58, 2, 12, "#FFE07D");
-            px(152, 58, 2, 12, "#FFE07D");
-            px(138, 58, 12, 10, "#FFF4BA");
-          } else {
-            // Twinkling stars
-            var starCount = atmo.cloudCover > 50 ? 12 : stars.length;
-            for (var i = 0; i < starCount; i++) {
+        // Real-time celestial bodies (sun arc / dawn sun / sunset sun / stars & moon scaled by live cloud cover)
+        var skyClarity = Math.max(0, 1 - atmo.cloudCover * 0.95);
+        if (dp === "malam") {
+          // Twinkling stars fade smoothly behind real cloud cover
+          if (skyClarity > 0.12) {
+            for (var i = 0; i < stars.length; i++) {
               var st = stars[i];
               var tw = Math.sin(tSec * 2.4 + st.phase);
-              if (tw > -0.35) {
-                px(st.x, st.y, 1, 1, tw > 0.55 ? "#FFF7CC" : "#9AAAE0");
+              if (tw > -0.35 && (i / stars.length) <= skyClarity + 0.15) {
+                ctx.fillStyle = tw > 0.55
+                  ? "rgba(255, 247, 204, " + Math.min(1, skyClarity + 0.15).toFixed(2) + ")"
+                  : "rgba(154, 170, 224, " + Math.min(0.95, skyClarity).toFixed(2) + ")";
+                ctx.fillRect(st.x, st.y, 1, 1);
               }
             }
-            // Crescent Moon
+          }
+          // Crescent moon (veiled when overcast/stormy, bright when clear)
+          if (atmo.cloudCover < 0.88) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0.25, 1 - atmo.cloudCover * 0.8);
             px(175, 25, 9, 9, "#F7DC88");
             px(177, 24, 5, 1, "#F7DC88");
             px(177, 34, 5, 1, "#F7DC88");
             px(179, 25, 6, 7, bands[1]);
             px(181, 24, 4, 2, bands[0]);
+            ctx.restore();
+          }
+        } else if (dp === "fajar") {
+          if (atmo.cloudCover < 0.9) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0.22, 1 - atmo.cloudCover * 0.78);
+            px(108, 56, 14, 14, "#FFD285");
+            px(110, 54, 10, 2, "#FFD285");
+            px(110, 58, 10, 10, "#FFF2C2");
+            ctx.restore();
+          }
+        } else if (dp === "senja") {
+          if (atmo.cloudCover < 0.92) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0.22, 1 - atmo.cloudCover * 0.78);
+            px(136, 56, 16, 16, "#FFE07D");
+            px(138, 54, 12, 2, "#FFE07D");
+            px(134, 58, 2, 12, "#FFE07D");
+            px(152, 58, 2, 12, "#FFE07D");
+            px(138, 58, 12, 10, "#FFF4BA");
+            ctx.restore();
+          }
+        } else {
+          // Siang: Real-time sun arc across the window based on sunrise->sunset progress
+          if (atmo.cloudCover < 0.9) {
+            var sunX = Math.round(wx + 16 + atmo.sunProgress * (ww - 40));
+            var arcH = Math.sin(atmo.sunProgress * Math.PI);
+            var sunY = Math.round(wy + 34 - arcH * 24);
+            ctx.save();
+            ctx.globalAlpha = Math.max(0.2, 1 - atmo.cloudCover * 0.75);
+            // Soft solar halo on clear sunny days
+            if (wk === "clear" || wk === "partly_cloudy") {
+              ctx.fillStyle = "rgba(255, 244, 184, 0.16)";
+              ctx.fillRect(sunX - 4, sunY - 4, 18, 18);
+            }
+            px(sunX, sunY, 10, 10, "#FFF1A8");
+            px(sunX + 2, sunY + 2, 6, 6, "#FFE066");
+            px(sunX - 1, sunY + 3, 1, 4, "#FFF1A8");
+            px(sunX + 10, sunY + 3, 1, 4, "#FFF1A8");
+            px(sunX + 3, sunY - 1, 4, 1, "#FFF1A8");
+            px(sunX + 3, sunY + 10, 4, 1, "#FFF1A8");
+            ctx.restore();
           }
         }
 
-        // Real-time cloud cover controls number of drifting cloud layers & density
-        var cloudCount =
-          kind === "cerah" && atmo.cloudCover < 15 ? 0 :
-          isOvercast ? clouds.length :
-          Math.max(1, Math.min(clouds.length, Math.round((atmo.cloudCover / 100) * clouds.length)));
-
+        // Drifting pixel clouds driven by REAL cloud_cover & REAL wind_speed
+        var isDarkStorm = wk === "thunderstorm" || wk === "heavy_rain";
         var cloudColor =
-          isStormy ? (phase === "siang" ? "#5A698A" : "#3A4766") :
-          phase === "siang" ? (isOvercast ? "#C8D3E6" : "#F4F8FF") :
-          phase === "fajar" ? "#F2BCA0" :
-          phase === "senja" ? "#F7B385" :
-          (isOvercast ? "#344269" : "#243059");
+          dp === "malam" ? (isDarkStorm ? "#2B3654" : (isWet ? "#374566" : "#253159")) :
+          dp === "senja" ? (isDarkStorm ? "#594866" : (isWet ? "#7C6378" : "#F7B385")) :
+          dp === "fajar" ? (isWet ? "#8E8399" : "#FAD0B4") :
+          (isDarkStorm ? "#54637D" : (isWet ? "#7A8AA6" : (wk === "overcast" || wk === "fog" ? "#C2CDDE" : "#F5F9FF")));
 
         var cloudShadow =
-          isStormy ? (phase === "siang" ? "#3D4B69" : "#252E47") :
-          phase === "siang" ? (isOvercast ? "#9BA9C2" : "#CFE2F7") :
-          phase === "fajar" ? "#B57E85" :
-          phase === "senja" ? "#C96A6D" :
-          "#1A2345";
+          dp === "malam" ? (isDarkStorm ? "#1A2238" : "#1A2345") :
+          dp === "senja" ? (isDarkStorm ? "#3B304A" : (isWet ? "#5A475C" : "#C96A6D")) :
+          dp === "fajar" ? (isWet ? "#6A6078" : "#D49A92") :
+          (isDarkStorm ? "#39465E" : (isWet ? "#586782" : (wk === "overcast" || wk === "fog" ? "#95A3BA" : "#CFE2F7")));
 
-        for (var c = 0; c < cloudCount; c++) {
+        for (var c = 0; c < clouds.length; c++) {
           var cl = clouds[c];
-          var cx = wx - 34 + ((cl.x - wx + tSec * cl.speed * windFactor) % (ww + 68));
+          if (atmo.cloudCover < cl.minCover) continue;
+          var drift = tSec * cl.speed * atmo.windFactor;
+          var cx = wx - 40 + ((cl.x - wx + drift) % (ww + 80));
           px(cx + 4, cl.y, cl.w - 8, 4, cloudColor);
-          px(cx, cl.y + 3, cl.w, 4, cloudColor);
-          px(cx + 2, cl.y + 6, cl.w - 4, 2, cloudShadow);
+          px(cx, cl.y + 3, cl.w, cl.h - 2, cloudColor);
+          px(cx + 2, cl.y + cl.h, cl.w - 4, 2, cloudShadow);
         }
 
-        // Real-time Thunderstorm Forked Lightning Bolt behind city skyline
+        // Real thunderstorm pixel lightning bolt & sky flash
         if (lightning > 0) {
-          ctx.fillStyle = "rgba(220, 238, 255, " + (0.28 * lightning).toFixed(2) + ")";
+          ctx.fillStyle = "rgba(220, 238, 255, " + (0.34 * lightning).toFixed(2) + ")";
           ctx.fillRect(wx, wy, ww, wh);
-          var boltX = 122 + (Math.floor(tSec / 3) % 3) * 24;
-          px(boltX, wy + 4, 2, 10, "#FFFFFF");
-          px(boltX - 3, wy + 13, 4, 3, "#E6F4FF");
-          px(boltX - 4, wy + 16, 2, 11, "#FFFFFF");
-          px(boltX - 2, wy + 26, 4, 3, "#CFE9FF");
-          px(boltX, wy + 29, 2, 12, "#FFFFFF");
-          // Fork branch
-          px(boltX - 6, wy + 20, 3, 2, "#CFE9FF");
-          px(boltX - 8, wy + 22, 2, 7, "#E6F4FF");
+          if (atmo.lightningLevel >= 0.7) {
+            var boltX = wx + 24 + (Math.floor(tSec / 5.6) * 31) % 64;
+            px(boltX, wy + 12, 2, 10, "#FFFBE0");
+            px(boltX - 3, wy + 22, 4, 2, "#FFFBE0");
+            px(boltX - 4, wy + 24, 2, 12, "#D8F0FF");
+            px(boltX - 2, wy + 36, 4, 2, "#FFFBE0");
+            px(boltX, wy + 38, 2, 14, "#D8F0FF");
+            px(boltX + 2, wy + 28, 3, 1, "#A8DCFF");
+          }
+        }
+
+        // Distant foggy mist layer behind skyline
+        if (atmo.fogDensity > 0.25) {
+          var fogShift = Math.sin(tSec * 0.45 * atmo.windFactor) * 8;
+          ctx.fillStyle = dp === "malam"
+            ? "rgba(130, 152, 188, " + (0.20 * atmo.fogDensity).toFixed(2) + ")"
+            : "rgba(225, 235, 248, " + (0.34 * atmo.fogDensity).toFixed(2) + ")";
+          ctx.fillRect(wx, wy + 38, ww, wh - 38);
+          px(wx + fogShift - 10, wy + 52, ww + 20, 12, dp === "malam" ? "rgba(145,168,204,0.16)" : "rgba(238,244,252,0.28)");
         }
 
         // City Skyline
         var bldgMain =
-          phase === "siang" ? (isStormy ? "#2B3854" : "#4B6D9B") :
-          phase === "fajar" ? "#3D3559" :
-          phase === "senja" ? "#3A274A" :
-          (isStormy ? "#141C33" : "#111730");
+          dp === "malam" ? (isWet ? "#161E36" : "#111730") :
+          dp === "senja" ? (isWet ? "#2E2642" : "#3A274A") :
+          dp === "fajar" ? (isWet ? "#3F405C" : "#4E476B") :
+          (isDarkStorm ? "#2B3750" : (isWet ? "#384763" : (wk === "fog" ? "#6D7E96" : (wk === "overcast" ? "#41506B" : "#4B6D9B"))));
         var bldgAlt =
-          phase === "siang" ? (isStormy ? "#202A42" : "#3B5982") :
-          phase === "fajar" ? "#2E2745" :
-          phase === "senja" ? "#2A1C3A" :
-          "#0B1024";
+          dp === "malam" ? (isWet ? "#10162B" : "#0B1024") :
+          dp === "senja" ? (isWet ? "#211B33" : "#2A1C3A") :
+          dp === "fajar" ? (isWet ? "#30324A" : "#3B3654") :
+          (isDarkStorm ? "#202A40" : (isWet ? "#2B3850" : (wk === "fog" ? "#5D6E87" : (wk === "overcast" ? "#334059" : "#3B5982"))));
 
-        var lightsOn = phase === "malam" || phase === "senja" || phase === "fajar" || isStormy;
+        var lightsOn = dp === "malam" || dp === "senja" || dp === "fajar" || isDarkStorm || atmo.rainIntensity >= 0.5;
 
         for (var bi = 0; bi < buildings.length; bi++) {
           var bd = buildings[bi];
           var by = wy + wh - bd.h;
           px(bd.x, by, bd.w, bd.h, bd.shade === 0 ? bldgMain : bldgAlt);
+          // Crisp snow cap on building roofs during real snowfall
+          if (isSnow) {
+            px(bd.x, by, bd.w, 2, "#E8F1FC");
+          }
+          // Rooftop antenna
           if (bi % 2 === 0) {
             px(bd.x + Math.floor(bd.w / 2), by - 5, 1, 5, bldgAlt);
             if (lightsOn && Math.floor(tSec * 2 + bi) % 2 === 0) {
               px(bd.x + Math.floor(bd.w / 2), by - 6, 1, 1, "#F28B82");
             }
           }
+          // Building windows
           if (lightsOn) {
             for (var wy2 = by + 4; wy2 < wy + wh - 4; wy2 += 5) {
               for (var wx2 = bd.x + 2; wx2 < bd.x + bd.w - 3; wx2 += 4) {
@@ -4242,56 +3479,73 @@
           }
         }
 
-        // Fog / Mist layered bands across skyline
-        if (kind === "kabut") {
-          for (var f = 0; f < 4; f++) {
-            var fogX = wx - 30 + ((tSec * (2 + f * 0.7) * windFactor + f * 35) % (ww + 60));
-            ctx.fillStyle = "rgba(216, 226, 245, 0.22)";
-            ctx.fillRect(Math.round(fogX), wy + 34 + f * 11, 52, 6);
-          }
-          ctx.fillStyle = "rgba(195, 208, 232, 0.16)";
-          ctx.fillRect(wx, wy + 28, ww, wh - 28);
+        // Foreground rolling fog veil across city base
+        if (atmo.fogDensity > 0.35) {
+          var fDrift = (tSec * 4 * atmo.windFactor) % ww;
+          ctx.fillStyle = dp === "malam"
+            ? "rgba(155, 176, 208, " + (0.24 * atmo.fogDensity).toFixed(2) + ")"
+            : "rgba(238, 245, 255, " + (0.42 * atmo.fogDensity).toFixed(2) + ")";
+          ctx.fillRect(wx, wy + wh - 22, ww, 22);
+          ctx.fillRect(wx + (fDrift - ww), wy + wh - 30, ww, 10);
+          ctx.fillRect(wx + fDrift, wy + wh - 30, ww, 10);
         }
 
-        // Real-time Rain (Gerimis / Hujan / Hujan Deras / Badai Petir)
-        if (isRainy) {
-          var dropCount = kind === "gerimis" ? 20 : (kind === "hujan" ? 44 : 74);
-          var speedMult = kind === "gerimis" ? 0.65 : (kind === "hujan" ? 1.0 : 1.38);
-          var slant = Math.min(0.45, 0.10 + (atmo.windSpeed / 55));
-          var rainColor = phase === "siang" ? "rgba(215, 235, 255, 0.72)" : "rgba(154, 210, 245, 0.78)";
-          for (var ri = 0; ri < dropCount; ri++) {
+        // Real-time Rain (drizzle / rain / heavy rain / thunderstorm) scaled by intensity & wind slant
+        if (isWet) {
+          var activeDrops = Math.max(14, Math.round(raindrops.length * atmo.rainIntensity));
+          var slant = 0.16 * atmo.windFactor;
+          var dropAlpha = 0.45 + atmo.rainIntensity * 0.42;
+          var dropClr = "rgba(164, 218, 250, " + dropAlpha.toFixed(2) + ")";
+          var tailClr = "rgba(164, 218, 250, " + (dropAlpha * 0.5).toFixed(2) + ")";
+
+          for (var ri = 0; ri < activeDrops; ri++) {
             var rd = raindrops[ri];
-            var ry = wy + ((rd.y + tSec * rd.speed * speedMult) % wh);
-            var rx = wx + ((rd.x - wx - tSec * rd.speed * speedMult * slant + ww * 6) % ww);
-            var len = kind === "gerimis" ? Math.max(2, rd.len - 2) : rd.len;
-            px(rx, ry, 1, len, rainColor);
-            if (len >= 4) {
-              px(rx - 1, ry + len - 2, 1, 2, "rgba(154, 210, 245, 0.42)");
-            }
-            // Tiny splash pixel near window sill
-            if (ry > wy + wh - 6 && (ri % 3 === 0)) {
-              px(rx - 1, wy + wh - 2, 3, 1, "rgba(205, 234, 255, 0.55)");
+            var rSpeed = rd.speed * (0.72 + atmo.rainIntensity * 0.65);
+            var rLen = Math.max(2, Math.round(rd.len * (0.65 + atmo.rainIntensity * 0.6)));
+            var ry = wy + ((rd.y + tSec * rSpeed) % wh);
+            var rx = wx + ((rd.x - wx - tSec * rSpeed * slant + ww * 8) % ww);
+            px(rx, ry, 1, rLen, dropClr);
+            if (atmo.rainIntensity >= 0.45) {
+              px(rx - 1, ry + rLen - 2, 1, 2, tailClr);
             }
           }
-          // Raindrops gently sliding down the window glass
-          var glassDrops = kind === "gerimis" ? 4 : (kind === "hujan" ? 8 : 12);
-          for (var g = 0; g < glassDrops; g++) {
-            var gd = windowDrops[g];
-            var gy = wy + ((gd.y + tSec * gd.speed) % (wh - 4));
-            px(gd.x, gy, 1, 2, "rgba(220, 240, 255, 0.55)");
+
+          // Sliding water droplets / condensation beads on window glass during rain
+          var activeGlass = Math.max(4, Math.round(glassDrops.length * atmo.rainIntensity));
+          for (var gi = 0; gi < activeGlass; gi++) {
+            var gd = glassDrops[gi];
+            var gy = wy + 4 + ((gd.y - wy + tSec * gd.speed * (0.6 + atmo.rainIntensity)) % (wh - 8));
+            var gx = gd.x + Math.round(Math.sin(tSec * 1.1 + gd.phase) * 0.6);
+            px(gx, gy, 1, 2, "rgba(215, 240, 255, 0.55)");
+            px(gx, gy - 2, 1, 2, "rgba(164, 218, 250, 0.22)");
+          }
+
+          // Tiny raindrop splashes along the bottom window sill
+          for (var spx = 0; spx < 7; spx++) {
+            if (Math.sin(tSec * 14 + spx * 3.7) > (0.78 - atmo.rainIntensity * 0.35)) {
+              var sx = wx + 8 + ((spx * 15 + Math.floor(tSec * 12)) % (ww - 16));
+              px(sx, wy + wh - 2, 2, 1, "rgba(195, 232, 255, 0.7)");
+            }
           }
         }
 
-        // Real-time Snowfall (for winter cities)
-        if (kind === "salju") {
-          for (var si = 0; si < snowflakes.length; si++) {
-            var sfItem = snowflakes[si];
-            var sy = wy + ((sfItem.y + tSec * sfItem.speed) % wh);
-            var sx = wx + ((sfItem.x - wx + Math.sin(tSec * 1.8 + sfItem.phase) * 5 - tSec * windFactor * 2 + ww * 4) % ww);
-            px(sx, sy, si % 3 === 0 ? 2 : 1, si % 3 === 0 ? 2 : 1, "rgba(244, 248, 255, 0.9)");
+        // Real-time Snowfall drifting gently with wind gusts
+        if (isSnow) {
+          var activeSnow = Math.max(18, Math.round(snowflakes.length * atmo.snowIntensity));
+          for (var si = 0; si < activeSnow; si++) {
+            var sf = snowflakes[si];
+            var sy = wy + ((sf.y + tSec * sf.speed) % wh);
+            var sx = wx + ((sf.x - wx + Math.sin(tSec * 1.4 + sf.phase) * sf.sway * 3 - tSec * 7 * atmo.windFactor + ww * 8) % ww);
+            px(sx, sy, sf.size, sf.size, sf.size === 2 ? "#FFFFFF" : "rgba(230, 242, 255, 0.88)");
           }
-          // Light snow trim on outer window sill
-          px(wx, wy + wh - 2, ww, 2, "#E8F0FF");
+        }
+
+        // Subtle sunny golden window sunbeam streaks when clear/partly cloudy during day/sunset/dawn
+        if (!isWet && !isSnow && dp !== "malam" && atmo.cloudCover < 0.6) {
+          var beamClr = dp === "siang" ? "rgba(255, 248, 210, 0.08)" : "rgba(255, 206, 138, 0.11)";
+          ctx.fillStyle = beamClr;
+          ctx.fillRect(wx + 12, wy + 4, 10, wh - 4);
+          ctx.fillRect(wx + 30, wy + 4, 6, wh - 4);
         }
 
         // Subtle glass reflection diagonal
@@ -4305,16 +3559,22 @@
         px(wx - 4, wy - 4, ww + 8, 4, "#3A261E");
         px(wx - 4, wy + wh, ww + 8, 5, "#4E3429");
         px(wx - 6, wy + wh + 3, ww + 12, 3, "#664636");
+        // Snow dusting on outside ledge if snowing
+        if (isSnow) {
+          px(wx - 3, wy + wh - 1, ww + 6, 2, "#E8F1FC");
+        }
         px(wx - 4, wy, 4, wh, "#3A261E");
         px(wx + ww, wy, 4, wh, "#3A261E");
+        // Cross bars
         px(wx + Math.floor(ww / 2) - 1, wy, 3, wh, "#3A261E");
         px(wx, wy + Math.floor(wh * 0.56), ww, 2, "#3A261E");
 
-        // Cozy curtains on left & right of window
+        // Cozy curtains on left & right of window (gentle wind flutter when windy)
+        var cSway = atmo.windFactor > 1.35 ? Math.round(Math.sin(tSec * 2.8 * atmo.windFactor) * 1) : 0;
         px(wx - 7, wy - 5, 13, wh + 8, "#293157");
-        px(wx - 5, wy - 5, 3, wh + 8, "#364070");
+        px(wx - 5 + cSway, wy - 5, 3, wh + 8, "#364070");
         px(wx + ww - 6, wy - 5, 13, wh + 8, "#293157");
-        px(wx + ww + 2, wy - 5, 3, wh + 8, "#364070");
+        px(wx + ww + 2 - cSway, wy - 5, 3, wh + 8, "#364070");
         // Curtain rod
         px(wx - 11, wy - 7, ww + 22, 2, "#B89342");
         px(wx - 12, wy - 8, 3, 4, "#F2C94C");
@@ -4322,116 +3582,100 @@
       }
 
       function drawRoomBackground(tSec, atmo) {
-        var phase = atmo.phase;
-        var stormy = atmo.weatherKind === "hujan_deras" || atmo.weatherKind === "badai_petir";
+        var dp = atmo.dayPhase;
+        var isWet = atmo.rainIntensity > 0;
+        var isGloomy = atmo.weatherKind === "overcast" || atmo.weatherKind === "fog";
+        var floorY = 152 + sceneOffsetY;
+        var wainscotY = 118 + sceneOffsetY;
+
+        // Wall base tone shifts organically with real-time daylight, golden hour, & weather
         var wallColor =
-          phase === "siang" ? (stormy ? "#181E38" : "#212A4A") :
-          phase === "fajar" ? "#212140" :
-          phase === "senja" ? "#232140" : "#151A33";
-        var wallLower = phase === "siang" && !stormy ? "#1A223D" : "#11152A";
-        var xMin = -roomOffsetX;
-        var xMax = CANVAS_W - roomOffsetX;
-        var yMin = -roomOffsetY;
-        var yMax = CANVAS_H - roomOffsetY;
-        var fullW = CANVAS_W;
+          dp === "siang" ? (isWet ? "#1A223B" : (isGloomy ? "#1D2642" : "#243054")) :
+          dp === "senja" ? (isWet ? "#1C1B36" : "#272245") :
+          dp === "fajar" ? (isWet ? "#1B203B" : "#24254A") : "#151A33";
+        var wallLower =
+          dp === "siang" && !isWet ? "#1C2542" :
+          dp === "senja" && !isWet ? "#1E1938" : "#11152A";
 
-        // Upper wall extending full edge-to-edge
-        px(xMin, yMin, fullW, 152 - yMin, wallColor);
-        // Subtle vertical wallpaper stripes aligned to core grid
-        var startStripe = Math.floor(xMin / 16) * 16;
-        for (var wx = startStripe; wx < xMax; wx += 16) {
-          px(wx, yMin, 2, 152 - yMin, "rgba(255,255,255,0.025)");
+        // Full-bleed wall across entire dynamic canvas width & ceiling
+        px(0, 0, gridW, floorY, wallColor);
+        // Subtle vertical wallpaper stripes aligned with core room center
+        var firstStripe = ((sceneOffsetX % 16) + 16) % 16;
+        for (var wx = firstStripe; wx < gridW; wx += 16) {
+          px(wx, 0, 2, floorY, "rgba(255,255,255,0.025)");
         }
-        // Lower wainscoting & baseboard across full width
-        px(xMin, 118, fullW, 34, wallLower);
-        px(xMin, 116, fullW, 2, "#2A3259");
-        // Wooden floor across full width & height
-        px(xMin, 152, fullW, Math.max(64, yMax - 152), "#1C182B");
-        for (var fy = 156; fy < yMax; fy += 8) {
-          px(xMin, fy, fullW, 1, "#241F36");
+        // Lower wainscoting & baseboard spanning full width
+        px(0, wainscotY, gridW, floorY - wainscotY, wallLower);
+        px(0, wainscotY - 2, gridW, 2, "#2A3259");
+
+        // Ambient outdoor window light spill cast onto the bedroom wall
+        var spillColor =
+          dp === "senja" && !isWet ? "rgba(245, 168, 96, 0.08)" :
+          dp === "fajar" && !isWet ? "rgba(247, 190, 138, 0.07)" :
+          dp === "siang" && !isWet && !isGloomy ? "rgba(155, 212, 255, 0.07)" :
+          isWet ? "rgba(110, 160, 215, 0.05)" : "rgba(130, 160, 230, 0.03)";
+        ctx.fillStyle = spillColor;
+        ctx.fillRect(sceneOffsetX + 74, sceneOffsetY + 14, 140, 138);
+
+        // Full-bleed wooden floor extending cleanly to bottom edge
+        px(0, floorY, gridW, gridH - floorY, "#1C182B");
+        for (var fy = floorY + 4; fy < gridH; fy += 8) {
+          px(0, fy, gridW, 1, "#241F36");
         }
-        // Cozy woven floor rug
-        px(54, 186, 180, 26, "#28223D");
-        px(58, 189, 172, 20, "#31294A");
-        px(62, 192, 164, 2, "#8F6F36");
-        px(62, 204, 164, 2, "#8F6F36");
+        // Cozy woven floor rug anchored to core room
+        px(sceneOffsetX + 54, sceneOffsetY + 186, 180, 26, "#28223D");
+        px(sceneOffsetX + 58, sceneOffsetY + 189, 172, 20, "#31294A");
+        px(sceneOffsetX + 62, sceneOffsetY + 192, 164, 2, "#8F6F36");
+        px(sceneOffsetX + 62, sceneOffsetY + 204, 164, 2, "#8F6F36");
 
-        // Extra cozy side-wall decor when widescreen room expands left & right
-        if (roomOffsetX >= 18) {
-          // Left wing: tall potted monstera plant on the wooden floor
-          var lx0 = -Math.min(roomOffsetX - 4, 28);
-          var leafSway = Math.round(Math.sin(tSec * 1.3) * 1);
-          px(lx0 + 3, 144, 14, 14, "#A6533B");
-          px(lx0 + 2, 142, 16, 3, "#C46A4F");
-          px(lx0 + 8, 128, 3, 14, "#3F734C");
-          px(lx0 + 3 + leafSway, 124, 6, 7, "#5FA36E");
-          px(lx0 + 10 - leafSway, 121, 7, 8, "#4D8A5B");
-          px(lx0 + 6 + leafSway, 115, 7, 7, "#79BD84");
-
-          // Right wing: cozy bedside vinyl/speaker stand with small lantern glow
-          var rx0 = CORE_W + Math.min(Math.max(4, roomOffsetX - 24), 10);
-          px(rx0 + 2, 120, 18, 38, "#36231B");
-          px(rx0 + 3, 122, 16, 34, "#472E23");
-          px(rx0 + 6, 126, 10, 10, "#1D2442");
-          px(rx0 + 8, 128, 6, 6, "#2C3761");
-          px(rx0 + 10, 130, 2, 2, "#F2C94C");
-          px(rx0 + 6, 140, 10, 12, "#1D2442");
-          px(rx0 + 8, 143, 6, 6, "#2C3761");
-          // Tiny warm vinyl/diffuser on top
-          px(rx0 + 6, 115, 8, 5, "#293157");
-          px(rx0 + 8, 116, 4, 2, "#5FD3C6");
-        }
-
-        // String fairy lights stretching seamlessly across the entire upper wall
-        var lightStart = xMin + 4;
-        var lightEnd = xMax - 12;
-        var lightSpan = Math.max(1, lightEnd - lightStart);
+        // String fairy lights spanning smoothly across full wall width
+        var lightStart = 6;
+        var lightEnd = gridW - 6;
+        var lightSpan = Math.max(120, lightEnd - lightStart);
         for (var lx = lightStart; lx < lightEnd; lx += 14) {
           var sag = Math.round(Math.sin(((lx - lightStart) / lightSpan) * Math.PI) * 5);
-          px(lx, 7 + sag, 14, 1, "#2A3254");
+          var ly = sceneOffsetY + 7 + sag;
+          px(lx, ly, Math.min(14, lightEnd - lx), 1, "#2A3254");
           var glow = Math.sin(tSec * 2.2 + lx * 0.25) > -0.2;
-          px(lx + 6, 8 + sag, 2, 2, glow ? "#F2C94C" : "#9E7E32");
+          px(lx + 6, ly + 1, 2, 2, glow ? "#F2C94C" : "#9E7E32");
           if (glow) {
-            px(lx + 5, 8 + sag, 4, 2, "rgba(242, 201, 76, 0.28)");
+            px(lx + 5, ly + 1, 4, 2, "rgba(242, 201, 76, 0.28)");
           }
         }
       }
 
-      function drawBookshelf(tSec) {
+      function drawBookshelf(tSec, windFactor) {
+        // Empty oak display shelf ("rak kosong") replacing the bookshelf as the desktop shortcut area
         var bx = 10, by = 27, bw = 64, bh = 126;
-        // Shadow
+        // Soft drop shadow behind shelf
         px(bx + 3, by + 3, bw, bh, "rgba(0,0,0,0.35)");
-        // Outer oak frame
+        // Outer oak cabinet frame & recessed empty wood back panel
         px(bx, by, bw, bh, "#4A3123");
-        px(bx + 2, by + 2, bw - 4, bh - 4, "#2B1C14");
-        // Top bevel
+        px(bx + 2, by + 2, bw - 4, bh - 4, "#211612");
+        // Subtle vertical wood grain seams inside empty back panel
+        px(bx + 17, by + 2, 1, bh - 4, "#2A1C17");
+        px(bx + 32, by + 2, 1, bh - 4, "#2A1C17");
+        px(bx + 47, by + 2, 1, bh - 4, "#2A1C17");
+        // Subtle inner side depth shadow
+        px(bx + 2, by + 2, 2, bh - 4, "rgba(0,0,0,0.22)");
+        px(bx + bw - 4, by + 2, 2, bh - 4, "rgba(0,0,0,0.22)");
+        // Top beveled oak crown
         px(bx - 2, by - 1, bw + 4, 3, "#664533");
+        px(bx - 2, by - 1, bw + 4, 1, "#7A543E");
 
-        // 3 book tiers
-        for (var tier = 0; tier < 3; tier++) {
-          var sy = by + 22 + tier * 24;
-          px(bx + 2, sy, bw - 4, 3, "#5C3D2C");
-          var cursorX = bx + 4;
-          var list = booksShelfData[tier];
-          for (var i = 0; i < list.length; i++) {
-            var bk = list[i];
-            if (cursorX + bk.w > bx + bw - 4) break;
-            px(cursorX, sy - bk.h, bk.w, bk.h, bk.c);
-            px(cursorX + 1, sy - bk.h + 2, bk.w - 2, 1, "rgba(255,255,255,0.28)");
-            cursorX += bk.w + 1;
-          }
+        // 3 sturdy empty oak shelves dividing 4 clean spacious shortcut compartments
+        var shelfYs = [by + 31, by + 62, by + 93];
+        for (var s = 0; s < shelfYs.length; s++) {
+          var sy = shelfYs[s];
+          px(bx + 2, sy, bw - 4, 1, "#734E3A");
+          px(bx + 2, sy + 1, bw - 4, 2, "#5C3D2C");
+          px(bx + 2, sy + 3, bw - 4, 2, "rgba(0,0,0,0.30)");
         }
+        // Bottom shelf lip highlight
+        px(bx + 2, by + bh - 3, bw - 4, 1, "#5C3D2C");
 
-        // Bottom storage shelf with cozy box
-        var sy4 = by + 94;
-        px(bx + 2, sy4, bw - 4, 3, "#5C3D2C");
-        px(bx + 8, sy4 + 6, 22, 16, "#38426E");
-        px(bx + 15, sy4 + 11, 8, 2, "#F2C94C");
-        px(bx + 34, sy4 + 8, 20, 14, "#4E3A54");
-        px(bx + 40, sy4 + 12, 8, 2, "#E3B85A");
-
-        // Potted plant on top-left of bookshelf (leaves gently sway)
-        var sway = Math.round(Math.sin(tSec * 1.6) * 1);
+        // Potted plant on top-left of empty shelf (sways subtly with real wind)
+        var sway = Math.round(Math.sin(tSec * (1.5 * (windFactor || 1))) * 1);
         px(16, 18, 10, 8, "#B55D43");
         px(15, 17, 12, 2, "#CC7256");
         px(18 + sway, 10, 3, 7, "#5FA36E");
@@ -4441,39 +3685,40 @@
       }
 
       function drawRightWallPoster() {
-        // 1. Clickable wall photo frame (218, 18, 44x34) with crisp inner 40x30 photo area
-        var px0 = 218, py0 = 18;
-        px(px0 + 2, py0 + 2, 44, 34, "rgba(0,0,0,0.32)");
-        px(px0, py0, 44, 34, hoveringFrame ? "#F2C94C" : "#4A3123");
-        px(px0 + 1, py0 + 1, 42, 32, "#634230");
-
-        if (framePhotoImage) {
-          px(px0 + 2, py0 + 2, 40, 30, "#12182E");
-        } else {
-          drawDefaultPosterInto(ctx, px0 + 2, py0 + 2, 1);
-          ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
-          ctx.fillRect(px0 + 4, py0 + 4, 6, 1);
-          ctx.fillRect(px0 + 4, py0 + 5, 3, 1);
+        // Large framed gallery photo frame on right wall (outer 68x56, inner crisp photo 62x50)
+        var px0 = 211, py0 = 20, fw = 68, fh = 56;
+        // Soft drop shadow on wall
+        px(px0 + 2, py0 + 2, fw, fh, "rgba(6, 9, 20, 0.36)");
+        // Outer oak wooden frame + warm bevel highlight
+        px(px0, py0, fw, fh, "#4A3123");
+        px(px0, py0, fw, 1, "#6E4A35");
+        px(px0, py0, 1, fh, "#61412F");
+        px(px0 + 2, py0 + 2, fw - 4, fh - 4, "#332016");
+        // Default pixel twilight mountain artwork (shown when no custom photo is uploaded)
+        var ix = px0 + 3, iy = py0 + 3, iw = fw - 6, ih = fh - 6;
+        px(ix, iy, iw, ih, "#1A2347");
+        px(ix, iy + 26, iw, ih - 26, "#212C57");
+        // Moon + tiny pixel stars
+        px(ix + 44, iy + 8, 7, 7, "#F2C94C");
+        px(ix + 45, iy + 9, 5, 5, "#FFE07D");
+        px(ix + 10, iy + 9, 1, 1, "#D5DDF5");
+        px(ix + 24, iy + 6, 1, 1, "#D5DDF5");
+        px(ix + 33, iy + 14, 1, 1, "#9FAAD1");
+        // Layered pixel mountains filling enlarged frame cleanly
+        for (var m = 0; m < 22; m++) {
+          px(ix + 4 + m, iy + ih - 3 - m, 44 - m * 2, 1, "#2F3D73");
         }
-
-        // 2. Clickable Pixel Corkboard Note Frame ("Bingkai Note", 212, 56, 58x40)
-        var nx0 = 212, ny0 = 56, nw = 58, nh = 40;
-        px(nx0 + 2, ny0 + 2, nw, nh, "rgba(0,0,0,0.32)");
-        px(nx0, ny0, nw, nh, hoveringNoteBoard ? "#F2C94C" : "#4A3123");
-        px(nx0 + 1, ny0 + 1, nw - 2, nh - 2, "#6B4734");
-        // Warm textured corkboard interior
-        px(nx0 + 2, ny0 + 2, nw - 4, nh - 4, "#6E4C35");
-        for (var cy = ny0 + 4; cy < ny0 + nh - 3; cy += 4) {
-          for (var cx = nx0 + 4; cx < nx0 + nw - 3; cx += 6) {
-            px(cx + ((cy / 4) % 2) * 2, cy, 2, 1, "#5C3D2A");
-            px(cx + 3, cy + 1, 1, 1, "#825C41");
-          }
+        for (var m2 = 0; m2 < 16; m2++) {
+          px(ix + 24 + m2, iy + ih - 3 - m2, 32 - m2 * 2, 1, "#455894");
         }
-        // Brass corner tacks on the pixel note board frame
-        px(nx0 + 2, ny0 + 2, 1, 1, "#F2C94C");
-        px(nx0 + nw - 3, ny0 + 2, 1, 1, "#F2C94C");
-        px(nx0 + 2, ny0 + nh - 3, 1, 1, "#F2C94C");
-        px(nx0 + nw - 3, ny0 + nh - 3, 1, 1, "#F2C94C");
+        px(ix, iy + ih - 3, iw, 3, "#1D264A");
+
+        // Small sticky notes pinned cleanly beneath the enlarged frame (clear of desk lamp)
+        px(214, 81, 12, 10, "#F2C94C");
+        px(216, 84, 8, 1, "#4A3B14");
+        px(216, 87, 6, 1, "#4A3B14");
+        px(263, 81, 11, 9, "#5FD3C6");
+        px(265, 84, 7, 1, "#163B38");
       }
 
       function drawDeskAndSetup(tSec) {
@@ -4795,7 +4040,6 @@
       }
 
       var lastFrameTime = performance.now();
-
       var lastAtmoPhase = "";
       var lastAtmoKind = "";
 
@@ -4804,24 +4048,23 @@
         lastFrameTime = nowMs;
         var tSec = nowMs / 1000;
         var atmo = resolveEffectiveAtmosphere();
-        var lightning = getLightningIntensity(tSec, atmo.weatherKind);
+        var lightning = getLightningIntensity(tSec, atmo.lightningLevel);
 
-        if (atmo.phase !== lastAtmoPhase || atmo.weatherKind !== lastAtmoKind) {
-          lastAtmoPhase = atmo.phase;
+        if (atmo.dayPhase !== lastAtmoPhase || atmo.weatherKind !== lastAtmoKind) {
+          lastAtmoPhase = atmo.dayPhase;
           lastAtmoKind = atmo.weatherKind;
-          appShellEl.setAttribute("data-day-phase", atmo.phase);
+          appShellEl.setAttribute("data-day-phase", atmo.dayPhase);
           appShellEl.setAttribute("data-weather-kind", atmo.weatherKind);
         }
 
-        syncDynamicCanvasSize();
         updateMascotMovement(dt, nowMs);
 
-        // Draw layered scene back-to-front centered inside dynamic edge-to-edge canvas
-        ctx.save();
-        ctx.translate(roomOffsetX, roomOffsetY);
+        // Draw layered scene back-to-front (full-bleed room + centered core props)
         drawRoomBackground(tSec, atmo);
+        ctx.save();
+        ctx.translate(sceneOffsetX, sceneOffsetY);
         drawSkyAndWindow(tSec, atmo, lightning);
-        drawBookshelf(tSec);
+        drawBookshelf(tSec, atmo.windFactor);
         drawRightWallPoster();
         drawDeskAndSetup(tSec);
         drawCoderCharacter(tSec);
@@ -4829,30 +4072,25 @@
         updateAndDrawSparkles(dt);
         ctx.restore();
 
-        // Subtle lightning light spill across entire full-bleed room
+        // Real-time thunderstorm lightning ambient flash spilling inside the room
         if (lightning > 0) {
-          ctx.fillStyle = "rgba(195, 222, 255, " + (0.09 * lightning).toFixed(3) + ")";
-          ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+          ctx.fillStyle = "rgba(210, 232, 255, " + (0.11 * lightning).toFixed(3) + ")";
+          ctx.fillRect(0, 0, gridW, gridH);
         }
 
-        // Cozy ambient dimming across entire full-bleed room when lamp is OFF
-        var isDarkWeather = atmo.phase === "malam" || atmo.weatherKind === "hujan_deras" || atmo.weatherKind === "badai_petir";
-        var isDimmedRoom = !state.lampOn && isDarkWeather;
-        if (isDimmedRoom) {
+        // Cozy ambient dimming when lamp is OFF at night or stormy rain
+        if (!state.lampOn && (atmo.dayPhase === "malam" || atmo.rainIntensity >= 0.5)) {
           ctx.fillStyle = "rgba(8, 12, 28, 0.24)";
-          ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+          ctx.fillRect(0, 0, gridW, gridH);
         }
-        syncWallFrameOverlay(isDimmedRoom);
-        syncWallNoteBoardOverlay(isDimmedRoom);
 
         requestAnimationFrame(renderScene);
       }
 
       /* =====================================================================
-         8. VOICE COMPANION (100% STANDALONE LOCAL VOICE + OPTIONAL LIVE BRIDGE)
+         8. GEMINI LIVE API VOICE COMPANION (REAL-TIME WEBSOCKET BRIDGE)
          ===================================================================== */
       var voiceToggleBtn = document.getElementById("voiceToggleBtn");
-      var voiceMode = "off"; // "off" | "local" | "live"
       var voiceWs = null;
       var inputAudioCtx = null;
       var outputAudioCtx = null;
@@ -4861,170 +4099,6 @@
       var nextPlayTime = 0;
       var activeOutputSources = [];
       var liveTranscriptBuffer = "";
-      var speechRec = null;
-      var speechRecRestartTimer = null;
-
-      function playCatChime() {
-        try {
-          var AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          var actx = new AudioCtx();
-          var now = actx.currentTime;
-          [587.33, 880].forEach(function (freq, idx) {
-            var osc = actx.createOscillator();
-            var gain = actx.createGain();
-            osc.type = "triangle";
-            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-            gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
-            gain.gain.exponentialRampToValueAtTime(0.06, now + idx * 0.08 + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.16);
-            osc.connect(gain);
-            gain.connect(actx.destination);
-            osc.start(now + idx * 0.08);
-            osc.stop(now + idx * 0.08 + 0.18);
-          });
-          setTimeout(function () {
-            try { actx.close(); } catch (e) {}
-          }, 500);
-        } catch (err) {
-          // Ignore audio fallback failure
-        }
-      }
-
-      function pickIndonesianVoice() {
-        try {
-          if (!window.speechSynthesis || !window.speechSynthesis.getVoices) return null;
-          var voices = window.speechSynthesis.getVoices() || [];
-          var idVoice = voices.find(function (v) {
-            return v.lang && v.lang.toLowerCase().indexOf("id") === 0;
-          });
-          if (idVoice) return idVoice;
-          var msVoice = voices.find(function (v) {
-            return v.lang && v.lang.toLowerCase().indexOf("ms") === 0;
-          });
-          return msVoice || voices[0] || null;
-        } catch (err) {
-          return null;
-        }
-      }
-
-      function speakLocalIndonesian(text) {
-        if (!text) return;
-        try {
-          if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
-            window.speechSynthesis.cancel();
-            var utter = new SpeechSynthesisUtterance(text);
-            utter.lang = "id-ID";
-            utter.rate = 1.03;
-            utter.pitch = 1.08;
-            var v = pickIndonesianVoice();
-            if (v) utter.voice = v;
-            window.speechSynthesis.speak(utter);
-            return;
-          }
-        } catch (err) {
-          // Fallback to gentle chime
-        }
-        playCatChime();
-      }
-
-      function speakIfLocalVoiceActive(text) {
-        if (voiceActive && voiceMode === "local") {
-          speakLocalIndonesian(text);
-        }
-      }
-
-      function parseLocalVoiceCommand(rawTranscript) {
-        var t = (rawTranscript || "").toLowerCase().trim();
-        if (!t) return { action: "chat" };
-        if (/(mati|padam|tutup).*(lampu)|lampu.*(mati|off|padam)/.test(t)) return { action: "lamp", value: false };
-        if (/(nyala|hidup|buka).*(lampu)|lampu.*(nyala|on|hidup)/.test(t)) return { action: "lamp", value: true };
-        if (/\blampu\b/.test(t)) return { action: "lamp_toggle" };
-        if (/(jeda|pause|hentikan|berhenti|stop).*(pomodoro|timer|fokus|rehat)/.test(t) || /^(jeda|pause)$/.test(t)) {
-          return { action: "pomo_pause" };
-        }
-        if (/(rehat panjang|istirahat panjang|15 menit)/.test(t)) return { action: "pomo_start", mode: "long" };
-        if (/(rehat|istirahat|break)/.test(t)) return { action: "pomo_start", mode: "short" };
-        if (/(mulai|jalan|start).*(fokus|pomodoro|belajar|kerja)|\bpomodoro\b/.test(t)) {
-          return { action: "pomo_start", mode: "focus" };
-        }
-        if (/(langit|mode|suasana).*(siang)/.test(t)) return { action: "sky", value: "siang" };
-        if (/(langit|mode|suasana).*(senja|sore)/.test(t)) return { action: "sky", value: "senja" };
-        if (/(langit|mode|suasana).*(malam)/.test(t)) return { action: "sky", value: "malam" };
-        if (/(langit|mode|suasana).*(hujan)/.test(t)) return { action: "sky", value: "hujan" };
-        if (/(langit|mode|suasana).*(auto|otomatis|asli)/.test(t)) return { action: "sky", value: "auto" };
-        if (/(cuaca|suhu|temperatur|mendung|hujan nggak|panas nggak)/.test(t)) return { action: "weather" };
-        if (/(jam berapa|pukul berapa|tanggal berapa|hari apa|weton|neptu)/.test(t)) return { action: "time" };
-        if (/(agenda|tugas|to-do|todo|kerjaan)/.test(t)) return { action: "agenda" };
-        if (/(catatan|note|bingkai)/.test(t)) return { action: "notes" };
-        return { action: "chat" };
-      }
-
-      function buildLocalBriefing() {
-        var now = new Date();
-        var hh = String(now.getHours()).padStart(2, "0");
-        var mm = String(now.getMinutes()).padStart(2, "0");
-        var pending = state.todos.filter(function (t) { return !t.done; }).length;
-        var tempLabel = weatherTempEl.textContent && weatherTempEl.textContent !== "--°C"
-          ? "Cuaca " + state.city.name + " " + weatherTempEl.textContent + " " + (liveWeather.text || "") + ". "
-          : "";
-        var taskLabel = pending > 0
-          ? "Masih ada " + pending + " agenda hari ini."
-          : "Semua agenda hari ini sudah beres!";
-        return "Halo " + state.userName + "! Sekarang pukul " + hh + "." + mm + ". " + tempLabel + taskLabel;
-      }
-
-      function handleLocalVoiceCommand(transcript) {
-        var cmd = parseLocalVoiceCommand(transcript);
-        var reply = "";
-        if (cmd.action === "lamp" || cmd.action === "lamp_toggle") {
-          state.lampOn = cmd.action === "lamp" ? cmd.value : !state.lampOn;
-          persistState();
-          syncLampDom();
-          spawnSparkles(238, 108);
-          reply = state.lampOn ? "Siap, lampu meja sudah dinyalakan!" : "Oke, lampu meja sudah dimatikan.";
-        } else if (cmd.action === "pomo_start") {
-          startPomodoroMode(cmd.mode);
-          reply = cmd.mode === "focus"
-            ? "Pomodoro fokus 25 menit dimulai! Semangat ya!"
-            : "Waktu rehat dimulai, regangkan bahu sebentar ya.";
-        } else if (cmd.action === "pomo_pause") {
-          stopPomodoroLoop();
-          renderPomodoro();
-          reply = "Timer Pomodoro dijeda dulu.";
-        } else if (cmd.action === "sky") {
-          state.skyMode = cmd.value;
-          persistState();
-          syncSkyButtons();
-          reply = "Suasana langit diubah ke mode " + cmd.value + ".";
-        } else if (cmd.action === "weather") {
-          reply = "Cuaca di " + state.city.name + " saat ini " + weatherTempEl.textContent + ", " + (liveWeather.text || "terpantau") + ".";
-        } else if (cmd.action === "time") {
-          var now = new Date();
-          var weton = getWetonJawa(now.getFullYear(), now.getMonth(), now.getDate());
-          reply = "Sekarang pukul " + String(now.getHours()).padStart(2, "0") + "." + String(now.getMinutes()).padStart(2, "0") +
-            ", hari " + weton.label + " dengan neptu " + weton.neptuTotal + ".";
-        } else if (cmd.action === "agenda") {
-          var pendingList = state.todos.filter(function (t) { return !t.done; });
-          if (pendingList.length === 0) {
-            reply = "Keren! Semua agenda hari ini sudah selesai.";
-          } else {
-            reply = "Ada " + pendingList.length + " agenda tersisa. Berikutnya: " + pendingList[0].text + ".";
-          }
-        } else if (cmd.action === "notes") {
-          if (state.notes.length === 0) {
-            reply = "Bingkai note dinding masih kosong.";
-          } else {
-            reply = "Ada " + state.notes.length + " catatan di dinding. Pertama: " + state.notes[0].text + ".";
-          }
-        } else {
-          reply = MASCOT_QUOTES[mascot.quoteIndex % MASCOT_QUOTES.length];
-          mascot.quoteIndex += 1;
-        }
-        spawnSparkles(mascot.x, mascot.y);
-        showMascotMessage(reply, "Oren · Suara", 5600);
-        speakLocalIndonesian(reply);
-      }
 
       function float32ToPcm16Base64(float32Arr) {
         var buf = new ArrayBuffer(float32Arr.length * 2);
@@ -5078,8 +4152,13 @@
         if (outputAudioCtx) nextPlayTime = outputAudioCtx.currentTime;
       }
 
-      function cleanupLiveWsAudio() {
+      function stopVoiceSession(message) {
+        voiceActive = false;
+        voiceToggleBtn.classList.remove("active");
+        voiceToggleBtn.setAttribute("aria-pressed", "false");
+        voiceToggleBtn.textContent = "Suara";
         stopAllOutputAudio();
+
         if (micProcessor) {
           try { micProcessor.disconnect(); } catch (e) {}
           micProcessor = null;
@@ -5100,90 +4179,22 @@
           try { voiceWs.close(); } catch (e) {}
           voiceWs = null;
         }
-      }
-
-      function stopVoiceSession(message) {
-        voiceActive = false;
-        voiceMode = "off";
-        voiceToggleBtn.classList.remove("active");
-        voiceToggleBtn.setAttribute("aria-pressed", "false");
-        voiceToggleBtn.textContent = "Suara";
-        cleanupLiveWsAudio();
-        if (speechRecRestartTimer) {
-          clearTimeout(speechRecRestartTimer);
-          speechRecRestartTimer = null;
-        }
-        if (speechRec) {
-          try { speechRec.onend = null; speechRec.stop(); } catch (e) {}
-          speechRec = null;
-        }
-        try {
-          if (window.speechSynthesis) window.speechSynthesis.cancel();
-        } catch (e) {}
         if (message) {
           showMascotMessage(message, "Oren", 4200);
         }
       }
 
-      function startLocalVoiceSession() {
-        cleanupLiveWsAudio();
-        voiceActive = true;
-        voiceMode = "local";
-        voiceToggleBtn.classList.add("active");
-        voiceToggleBtn.setAttribute("aria-pressed", "true");
-        voiceToggleBtn.textContent = "Hentikan";
-        spawnSparkles(mascot.x, mascot.y);
-
-        var briefing = buildLocalBriefing();
-        showMascotMessage(briefing, "Oren · Suara", 6000);
-        speakLocalIndonesian(briefing);
-
-        var SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SpeechRecCtor) {
-          try {
-            speechRec = new SpeechRecCtor();
-            speechRec.lang = "id-ID";
-            speechRec.continuous = true;
-            speechRec.interimResults = false;
-            speechRec.onresult = function (ev) {
-              if (!voiceActive || voiceMode !== "local") return;
-              var lastRes = ev.results[ev.results.length - 1];
-              if (lastRes && lastRes.isFinal && lastRes[0] && lastRes[0].transcript) {
-                handleLocalVoiceCommand(lastRes[0].transcript);
-              }
-            };
-            speechRec.onerror = function () {
-              // Keep local TTS voice active even if wallpaper host blocks mic
-              if (speechRec) {
-                try { speechRec.onend = null; } catch (e) {}
-                speechRec = null;
-              }
-            };
-            speechRec.onend = function () {
-              if (voiceActive && voiceMode === "local" && speechRec) {
-                speechRecRestartTimer = setTimeout(function () {
-                  if (voiceActive && voiceMode === "local" && speechRec) {
-                    try { speechRec.start(); } catch (e) {}
-                  }
-                }, 400);
-              }
-            };
-            speechRec.start();
-          } catch (err) {
-            speechRec = null;
-          }
-        }
-      }
-
       async function startVoiceSession() {
-        // In standalone wallpaper mode (file:// or offline host), always run 100% local voice companion
-        if (window.location.protocol === "file:" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          startLocalVoiceSession();
+        if (window.location.protocol === "file:") {
+          showMascotMessage("Mode suara live butuh server aktif. Mode wallpaper lokal tetap jalan penuh!", "Oren", 4500);
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showMascotMessage("Browser ini belum mendukung mikrofon untuk obrolan suara.", "Oren", 4200);
           return;
         }
 
         voiceActive = true;
-        voiceMode = "live";
         liveTranscriptBuffer = "";
         voiceToggleBtn.classList.add("active");
         voiceToggleBtn.setAttribute("aria-pressed", "true");
@@ -5200,7 +4211,6 @@
           var proto = window.location.protocol === "https:" ? "wss:" : "ws:";
           voiceWs = new WebSocket(proto + "//" + window.location.host + "/live");
 
-          var liveReady = false;
           voiceWs.onopen = function () {
             var source = inputAudioCtx.createMediaStreamSource(micStream);
             micProcessor = inputAudioCtx.createScriptProcessor(4096, 1, 1);
@@ -5217,7 +4227,6 @@
             try {
               var msg = JSON.parse(ev.data);
               if (msg.ready) {
-                liveReady = true;
                 showMascotMessage("Halo! Oren siap mendengarkan. Bicara saja ya!", "Oren · Live", 0);
               }
               if (msg.audio) {
@@ -5235,7 +4244,7 @@
                 liveTranscriptBuffer = "";
               }
               if (msg.error) {
-                startLocalVoiceSession();
+                stopVoiceSession("Suara gagal: " + msg.error);
               }
             } catch (e) {
               // Ignore non-JSON frame
@@ -5243,28 +4252,22 @@
           };
 
           voiceWs.onerror = function () {
-            if (voiceActive && !liveReady) {
-              startLocalVoiceSession();
-            }
+            stopVoiceSession("Server suara tidak terjangkau saat ini.");
           };
 
           voiceWs.onclose = function () {
-            if (voiceActive && voiceMode === "live") {
-              if (!liveReady) {
-                startLocalVoiceSession();
-              } else {
-                stopVoiceSession("Sesi suara selesai.");
-              }
+            if (voiceActive) {
+              stopVoiceSession("Sesi suara selesai.");
             }
           };
         } catch (err) {
-          startLocalVoiceSession();
+          stopVoiceSession("Izin mikrofon diperlukan untuk mengobrol langsung dengan Oren.");
         }
       }
 
       voiceToggleBtn.addEventListener("click", function () {
         if (voiceActive) {
-          stopVoiceSession("Suara Oren dimatikan. Sampai jumpa!");
+          stopVoiceSession("Obrolan suara dimatikan. Sampai jumpa!");
         } else {
           startVoiceSession();
         }
@@ -5284,50 +4287,17 @@
       renderCountdown();
       renderJournal();
       renderStickyNotes();
+      renderWallPhotoUi();
+      syncSceneExpanded();
       syncSkyButtons();
       syncLampDom();
-      syncDynamicCanvasSize();
-      loadActiveFramePhoto(state.framePhoto);
-      window.addEventListener("resize", function () {
-        syncDynamicCanvasSize();
-        lastOverlayGeomKey = "";
-        lastNoteBoardGeomKey = "";
-        syncWallFrameOverlay();
-        syncWallNoteBoardOverlay();
-      });
-      if (typeof ResizeObserver === "function") {
-        try {
-          new ResizeObserver(function () {
-            syncDynamicCanvasSize();
-            lastOverlayGeomKey = "";
-            lastNoteBoardGeomKey = "";
-            syncWallFrameOverlay();
-            syncWallNoteBoardOverlay();
-          }).observe(canvasStage);
-        } catch (err) {
-          // Ignore ResizeObserver fallback
-        }
-      }
+      syncDynamicCanvasGrid();
 
       if (state.weatherCache) {
         applyWeatherData(state.weatherCache);
       }
       fetchWeather();
       setInterval(fetchWeather, 5 * 60 * 1000);
-
-      // Hydrate from IndexedDB if localStorage was cleared or quota-trimmed across reboots
-      readIndexedDbState(STORAGE_KEY, function (idbData) {
-        if (!idbData) return;
-        var storedTs = typeof stored.updatedAt === "number" ? stored.updatedAt : 0;
-        var idbTs = typeof idbData.updatedAt === "number" ? idbData.updatedAt : 1;
-        if (idbTs > storedTs) {
-          applyImportedStateObject(idbData);
-          safeWriteStorage(STORAGE_KEY, state);
-        } else if (!state.framePhoto && typeof idbData.framePhoto === "string" && idbData.framePhoto.indexOf("data:image/") === 0) {
-          state.framePhoto = idbData.framePhoto;
-          loadActiveFramePhoto(state.framePhoto);
-        }
-      });
 
       requestAnimationFrame(renderScene);
     })();

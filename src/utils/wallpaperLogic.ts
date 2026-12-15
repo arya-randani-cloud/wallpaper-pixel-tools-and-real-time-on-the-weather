@@ -60,66 +60,354 @@ export function clientToCanvasContain(
   return { x: cx, y: cy };
 }
 
-export type WeatherKind =
-  | "cerah"
-  | "cerah_berawan"
-  | "berawan"
-  | "kabut"
-  | "gerimis"
-  | "hujan"
-  | "hujan_deras"
-  | "badai_petir"
-  | "salju";
-
 export type DayPhase = "fajar" | "siang" | "senja" | "malam";
 
-export function classifyWmoWeather(code: number): { text: string; kind: WeatherKind } {
-  if (code === 0) return { text: "Cerah", kind: "cerah" };
-  if (code === 1 || code === 2) return { text: "Cerah Berawan", kind: "cerah_berawan" };
-  if (code === 3) return { text: "Mendung", kind: "berawan" };
-  if (code === 45 || code === 48) return { text: "Berkabut", kind: "kabut" };
-  if (code >= 51 && code <= 57) return { text: "Gerimis", kind: "gerimis" };
-  if (code === 61 || code === 63 || code === 80 || code === 81) return { text: "Hujan", kind: "hujan" };
-  if (code === 65 || code === 66 || code === 67 || code === 82) return { text: "Hujan Deras", kind: "hujan_deras" };
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { text: "Salju", kind: "salju" };
-  if (code >= 95) return { text: "Badai Petir", kind: "badai_petir" };
-  return { text: "Berawan", kind: "berawan" };
+export type WeatherKind =
+  | "clear"
+  | "partly_cloudy"
+  | "overcast"
+  | "fog"
+  | "drizzle"
+  | "rain"
+  | "heavy_rain"
+  | "snow"
+  | "thunderstorm";
+
+export interface WmoWeatherClassification {
+  text: string;
+  kind: WeatherKind;
+  cond: "clear" | "cloudy" | "rain";
+  icon: "sun" | "partly" | "cloud" | "fog" | "drizzle" | "rain" | "snow" | "storm";
+  defaultCloudCover: number;
+  rainIntensity: number;
+  snowIntensity: number;
+  fogDensity: number;
+  lightningLevel: number;
+}
+
+export function classifyWmoWeather(code: number): WmoWeatherClassification {
+  if (code === 0) {
+    return {
+      text: "Cerah",
+      kind: "clear",
+      cond: "clear",
+      icon: "sun",
+      defaultCloudCover: 0.08,
+      rainIntensity: 0,
+      snowIntensity: 0,
+      fogDensity: 0,
+      lightningLevel: 0,
+    };
+  }
+  if (code === 1 || code === 2) {
+    return {
+      text: code === 1 ? "Sebagian Cerah" : "Cerah Berawan",
+      kind: "partly_cloudy",
+      cond: "clear",
+      icon: "partly",
+      defaultCloudCover: code === 1 ? 0.3 : 0.55,
+      rainIntensity: 0,
+      snowIntensity: 0,
+      fogDensity: 0,
+      lightningLevel: 0,
+    };
+  }
+  if (code === 3) {
+    return {
+      text: "Berawan Tebal",
+      kind: "overcast",
+      cond: "cloudy",
+      icon: "cloud",
+      defaultCloudCover: 0.92,
+      rainIntensity: 0,
+      snowIntensity: 0,
+      fogDensity: 0.12,
+      lightningLevel: 0,
+    };
+  }
+  if (code === 45 || code === 48) {
+    return {
+      text: code === 48 ? "Kabut Tebal" : "Berkabut",
+      kind: "fog",
+      cond: "cloudy",
+      icon: "fog",
+      defaultCloudCover: 0.78,
+      rainIntensity: 0,
+      snowIntensity: 0,
+      fogDensity: code === 48 ? 0.92 : 0.72,
+      lightningLevel: 0,
+    };
+  }
+  if (code >= 51 && code <= 57) {
+    return {
+      text: "Gerimis",
+      kind: "drizzle",
+      cond: "rain",
+      icon: "drizzle",
+      defaultCloudCover: 0.85,
+      rainIntensity: code >= 55 ? 0.42 : 0.28,
+      snowIntensity: 0,
+      fogDensity: 0.22,
+      lightningLevel: 0,
+    };
+  }
+  if (code === 65 || code === 67 || code === 82) {
+    return {
+      text: "Hujan Deras",
+      kind: "heavy_rain",
+      cond: "rain",
+      icon: "rain",
+      defaultCloudCover: 0.98,
+      rainIntensity: 0.92,
+      snowIntensity: 0,
+      fogDensity: 0.34,
+      lightningLevel: 0.15,
+    };
+  }
+  if ((code >= 61 && code <= 66) || code === 80 || code === 81) {
+    return {
+      text: code === 61 || code === 80 ? "Hujan Ringan" : "Hujan Sedang",
+      kind: "rain",
+      cond: "rain",
+      icon: "rain",
+      defaultCloudCover: 0.9,
+      rainIntensity: code === 61 || code === 80 ? 0.55 : 0.72,
+      snowIntensity: 0,
+      fogDensity: 0.22,
+      lightningLevel: 0,
+    };
+  }
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+    return {
+      text: code === 75 || code === 86 ? "Salju Lebat" : "Bersalju",
+      kind: "snow",
+      cond: "cloudy",
+      icon: "snow",
+      defaultCloudCover: 0.85,
+      rainIntensity: 0,
+      snowIntensity: code === 75 || code === 86 ? 0.9 : 0.58,
+      fogDensity: 0.28,
+      lightningLevel: 0,
+    };
+  }
+  if (code >= 95) {
+    return {
+      text: code >= 96 ? "Badai Petir Hebat" : "Badai Petir",
+      kind: "thunderstorm",
+      cond: "rain",
+      icon: "storm",
+      defaultCloudCover: 1,
+      rainIntensity: 1,
+      snowIntensity: 0,
+      fogDensity: 0.38,
+      lightningLevel: 1,
+    };
+  }
+  return {
+    text: "Berawan",
+    kind: "overcast",
+    cond: "cloudy",
+    icon: "cloud",
+    defaultCloudCover: 0.7,
+    rainIntensity: 0,
+    snowIntensity: 0,
+    fogDensity: 0.08,
+    lightningLevel: 0,
+  };
+}
+
+export function parseIsoLocalMinutes(isoLike?: string | null): number | null {
+  if (!isoLike || typeof isoLike !== "string") return null;
+  const match = isoLike.match(/T(\d{2}):(\d{2})/);
+  if (!match) return null;
+  const hh = Number(match[1]);
+  const mm = Number(match[2]);
+  if (!Number.isFinite(hh) || !Number.isFinite(mm)) return null;
+  return hh * 60 + mm;
 }
 
 export function resolveDayPhase(
-  minutesOfDay: number,
+  localMinutes: number,
   sunriseMinutes?: number | null,
-  sunsetMinutes?: number | null
-): DayPhase {
-  const sr = typeof sunriseMinutes === "number" ? sunriseMinutes : 6 * 60;
-  const ss = typeof sunsetMinutes === "number" ? sunsetMinutes : 18 * 60;
-  if (minutesOfDay >= sr - 35 && minutesOfDay <= sr + 40) return "fajar";
-  if (minutesOfDay >= ss - 45 && minutesOfDay <= ss + 35) return "senja";
-  if (minutesOfDay > sr + 40 && minutesOfDay < ss - 45) return "siang";
-  return "malam";
+  sunsetMinutes?: number | null,
+  isDayFlag?: number | null
+): { phase: DayPhase; sunProgress: number } {
+  const sr = typeof sunriseMinutes === "number" && Number.isFinite(sunriseMinutes) ? sunriseMinutes : 355; // 05:55
+  const ss = typeof sunsetMinutes === "number" && Number.isFinite(sunsetMinutes) ? sunsetMinutes : 1075; // 17:55
+  const daySpan = Math.max(60, ss - sr);
+  const rawProgress = (localMinutes - sr) / daySpan;
+  const sunProgress = Math.max(0, Math.min(1, rawProgress));
+
+  if (localMinutes >= sr - 35 && localMinutes <= sr + 45) {
+    return { phase: "fajar", sunProgress };
+  }
+  if (localMinutes >= ss - 55 && localMinutes <= ss + 35) {
+    return { phase: "senja", sunProgress };
+  }
+  if (localMinutes > sr + 45 && localMinutes < ss - 55) {
+    return { phase: "siang", sunProgress };
+  }
+  if (isDayFlag === 1 && localMinutes >= sr - 60 && localMinutes <= ss + 60) {
+    return { phase: "siang", sunProgress };
+  }
+  return { phase: "malam", sunProgress };
+}
+
+export interface LiveWeatherInput {
+  weather_code: number;
+  wind_speed_10m?: number;
+  cloud_cover?: number;
+  precipitation?: number;
+  is_day?: number;
+  utc_offset_seconds?: number;
+  sunrise?: string | null;
+  sunset?: string | null;
+}
+
+export interface RealtimeAtmosphere {
+  dayPhase: DayPhase;
+  weatherKind: WeatherKind;
+  cloudCover: number;
+  rainIntensity: number;
+  snowIntensity: number;
+  fogDensity: number;
+  lightningLevel: number;
+  windFactor: number;
+  sunProgress: number;
+  isLive: boolean;
+  label: string;
+}
+
+export function computeCityLocalMinutes(now: Date, utcOffsetSeconds?: number | null): number {
+  if (typeof utcOffsetSeconds === "number" && Number.isFinite(utcOffsetSeconds)) {
+    const shifted = new Date(now.getTime() + utcOffsetSeconds * 1000);
+    return shifted.getUTCHours() * 60 + shifted.getUTCMinutes();
+  }
+  return now.getHours() * 60 + now.getMinutes();
 }
 
 export function resolveRealtimeAtmosphere(
   skyMode: string,
-  minutesOfDay: number,
-  weather: {
-    kind: WeatherKind;
-    cloudCover: number;
-    windSpeed: number;
-    sunriseMinutes?: number | null;
-    sunsetMinutes?: number | null;
+  now: Date,
+  weather: LiveWeatherInput | null
+): RealtimeAtmosphere {
+  if (skyMode !== "auto") {
+    if (skyMode === "siang") {
+      return {
+        dayPhase: "siang",
+        weatherKind: "clear",
+        cloudCover: 0.22,
+        rainIntensity: 0,
+        snowIntensity: 0,
+        fogDensity: 0,
+        lightningLevel: 0,
+        windFactor: 1,
+        sunProgress: 0.55,
+        isLive: false,
+        label: "Preview Siang Cerah",
+      };
+    }
+    if (skyMode === "senja") {
+      return {
+        dayPhase: "senja",
+        weatherKind: "partly_cloudy",
+        cloudCover: 0.42,
+        rainIntensity: 0,
+        snowIntensity: 0,
+        fogDensity: 0.08,
+        lightningLevel: 0,
+        windFactor: 1.05,
+        sunProgress: 0.94,
+        isLive: false,
+        label: "Preview Senja",
+      };
+    }
+    if (skyMode === "malam") {
+      return {
+        dayPhase: "malam",
+        weatherKind: "clear",
+        cloudCover: 0.16,
+        rainIntensity: 0,
+        snowIntensity: 0,
+        fogDensity: 0,
+        lightningLevel: 0,
+        windFactor: 0.8,
+        sunProgress: 0,
+        isLive: false,
+        label: "Preview Malam",
+      };
+    }
+    // "hujan"
+    return {
+      dayPhase: "malam",
+      weatherKind: "thunderstorm",
+      cloudCover: 0.98,
+      rainIntensity: 0.92,
+      snowIntensity: 0,
+      fogDensity: 0.28,
+      lightningLevel: 0.85,
+      windFactor: 1.75,
+      sunProgress: 0,
+      isLive: false,
+      label: "Preview Hujan",
+    };
   }
-): { phase: DayPhase; weatherKind: WeatherKind; cloudCover: number; windSpeed: number } {
-  if (skyMode === "siang") return { phase: "siang", weatherKind: "cerah_berawan", cloudCover: 28, windSpeed: 8 };
-  if (skyMode === "senja") return { phase: "senja", weatherKind: "cerah_berawan", cloudCover: 40, windSpeed: 10 };
-  if (skyMode === "malam") return { phase: "malam", weatherKind: "cerah", cloudCover: 18, windSpeed: 6 };
-  if (skyMode === "hujan") return { phase: "malam", weatherKind: "hujan_deras", cloudCover: 92, windSpeed: 18 };
+
+  const localMins = computeCityLocalMinutes(now, weather?.utc_offset_seconds);
+  const srMins = parseIsoLocalMinutes(weather?.sunrise);
+  const ssMins = parseIsoLocalMinutes(weather?.sunset);
+  const { phase, sunProgress } = resolveDayPhase(localMins, srMins, ssMins, weather?.is_day);
+
+  const cls = classifyWmoWeather(weather ? weather.weather_code : 0);
+  const liveCloud =
+    weather && typeof weather.cloud_cover === "number" && Number.isFinite(weather.cloud_cover)
+      ? Math.max(0, Math.min(1, weather.cloud_cover / 100))
+      : cls.defaultCloudCover;
+  const cloudCover = Math.max(cls.defaultCloudCover * 0.5, liveCloud);
+
+  let rainIntensity = cls.rainIntensity;
+  if (weather && typeof weather.precipitation === "number" && weather.precipitation > 0 && cls.snowIntensity === 0) {
+    const precipBoost = Math.min(1, 0.25 + weather.precipitation / 8);
+    rainIntensity = Math.max(rainIntensity, precipBoost);
+  }
+
+  const windKmh =
+    weather && typeof weather.wind_speed_10m === "number" && Number.isFinite(weather.wind_speed_10m)
+      ? weather.wind_speed_10m
+      : 8;
+  const windFactor = Math.max(0.45, Math.min(2.8, 0.55 + windKmh / 18));
+
+  const phaseLabel =
+    phase === "fajar" ? "Fajar" :
+    phase === "siang" ? "Siang" :
+    phase === "senja" ? "Senja" : "Malam";
+
   return {
-    phase: resolveDayPhase(minutesOfDay, weather.sunriseMinutes, weather.sunsetMinutes),
-    weatherKind: weather.kind,
-    cloudCover: Math.max(0, Math.min(100, weather.cloudCover)),
-    windSpeed: Math.max(0, weather.windSpeed),
+    dayPhase: phase,
+    weatherKind: cls.kind,
+    cloudCover,
+    rainIntensity,
+    snowIntensity: cls.snowIntensity,
+    fogDensity: cls.fogDensity,
+    lightningLevel: cls.lightningLevel,
+    windFactor,
+    sunProgress,
+    isLive: true,
+    label: `${cls.text} · ${phaseLabel}`,
   };
+}
+
+export function resolveSkyMode(
+  skyMode: string,
+  hour: number,
+  weatherCondition: "clear" | "cloudy" | "rain"
+): string {
+  if (skyMode !== "auto") return skyMode;
+  if (weatherCondition === "rain") return "hujan";
+  if (hour >= 19 || hour < 5) return "malam";
+  if (hour >= 16 && hour < 19) return "senja";
+  if (weatherCondition === "cloudy") return "mendung";
+  return "siang";
 }
 
 export function formatCountdownDays(targetYmd: string, todayYmd: string): string {
@@ -131,178 +419,109 @@ export function formatCountdownDays(targetYmd: string, todayYmd: string): string
   return `H+${Math.abs(diff)}`;
 }
 
-export function computeCoverCrop(
-  srcW: number,
-  srcH: number,
-  dstW: number,
-  dstH: number
-): { sx: number; sy: number; sw: number; sh: number } {
-  if (srcW <= 0 || srcH <= 0 || dstW <= 0 || dstH <= 0) {
-    return { sx: 0, sy: 0, sw: Math.max(0, srcW), sh: Math.max(0, srcH) };
-  }
-  const srcRatio = srcW / srcH;
-  const dstRatio = dstW / dstH;
-  if (srcRatio > dstRatio) {
-    const sw = srcH * dstRatio;
-    return { sx: (srcW - sw) / 2, sy: 0, sw, sh: srcH };
-  }
-  const sh = srcW / dstRatio;
-  return { sx: 0, sy: (srcH - sh) / 2, sw: srcW, sh };
+export interface CanvasSubRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
-export function quantizePixelChannel(value: number, levels = 6): number {
-  const clamped = Math.max(0, Math.min(255, value));
-  if (levels <= 1) return Math.round(clamped);
-  const step = 255 / (levels - 1);
-  return Math.round(Math.round(clamped / step) * step);
+export interface ProjectedCssRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
 }
 
 export function computeCanvasSubRect(
-  containerW: number,
-  containerH: number,
-  subRect: { x: number; y: number; w: number; h: number },
+  sub: CanvasSubRect,
+  stageWidth: number,
+  stageHeight: number,
   canvasW = 288,
   canvasH = 216
-): RectBox | null {
-  const scale = Math.min(containerW / canvasW, containerH / canvasH);
+): ProjectedCssRect | null {
+  const scale = Math.min(stageWidth / canvasW, stageHeight / canvasH);
   if (scale <= 0) return null;
   const renderW = canvasW * scale;
   const renderH = canvasH * scale;
-  const offsetX = (containerW - renderW) / 2;
-  const offsetY = (containerH - renderH) / 2;
+  const offsetX = (stageWidth - renderW) / 2;
+  const offsetY = (stageHeight - renderH) / 2;
   return {
-    left: offsetX + subRect.x * scale,
-    top: offsetY + subRect.y * scale,
-    width: subRect.w * scale,
-    height: subRect.h * scale,
+    left: offsetX + sub.x * scale,
+    top: offsetY + sub.y * scale,
+    width: sub.w * scale,
+    height: sub.h * scale,
   };
 }
+
+export interface DynamicPixelGrid {
+  gridW: number;
+  gridH: number;
+  offsetX: number;
+  offsetY: number;
+}
+
+export function computeDynamicPixelGrid(
+  stageWidth: number,
+  stageHeight: number,
+  coreW = 288,
+  coreH = 216,
+  minBottomPad = 14
+): DynamicPixelGrid {
+  if (stageWidth <= 0 || stageHeight <= 0) {
+    return { gridW: coreW, gridH: coreH + minBottomPad, offsetX: 0, offsetY: 2 };
+  }
+  const needH = coreH + minBottomPad;
+  const stageRatio = stageWidth / stageHeight;
+  const needRatio = coreW / needH;
+
+  if (stageRatio >= needRatio) {
+    const gridH = needH;
+    const gridW = Math.max(coreW, Math.round(gridH * stageRatio));
+    const offsetX = Math.floor((gridW - coreW) / 2);
+    const offsetY = 2;
+    return { gridW, gridH, offsetX, offsetY };
+  }
+
+  const gridW = coreW;
+  const gridH = Math.max(needH, Math.round(gridW / stageRatio));
+  const extraY = gridH - coreH - minBottomPad;
+  const offsetY = Math.max(2, Math.floor(extraY * 0.45) + 2);
+  return { gridW, gridH, offsetX: 0, offsetY };
+}
+
+const ALLOWED_SHORTCUT_PROTOCOLS = new Set([
+  "http:",
+  "https:",
+  "vscode:",
+  "spotify:",
+  "discord:",
+  "steam:",
+  "figma:",
+  "notion:",
+  "slack:",
+  "whatsapp:",
+  "tg:",
+  "ms-settings:",
+  "ms-windows-store:",
+  "calculator:",
+  "mailto:",
+  "file:",
+]);
 
 export function sanitizeShortcutUrl(raw: string): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
-  const lower = trimmed.toLowerCase();
-  // Reject unsafe executable/inline script schemes
-  if (lower.startsWith("javascript:") || lower.startsWith("data:") || lower.startsWith("vbscript:")) {
+  const hasScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed);
+  const candidate = hasScheme ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    if (!ALLOWED_SHORTCUT_PROTOCOLS.has(parsed.protocol.toLowerCase())) {
+      return null;
+    }
+    return parsed.href;
+  } catch {
     return null;
   }
-  // Allow safe web URLs and desktop app URI protocols (e.g. vscode://, spotify://, discord://, ms-settings://, mailto:)
-  if (/^[a-z][a-z0-9+.-]*:(\/\/)?/i.test(trimmed)) {
-    return trimmed;
-  }
-  // Bare domain like "github.com" or "notion.so" -> default to https://
-  if (/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(trimmed)) {
-    return `https://${trimmed}`;
-  }
-  return null;
 }
 
-export function computeDynamicCanvasLayout(
-  stageW: number,
-  stageH: number,
-  coreW = 288,
-  coreH = 216
-): { canvasW: number; canvasH: number; offsetX: number; offsetY: number } {
-  if (stageW <= 0 || stageH <= 0) {
-    return { canvasW: coreW, canvasH: coreH, offsetX: 0, offsetY: 0 };
-  }
-  const stageRatio = stageW / stageH;
-  const coreRatio = coreW / coreH;
-  if (stageRatio >= coreRatio) {
-    const canvasH = coreH;
-    const canvasW = Math.max(coreW, Math.round(coreH * stageRatio));
-    return {
-      canvasW,
-      canvasH,
-      offsetX: Math.floor((canvasW - coreW) / 2),
-      offsetY: 0,
-    };
-  }
-  const canvasW = coreW;
-  const canvasH = Math.max(coreH, Math.round(coreW / stageRatio));
-  return {
-    canvasW,
-    canvasH,
-    offsetX: 0,
-    offsetY: Math.floor((canvasH - coreH) * 0.55),
-  };
-}
-
-export type LocalVoiceCommand =
-  | { action: "lamp"; value: boolean }
-  | { action: "lamp_toggle" }
-  | { action: "pomo_start"; mode: "focus" | "short" | "long" }
-  | { action: "pomo_pause" }
-  | { action: "sky"; value: "auto" | "siang" | "senja" | "malam" | "hujan" }
-  | { action: "weather" }
-  | { action: "time" }
-  | { action: "agenda" }
-  | { action: "notes" }
-  | { action: "chat" };
-
-export function parseLocalVoiceCommand(rawTranscript: string): LocalVoiceCommand {
-  const t = (rawTranscript || "").toLowerCase().trim();
-  if (!t) return { action: "chat" };
-
-  if (/(mati|padam|tutup).*(lampu)|lampu.*(mati|off|padam)/.test(t)) {
-    return { action: "lamp", value: false };
-  }
-  if (/(nyala|hidup|buka).*(lampu)|lampu.*(nyala|on|hidup)/.test(t)) {
-    return { action: "lamp", value: true };
-  }
-  if (/\blampu\b/.test(t)) {
-    return { action: "lamp_toggle" };
-  }
-
-  if (/(jeda|pause|hentikan|berhenti|stop).*(pomodoro|timer|fokus|rehat)/.test(t) || /^(jeda|pause)$/.test(t)) {
-    return { action: "pomo_pause" };
-  }
-  if (/(rehat panjang|istirahat panjang|15 menit)/.test(t)) {
-    return { action: "pomo_start", mode: "long" };
-  }
-  if (/(rehat|istirahat|break)/.test(t)) {
-    return { action: "pomo_start", mode: "short" };
-  }
-  if (/(mulai|jalan|start).*(fokus|pomodoro|belajar|kerja)|\bpomodoro\b/.test(t)) {
-    return { action: "pomo_start", mode: "focus" };
-  }
-
-  if (/(langit|mode|suasana).*(siang)/.test(t)) return { action: "sky", value: "siang" };
-  if (/(langit|mode|suasana).*(senja|sore)/.test(t)) return { action: "sky", value: "senja" };
-  if (/(langit|mode|suasana).*(malam)/.test(t)) return { action: "sky", value: "malam" };
-  if (/(langit|mode|suasana).*(hujan)/.test(t)) return { action: "sky", value: "hujan" };
-  if (/(langit|mode|suasana).*(auto|otomatis|asli)/.test(t)) return { action: "sky", value: "auto" };
-
-  if (/(cuaca|suhu|temperatur|mendung|hujan nggak|panas nggak)/.test(t)) {
-    return { action: "weather" };
-  }
-  if (/(jam berapa|pukul berapa|tanggal berapa|hari apa|weton|neptu)/.test(t)) {
-    return { action: "time" };
-  }
-  if (/(agenda|tugas|to-do|todo|kerjaan)/.test(t)) {
-    return { action: "agenda" };
-  }
-  if (/(catatan|note|bingkai)/.test(t)) {
-    return { action: "notes" };
-  }
-
-  return { action: "chat" };
-}
-
-export function buildEmbeddedStatePatch(
-  htmlSource: string,
-  stateSnapshot: Record<string, unknown>,
-  framePhoto: string | null
-): string {
-  const safeStateJson = JSON.stringify(stateSnapshot).replace(/<\//g, "<\\/");
-  const safePhotoJson = JSON.stringify(framePhoto || "").replace(/<\//g, "<\\/");
-  let patched = htmlSource.replace(
-    /var EMBEDDED_INITIAL_STATE = [\s\S]*?;\s*\/\/\s*__EMBEDDED_STATE_END__/,
-    `var EMBEDDED_INITIAL_STATE = ${safeStateJson}; // __EMBEDDED_STATE_END__`
-  );
-  patched = patched.replace(
-    /var EMBEDDED_FRAME_PHOTO = "[^"]*";/,
-    `var EMBEDDED_FRAME_PHOTO = ${safePhotoJson};`
-  );
-  return patched;
-}
