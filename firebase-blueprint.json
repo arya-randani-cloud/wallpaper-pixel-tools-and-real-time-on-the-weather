@@ -1,0 +1,186 @@
+{
+  "entities": {
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Root personal wallpaper workspace document serving as Master Gate for user todos, journal entries, and sticky notes.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the workspace owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Greeting name displayed on the wallpaper.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "migratedLocal": {
+          "type": "boolean",
+          "description": "Sentinel flag indicating whether initial local items were migrated once."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the workspace was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the workspace was last updated."
+        }
+      },
+      "required": ["ownerId", "displayName", "migratedLocal", "createdAt", "updatedAt"]
+    },
+    "TodoItem": {
+      "title": "TodoItem",
+      "description": "Daily agenda item synced in real-time between the web manager and desktop wallpaper.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "text": {
+          "type": "string",
+          "description": "Task title text.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "done": {
+          "type": "boolean",
+          "description": "Completion state of the agenda item."
+        },
+        "order": {
+          "type": "number",
+          "description": "Numeric ordering priority for display."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the task was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the task was last updated."
+        }
+      },
+      "required": ["ownerId", "text", "done", "order", "createdAt", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Daily journal entry synced in real-time between the web manager and desktop wallpaper.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "text": {
+          "type": "string",
+          "description": "Journal note content.",
+          "minLength": 1,
+          "maxLength": 280
+        },
+        "dateLabel": {
+          "type": "string",
+          "description": "Human-readable localized date/time label.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the journal entry was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the journal entry was last updated."
+        }
+      },
+      "required": ["ownerId", "text", "dateLabel", "createdAt", "updatedAt"]
+    },
+    "StickyNote": {
+      "title": "StickyNote",
+      "description": "Floating desktop sticky note synced in real-time between the web manager and desktop wallpaper.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "text": {
+          "type": "string",
+          "description": "Sticky note body text.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "color": {
+          "type": "string",
+          "description": "Sticky note accent color.",
+          "enum": ["gold", "sage", "sky", "rose"],
+          "maxLength": 10
+        },
+        "x": {
+          "type": "number",
+          "description": "Horizontal canvas coordinate in pixels."
+        },
+        "y": {
+          "type": "number",
+          "description": "Vertical canvas coordinate in pixels."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the sticky note was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the sticky note was last updated."
+        }
+      },
+      "required": ["ownerId", "text", "color", "x", "y", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/Workspace"
+      },
+      "description": "Personal wallpaper workspace root document serving as Master Gate for user-owned subcollections."
+    },
+    "/users/{userId}/todos/{todoId}": {
+      "schema": {
+        "$ref": "#/entities/TodoItem"
+      },
+      "description": "Real-time daily agenda items belonging to the authenticated user."
+    },
+    "/users/{userId}/journal/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/JournalEntry"
+      },
+      "description": "Real-time daily journal entries belonging to the authenticated user."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": {
+        "$ref": "#/entities/StickyNote"
+      },
+      "description": "Real-time floating sticky notes belonging to the authenticated user."
+    }
+  }
+}

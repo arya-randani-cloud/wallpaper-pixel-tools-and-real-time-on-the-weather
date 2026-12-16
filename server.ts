@@ -28,16 +28,65 @@ async function startServer() {
   const app = express();
   const server = http.createServer(app);
 
-  // Serve raw standalone index.html so users can download the exact single-file wallpaper
+  // Serve self-contained standalone index.html with embedded GIF data URIs so offline Lively Wallpaper works with zero broken assets
+  const EMBEDDED_GIF_PATHS = [
+    "/assets/aistudio/1797307978845_a02874d1.gif",
+    "/assets/aistudio/1797307634709_1f4e3a24.gif",
+    "/assets/aistudio/1797307750938_5d0b3be8.gif",
+  ];
+  let cachedStandaloneHtml: string | null = null;
+  let cachedHtmlMtimeMs = 0;
+
+  // Serve public Firebase web config for index.html CDN ESM cloud sync
+  app.get("/firebase-applet-config.json", (req, res, next) => {
+    if ("import" in req.query || "raw" in req.query || "url" in req.query) {
+      next();
+      return;
+    }
+    const cfgPath = path.resolve(__dirname, "firebase-applet-config.json");
+    if (!fs.existsSync(cfgPath)) {
+      res.status(404).json({ error: "firebase-applet-config.json tidak ditemukan." });
+      return;
+    }
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.sendFile(cfgPath);
+  });
+
   app.get("/api/standalone-html", (_req, res) => {
     const htmlPath = path.resolve(__dirname, "index.html");
+    const cfgPath = path.resolve(__dirname, "firebase-applet-config.json");
     if (!fs.existsSync(htmlPath)) {
       res.status(404).json({ error: "index.html tidak ditemukan." });
       return;
     }
-    res.setHeader("Content-Type", "text/html; charset=utf-8");
-    res.setHeader("Content-Disposition", 'attachment; filename="index.html"');
-    res.sendFile(htmlPath);
+    try {
+      const stat = fs.statSync(htmlPath);
+      const cfgMtime = fs.existsSync(cfgPath) ? fs.statSync(cfgPath).mtimeMs : 0;
+      const cacheKey = stat.mtimeMs + cfgMtime;
+      if (!cachedStandaloneHtml || cacheKey !== cachedHtmlMtimeMs) {
+        let html = fs.readFileSync(htmlPath, "utf-8");
+        for (const webPath of EMBEDDED_GIF_PATHS) {
+          const diskPath = path.resolve(__dirname, "public", webPath.replace(/^\/+/, ""));
+          if (fs.existsSync(diskPath)) {
+            const b64 = fs.readFileSync(diskPath).toString("base64");
+            const dataUri = `data:image/gif;base64,${b64}`;
+            html = html.split(`src="${webPath}"`).join(`src="${dataUri}"`);
+          }
+        }
+        if (fs.existsSync(cfgPath)) {
+          const safeCfg = fs.readFileSync(cfgPath, "utf-8").trim().replace(/<\//g, "<\\/");
+          const cfgScript = `<script>window.__FIREBASE_CONFIG__=${safeCfg};</scr` + `ipt>`;
+          html = html.replace("</head>", `  ${cfgScript}\n</head>`);
+        }
+        cachedStandaloneHtml = html;
+        cachedHtmlMtimeMs = cacheKey;
+      }
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.setHeader("Content-Disposition", 'attachment; filename="index.html"');
+      res.send(cachedStandaloneHtml);
+    } catch {
+      res.status(500).json({ error: "Gagal menyiapkan file standalone wallpaper." });
+    }
   });
 
   // WebSocket bridge for Gemini Live API (gemini-4-live)
@@ -169,12 +218,38 @@ async function startServer() {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
-      appType: "spa",
+      appType: "custom",
     });
+
     app.use(vite.middlewares);
+
+    app.get(["/kelola", "/kelola/"], async (req, res, next) => {
+      try {
+        const kelolaPath = path.resolve(__dirname, "kelola.html");
+        const raw = fs.readFileSync(kelolaPath, "utf-8");
+        const transformed = await vite.transformIndexHtml(req.originalUrl, raw);
+        res.status(200).set({ "Content-Type": "text/html; charset=utf-8" }).end(transformed);
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    app.get("*", async (req, res, next) => {
+      try {
+        const indexPath = path.resolve(__dirname, "index.html");
+        const raw = fs.readFileSync(indexPath, "utf-8");
+        const transformed = await vite.transformIndexHtml(req.originalUrl, raw);
+        res.status(200).set({ "Content-Type": "text/html; charset=utf-8" }).end(transformed);
+      } catch (err) {
+        next(err);
+      }
+    });
   } else {
     const distDir = path.resolve(__dirname, "dist");
     app.use(express.static(distDir));
+    app.get(["/kelola", "/kelola/"], (_req, res) => {
+      res.sendFile(path.resolve(distDir, "kelola.html"));
+    });
     app.get("*", (_req, res) => {
       res.sendFile(path.resolve(distDir, "index.html"));
     });

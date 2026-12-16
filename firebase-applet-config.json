@@ -1,0 +1,12 @@
+{
+  "projectId": "my-project-scoring",
+  "appId": "1:359913773684:web:61ffd7ada589d36f368f21",
+  "apiKey": "AIzaSyDUAGd3XVVPa08NrGLRFRgdYKoIuEwgg_s",
+  "authDomain": "my-project-scoring.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-ruangfokuspixela-e2d357f3-68e1-41b5-a30e-bf3547f625d8",
+  "storageBucket": "my-project-scoring.firebasestorage.app",
+  "messagingSenderId": "359913773684",
+  "measurementId": "",
+  "oAuthClientId": "359913773684-jh6fatqpjtouudu907hdr9fq7n5avavs.apps.googleusercontent.com",
+  "recaptchaSiteKey": ""
+}

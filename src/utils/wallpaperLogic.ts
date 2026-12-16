@@ -490,6 +490,99 @@ export function computeDynamicPixelGrid(
   return { gridW, gridH, offsetX: 0, offsetY };
 }
 
+export type SkyMode = "auto" | "siang" | "senja" | "malam" | "hujan";
+
+export type GifSceneKey = "siang" | "senja" | "malam";
+
+export interface GifSceneState {
+  gifKey: GifSceneKey;
+  filterCss: string;
+  tintCss: string;
+  rainIntensity: number;
+  snowIntensity: number;
+  fogDensity: number;
+  lightningLevel: number;
+  sceneLabel: string;
+}
+
+export function resolveGifSceneState(
+  atmo: {
+    dayPhase: DayPhase;
+    weatherKind: WeatherKind;
+    cloudCover: number;
+    rainIntensity: number;
+    snowIntensity: number;
+    fogDensity: number;
+    lightningLevel: number;
+  },
+  skyMode: SkyMode = "auto"
+): GifSceneState {
+  let gifKey: GifSceneKey;
+  if (skyMode === "siang") {
+    gifKey = "siang";
+  } else if (skyMode === "senja") {
+    gifKey = "senja";
+  } else if (skyMode === "malam" || skyMode === "hujan") {
+    gifKey = "malam";
+  } else {
+    if (atmo.dayPhase === "siang") gifKey = "siang";
+    else if (atmo.dayPhase === "fajar" || atmo.dayPhase === "senja") gifKey = "senja";
+    else gifKey = "malam";
+  }
+
+  let filterCss = "none";
+  let tintCss = "transparent";
+
+  if (atmo.weatherKind === "thunderstorm") {
+    filterCss = gifKey === "siang"
+      ? "brightness(0.56) saturate(0.58) contrast(1.12)"
+      : "brightness(0.76) saturate(0.75) contrast(1.14)";
+    tintCss = "rgba(18, 28, 52, 0.34)";
+  } else if (atmo.rainIntensity >= 0.55) {
+    filterCss = gifKey === "siang"
+      ? "brightness(0.68) saturate(0.65) contrast(1.06)"
+      : "brightness(0.84) saturate(0.82) contrast(1.06)";
+    tintCss = "rgba(24, 38, 66, 0.26)";
+  } else if (atmo.rainIntensity > 0) {
+    filterCss = gifKey === "siang"
+      ? "brightness(0.80) saturate(0.76)"
+      : "brightness(0.90) saturate(0.88)";
+    tintCss = "rgba(28, 44, 74, 0.16)";
+  } else if (atmo.weatherKind === "snow") {
+    filterCss = gifKey === "siang"
+      ? "brightness(0.92) saturate(0.70) contrast(1.04)"
+      : "brightness(0.94) saturate(0.78)";
+    tintCss = "rgba(190, 212, 238, 0.14)";
+  } else if (atmo.weatherKind === "fog") {
+    filterCss = gifKey === "siang"
+      ? "brightness(0.88) saturate(0.62) contrast(0.92)"
+      : "brightness(0.92) saturate(0.72) contrast(0.92)";
+    tintCss = "rgba(152, 170, 196, 0.22)";
+  } else if (atmo.weatherKind === "overcast" || atmo.cloudCover >= 0.78) {
+    filterCss = gifKey === "siang"
+      ? "brightness(0.84) saturate(0.74) contrast(1.02)"
+      : "brightness(0.92) saturate(0.86)";
+    tintCss = "rgba(32, 46, 72, 0.14)";
+  }
+
+  const sceneLabel =
+    skyMode === "hujan" ? "Malam Hujan" :
+    gifKey === "siang" ? "Siang" :
+    gifKey === "senja" ? (atmo.dayPhase === "fajar" ? "Fajar" : "Senja") :
+    "Malam";
+
+  return {
+    gifKey,
+    filterCss,
+    tintCss,
+    rainIntensity: atmo.rainIntensity,
+    snowIntensity: atmo.snowIntensity,
+    fogDensity: atmo.fogDensity,
+    lightningLevel: atmo.lightningLevel,
+    sceneLabel,
+  };
+}
+
 const ALLOWED_SHORTCUT_PROTOCOLS = new Set([
   "http:",
   "https:",

@@ -11,6 +11,7 @@ import {
   computeCityLocalMinutes,
   computeCanvasSubRect,
   computeDynamicPixelGrid,
+  resolveGifSceneState,
   sanitizeShortcutUrl,
 } from "./wallpaperLogic";
 
@@ -178,4 +179,66 @@ test("computeDynamicPixelGrid expands pixel canvas edge-to-edge while preserving
   assert.equal(tall.offsetX, 0);
   assert.ok(tall.gridH >= 234);
   assert.ok(tall.gridH - (tall.offsetY + 216) >= 12);
+});
+
+test("resolveGifSceneState selects matching GIF for time-of-day and adapts grading for live weather", () => {
+  const clearDay = resolveGifSceneState({
+    dayPhase: "siang",
+    weatherKind: "clear",
+    cloudCover: 0.1,
+    rainIntensity: 0,
+    snowIntensity: 0,
+    fogDensity: 0,
+    lightningLevel: 0,
+  }, "auto");
+  assert.equal(clearDay.gifKey, "siang");
+  assert.equal(clearDay.filterCss, "none");
+
+  const sunset = resolveGifSceneState({
+    dayPhase: "senja",
+    weatherKind: "partly_cloudy",
+    cloudCover: 0.35,
+    rainIntensity: 0,
+    snowIntensity: 0,
+    fogDensity: 0,
+    lightningLevel: 0,
+  }, "auto");
+  assert.equal(sunset.gifKey, "senja");
+
+  const dawn = resolveGifSceneState({
+    dayPhase: "fajar",
+    weatherKind: "clear",
+    cloudCover: 0.2,
+    rainIntensity: 0,
+    snowIntensity: 0,
+    fogDensity: 0,
+    lightningLevel: 0,
+  }, "auto");
+  assert.equal(dawn.gifKey, "senja");
+  assert.equal(dawn.sceneLabel, "Fajar");
+
+  const rainyDay = resolveGifSceneState({
+    dayPhase: "siang",
+    weatherKind: "rain",
+    cloudCover: 0.95,
+    rainIntensity: 0.72,
+    snowIntensity: 0,
+    fogDensity: 0.25,
+    lightningLevel: 0,
+  }, "auto");
+  assert.equal(rainyDay.gifKey, "siang");
+  assert.notEqual(rainyDay.filterCss, "none");
+  assert.ok(rainyDay.rainIntensity > 0.5);
+
+  const manualRain = resolveGifSceneState({
+    dayPhase: "siang",
+    weatherKind: "rain",
+    cloudCover: 0.95,
+    rainIntensity: 0.8,
+    snowIntensity: 0,
+    fogDensity: 0.2,
+    lightningLevel: 0.2,
+  }, "hujan");
+  assert.equal(manualRain.gifKey, "malam");
+  assert.equal(manualRain.sceneLabel, "Malam Hujan");
 });

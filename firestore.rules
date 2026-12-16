@@ -1,0 +1,272 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function hasWorkspaceMasterGate(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId))
+        && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+    }
+
+    // Validation Blueprint: Workspace
+    function isValidWorkspace(data, userId) {
+      return data.keys().hasAll(['ownerId', 'displayName', 'migratedLocal', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'migratedLocal', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 40
+        && data.migratedLocal is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: TodoItem
+    function isValidTodo(data, userId) {
+      return data.keys().hasAll(['ownerId', 'text', 'done', 'order', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'text', 'done', 'order', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 120
+        && data.done is bool
+        && data.order is number
+        && data.order >= 0
+        && data.order <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: JournalEntry
+    function isValidJournalEntry(data, userId) {
+      return data.keys().hasAll(['ownerId', 'text', 'dateLabel', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'text', 'dateLabel', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 280
+        && data.dateLabel is string
+        && data.dateLabel.size() >= 1
+        && data.dateLabel.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: StickyNote
+    function isValidStickyNote(data, userId) {
+      return data.keys().hasAll(['ownerId', 'text', 'color', 'x', 'y', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'text', 'color', 'x', 'y', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.text is string
+        && data.text.size() >= 0
+        && data.text.size() <= 500
+        && data.color is string
+        && data.color.size() >= 1
+        && data.color.size() <= 10
+        && data.color in ['gold', 'sage', 'sky', 'rose']
+        && data.x is number
+        && data.x >= 0
+        && data.x <= 4000
+        && data.y is number
+        && data.y >= 0
+        && data.y <= 3000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Root personal workspace collection
+    match /users/{userId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidWorkspace(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidWorkspace(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update display name
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']) ||
+          // Action: Mark initial local migration complete
+          incoming().diff(existing()).affectedKeys().hasOnly(['migratedLocal', 'updatedAt']) ||
+          // Action: Update display name and migration flag together
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'migratedLocal', 'updatedAt'])
+        );
+
+      allow delete: if false;
+
+      // Subcollection: Daily Agenda (Todos)
+      match /todos/{todoId} {
+        allow get: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(todoId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(todoId)
+          && isValidTodo(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasWorkspaceMasterGate(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(todoId)
+          && isValidTodo(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Toggle completion
+            incoming().diff(existing()).affectedKeys().hasOnly(['done', 'updatedAt']) ||
+            // Action: Edit task text, status, or order
+            incoming().diff(existing()).affectedKeys().hasOnly(['text', 'done', 'order', 'updatedAt']) ||
+            // Action: Edit task text only
+            incoming().diff(existing()).affectedKeys().hasOnly(['text', 'updatedAt'])
+          )
+          && hasWorkspaceMasterGate(userId);
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(todoId)
+          && existing().ownerId == request.auth.uid
+          && hasWorkspaceMasterGate(userId);
+      }
+
+      // Subcollection: Daily Journal
+      match /journal/{entryId} {
+        allow get: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && isValidJournalEntry(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasWorkspaceMasterGate(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && isValidJournalEntry(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Edit journal entry text
+            incoming().diff(existing()).affectedKeys().hasOnly(['text', 'updatedAt']) ||
+            // Action: Edit journal entry text and dateLabel
+            incoming().diff(existing()).affectedKeys().hasOnly(['text', 'dateLabel', 'updatedAt'])
+          )
+          && hasWorkspaceMasterGate(userId);
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && existing().ownerId == request.auth.uid
+          && hasWorkspaceMasterGate(userId);
+      }
+
+      // Subcollection: Sticky Notes ("node" / Note)
+      match /notes/{noteId} {
+        allow get: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(noteId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(noteId)
+          && isValidStickyNote(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasWorkspaceMasterGate(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(noteId)
+          && isValidStickyNote(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Move sticky note position
+            incoming().diff(existing()).affectedKeys().hasOnly(['x', 'y', 'updatedAt']) ||
+            // Action: Edit sticky note text
+            incoming().diff(existing()).affectedKeys().hasOnly(['text', 'updatedAt']) ||
+            // Action: Change sticky note color
+            incoming().diff(existing()).affectedKeys().hasOnly(['color', 'updatedAt']) ||
+            // Action: Edit text, color, and position together
+            incoming().diff(existing()).affectedKeys().hasOnly(['text', 'color', 'x', 'y', 'updatedAt'])
+          )
+          && hasWorkspaceMasterGate(userId);
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(noteId)
+          && existing().ownerId == request.auth.uid
+          && hasWorkspaceMasterGate(userId);
+      }
+    }
+  }
+}
